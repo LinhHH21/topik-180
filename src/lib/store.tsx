@@ -37,6 +37,7 @@ function createInitialState(): LocalStoreState {
       streakCount: 0,
       longestStreak: 0,
       reminderTime: "20:00",
+      romanizationMode: "back",
     },
     srs: {},
     progress: {},

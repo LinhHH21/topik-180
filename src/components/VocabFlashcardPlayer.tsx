@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, RotateCw, Volume2 } from "lucide-react";
-import type { VocabItem } from "@/types/curriculum";
+import type { RomanizationMode, VocabItem } from "@/types/curriculum";
 import { playKoreanAudio } from "@/lib/audio";
+import { romanizeHangul, romanizeVocab } from "@/lib/romanize";
 import { previewIntervals, type ReviewRating } from "@/lib/srs/fsrs-engine";
 import { useStore } from "@/lib/store";
 
@@ -25,14 +26,23 @@ const RATING_BUTTONS: {
   { rating: "easy", keyHint: "4", label: "Dễ", cls: "bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border-sky-500/30" },
 ];
 
+const ROMAJA_MODES: { value: RomanizationMode; label: string }[] = [
+  { value: "off", label: "Tắt" },
+  { value: "back", label: "Mặt sau" },
+  { value: "both", label: "2 mặt" },
+];
+
 export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
-  const { state, recordVocabReview } = useStore();
+  const { state, recordVocabReview, updateSettings } = useStore();
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [done, setDone] = useState(false);
 
+  const romanizationMode: RomanizationMode = state.settings.romanizationMode ?? "back";
   const current = items[index];
   const intervals = current ? previewIntervals(state.srs[current.id]) : null;
+  const wordRomaja = current ? romanizeVocab(current.korean, current.pronunciation) : "";
+  const exampleRomaja = current ? romanizeHangul(current.exampleKo) : "";
 
   useEffect(() => {
     if (current && !done) {
@@ -111,11 +121,30 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between text-xs text-slate-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
         <span>{title ?? "Flashcard SRS (FSRS)"}</span>
-        <span className="font-semibold text-indigo-300">
-          Thẻ {index + 1} / {items.length}
-        </span>
+        <div className="flex items-center gap-3">
+          <div className="inline-flex items-center gap-1 rounded-lg bg-slate-900 border border-slate-800 p-0.5">
+            <span className="px-1.5 text-[11px] text-slate-400">Romaja:</span>
+            {ROMAJA_MODES.map((m) => (
+              <button
+                key={m.value}
+                type="button"
+                onClick={() => updateSettings({ romanizationMode: m.value })}
+                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition ${
+                  romanizationMode === m.value
+                    ? "bg-indigo-600 text-white"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+          <span className="font-semibold text-indigo-300">
+            Thẻ {index + 1} / {items.length}
+          </span>
+        </div>
       </div>
 
       <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
@@ -140,6 +169,12 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
           {current.korean}
         </div>
 
+        {romanizationMode === "both" && (
+          <div className="mt-2 text-sm font-medium text-sky-300/85 tracking-wide">
+            /{wordRomaja}/
+          </div>
+        )}
+
         <button
           type="button"
           onClick={(e) => {
@@ -158,8 +193,15 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
         ) : (
           <div className="mt-6 pt-6 border-t border-slate-800 w-full max-w-lg space-y-3">
             <div className="text-xl font-bold text-emerald-300">{current.vietnamese}</div>
-            <div className="text-xs text-amber-300/90">
-              Phát âm / Biến âm: <span className="korean-text font-semibold">[{current.pronunciation}]</span>
+            <div className="text-xs text-amber-300/90 space-y-0.5">
+              <div>
+                Phát âm / Biến âm: <span className="korean-text font-semibold">[{current.pronunciation}]</span>
+              </div>
+              {romanizationMode !== "off" && (
+                <div className="text-sky-300/90 font-medium">
+                  Romaja: <span className="tracking-wide">{wordRomaja}</span>
+                </div>
+              )}
             </div>
             <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5 text-left space-y-1">
               <div className="flex items-center justify-between gap-2">
@@ -176,6 +218,9 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
                   <Volume2 className="w-3.5 h-3.5" />
                 </button>
               </div>
+              {romanizationMode !== "off" && (
+                <p className="text-[11px] text-sky-400/75 italic">{exampleRomaja}</p>
+              )}
               <p className="text-xs text-slate-400">{current.exampleVi}</p>
             </div>
           </div>

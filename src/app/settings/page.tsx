@@ -23,7 +23,7 @@ import {
   getActivePushSubscription,
   sendTestPushToThisDevice,
 } from "@/lib/push-client";
-import type { TargetLevel } from "@/types/curriculum";
+import type { RomanizationMode, TargetLevel } from "@/types/curriculum";
 
 export default function SettingsPage() {
   const {
@@ -42,6 +42,9 @@ export default function SettingsPage() {
   const [startDate, setStartDate] = useState(state.settings.startDate);
   const [dailyNewVocab, setDailyNewVocab] = useState(state.settings.dailyNewVocab);
   const [reminderTime, setReminderTime] = useState(state.settings.reminderTime);
+  const [romanizationMode, setRomanizationMode] = useState<RomanizationMode>(
+    state.settings.romanizationMode ?? "back"
+  );
   const [saved, setSaved] = useState(false);
 
   const [pushActive, setPushActive] = useState(false);
@@ -64,6 +67,7 @@ export default function SettingsPage() {
       startDate,
       dailyNewVocab,
       reminderTime,
+      romanizationMode,
     });
     // Also update saved reminder_time on active push subscription in Supabase
     if (pushActive && userId) {
@@ -229,6 +233,21 @@ export default function SettingsPage() {
               onChange={(e) => setReminderTime(e.target.value)}
               className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
             />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-slate-400 mb-1.5">
+              Phiên âm Latin (Romaja) trên Flashcard
+            </label>
+            <select
+              value={romanizationMode}
+              onChange={(e) => setRomanizationMode(e.target.value as RomanizationMode)}
+              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
+            >
+              <option value="back">Chỉ hiện ở mặt sau (Khuyên dùng)</option>
+              <option value="both">Hiện cả 2 mặt (Cho người mới tuần 1–4)</option>
+              <option value="off">Tắt hẳn (Luyện đọc thuần Hangul)</option>
+            </select>
           </div>
         </div>
 

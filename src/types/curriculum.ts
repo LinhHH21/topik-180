@@ -171,6 +171,8 @@ export interface WritingGradeResult {
   gradedBy: "gemini" | "rubric-local";
 }
 
+export type RomanizationMode = "off" | "back" | "both";
+
 export interface UserSettings {
   displayName: string;
   targetLevel: TargetLevel;
@@ -181,6 +183,7 @@ export interface UserSettings {
   longestStreak: number;
   lastStudyDate?: string;
   reminderTime: string;
+  romanizationMode?: RomanizationMode;
 }
 
 export interface MistakeEntry {

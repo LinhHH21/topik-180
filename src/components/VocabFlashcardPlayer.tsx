@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, RotateCw, Volume2 } from "lucide-react";
 import type { RomanizationMode, VocabItem } from "@/types/curriculum";
-import { playKoreanAudio } from "@/lib/audio";
+import { playKoreanAudio, stopKoreanAudio } from "@/lib/audio";
 import { romanizeHangul, romanizeVocab } from "@/lib/romanize";
 import { previewIntervals, type ReviewRating } from "@/lib/srs/fsrs-engine";
 import { useStore } from "@/lib/store";
@@ -49,6 +49,9 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
     if (current && !done) {
       playKoreanAudio(current.korean, { audioUrl: current.audioUrl });
     }
+    return () => {
+      stopKoreanAudio();
+    };
   }, [current, done]);
 
   const handleGrade = useCallback(

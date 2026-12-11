@@ -28,6 +28,7 @@ import type { RomanizationMode, TargetLevel } from "@/types/curriculum";
 export default function SettingsPage() {
   const {
     state,
+    hydrated,
     updateSettings,
     supabaseEnabled,
     userId,
@@ -58,6 +59,25 @@ export default function SettingsPage() {
   useEffect(() => {
     getActivePushSubscription().then((sub) => setPushActive(Boolean(sub)));
   }, []);
+
+  // Keep form inputs in sync after localStorage hydration & Supabase Cloud Sync
+  useEffect(() => {
+    if (!hydrated) return;
+    setDisplayName(state.settings.displayName);
+    setTargetLevel(state.settings.targetLevel);
+    setStartDate(state.settings.startDate);
+    setDailyNewVocab(state.settings.dailyNewVocab);
+    setReminderTime(state.settings.reminderTime);
+    setRomanizationMode(state.settings.romanizationMode ?? "back");
+  }, [
+    hydrated,
+    state.settings.displayName,
+    state.settings.targetLevel,
+    state.settings.startDate,
+    state.settings.dailyNewVocab,
+    state.settings.reminderTime,
+    state.settings.romanizationMode,
+  ]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, use, useMemo, useState } from "react";
+import { Suspense, use, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -28,8 +28,14 @@ type TabId = "vocab" | "grammar" | "listening" | "reading" | "speaking" | "writi
 
 function DayStudyContent({ dayNumber }: { dayNumber: number }) {
   const searchParams = useSearchParams();
-  const initialTab = (searchParams.get("tab") as TabId) || "vocab";
-  const [activeTab, setActiveTab] = useState<TabId>(initialTab);
+  const tabParam = searchParams.get("tab") as TabId | null;
+  const [activeTab, setActiveTab] = useState<TabId>(tabParam || "vocab");
+
+  useEffect(() => {
+    if (tabParam) {
+      setActiveTab(tabParam);
+    }
+  }, [tabParam]);
 
   const lesson = useMemo(() => getLessonByDay(dayNumber), [dayNumber]);
   const quizQuestions = useMemo(
@@ -191,7 +197,7 @@ export default function DayStudyPage({
         </div>
       }
     >
-      <DayStudyContent dayNumber={dayNumber} />
+      <DayStudyContent key={dayNumber} dayNumber={dayNumber} />
     </Suspense>
   );
 }

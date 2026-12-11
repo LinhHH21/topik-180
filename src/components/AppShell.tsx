@@ -140,13 +140,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <span className="font-bold text-white">TOPIK 180</span>
         </Link>
-        <div className="flex items-center gap-3 text-xs">
-          <span className="flex items-center gap-1 text-amber-400 font-semibold">
+        <div className="flex items-center gap-2 text-xs">
+          <span className="flex items-center gap-1 text-amber-400 font-semibold mr-1">
             <Flame className="w-3.5 h-3.5" /> {state.settings.streakCount}
           </span>
           <Link
+            href="/writing"
+            className="p-1.5 rounded-lg bg-slate-800 text-purple-300 hover:bg-slate-700"
+            aria-label="Luyện Viết TOPIK II"
+            title="Viết TOPIK II"
+          >
+            <PenTool className="w-4 h-4" />
+          </Link>
+          <Link
+            href="/mistakes"
+            className="relative p-1.5 rounded-lg bg-slate-800 text-rose-300 hover:bg-slate-700"
+            aria-label="Sổ lỗi sai"
+            title="Sổ lỗi sai"
+          >
+            <AlertTriangle className="w-4 h-4" />
+            {unresolvedMistakesCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-[10px] font-bold text-white flex items-center justify-center">
+                {unresolvedMistakesCount}
+              </span>
+            )}
+          </Link>
+          <Link
             href="/settings"
-            className="p-1.5 rounded-lg bg-slate-800 text-slate-300"
+            className="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700"
             aria-label="Cài đặt"
           >
             <Settings className="w-4 h-4" />

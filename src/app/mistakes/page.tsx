@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, Volume2, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, RotateCcw, Volume2, XCircle } from "lucide-react";
 import { useStore } from "@/lib/store";
 import type { SkillType } from "@/types/curriculum";
 import { playKoreanAudio } from "@/lib/audio";
@@ -25,8 +25,17 @@ export default function MistakesPage() {
   const resolvedCount = Object.values(state.mistakes).filter((m) => m.resolved).length;
 
   const handlePracticeAnswer = (qId: string, opt: string, correctAnswer: string) => {
+    if (picked[qId]) return;
     setPicked((prev) => ({ ...prev, [qId]: opt }));
     resolveMistakeAnswer(qId, opt === correctAnswer);
+  };
+
+  const handleRetryCard = (qId: string) => {
+    setPicked((prev) => {
+      const next = { ...prev };
+      delete next[qId];
+      return next;
+    });
   };
 
   return (
@@ -116,6 +125,7 @@ export default function MistakesPage() {
                     return (
                       <button
                         key={opt}
+                        disabled={Boolean(chosen)}
                         onClick={() => handlePracticeAnswer(q.id, opt, q.answer)}
                         className={`korean-text text-left px-3.5 py-2.5 rounded-xl border text-sm transition ${cls}`}
                       >
@@ -126,19 +136,31 @@ export default function MistakesPage() {
                 </div>
 
                 {chosen && (
-                  <div
-                    className={`flex items-start gap-2 rounded-xl p-3 text-xs ${
-                      chosen === q.answer
-                        ? "bg-emerald-500/10 text-emerald-300"
-                        : "bg-rose-500/10 text-rose-300"
-                    }`}
-                  >
-                    {chosen === q.answer ? (
-                      <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                    ) : (
-                      <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                    )}
-                    <span>{q.explanationVi}</span>
+                  <div className="space-y-2">
+                    <div
+                      className={`flex items-start gap-2 rounded-xl p-3 text-xs ${
+                        chosen === q.answer
+                          ? "bg-emerald-500/10 text-emerald-300"
+                          : "bg-rose-500/10 text-rose-300"
+                      }`}
+                    >
+                      {chosen === q.answer ? (
+                        <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                      ) : (
+                        <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                      )}
+                      <span>{q.explanationVi}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRetryCard(q.id)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      {chosen === q.answer
+                        ? "Làm lại lần 2 để xóa lỗi này"
+                        : "Thử làm lại câu này"}
+                    </button>
                   </div>
                 )}
               </div>

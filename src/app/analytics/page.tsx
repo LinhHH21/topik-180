@@ -70,13 +70,18 @@ export default function AnalyticsPage() {
     });
   }, [srsCards]);
 
-  // Last 90 days heatmap cells
+  // Last 90 days heatmap cells aligned with Asia/Ho_Chi_Minh timezone
   const heatmapDays = useMemo(() => {
-    const today = new Date();
+    const fmt = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Ho_Chi_Minh",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    const nowMs = Date.now();
     return Array.from({ length: 90 }, (_, idx) => {
-      const d = new Date(today);
-      d.setDate(today.getDate() - (89 - idx));
-      const key = d.toISOString().slice(0, 10);
+      const d = new Date(nowMs - (89 - idx) * 86400000);
+      const key = fmt.format(d);
       const count = state.studyDates[key] ?? 0;
       return { key, count };
     });

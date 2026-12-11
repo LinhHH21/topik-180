@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { MOCK_EXAMS } from "@/data/mock-exams";
 import type { MockExam } from "@/types/curriculum";
-import { playKoreanAudio } from "@/lib/audio";
+import { playKoreanAudio, stopKoreanAudio } from "@/lib/audio";
 import { formatDuration } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 
@@ -57,6 +57,10 @@ export default function MockExamsPage() {
       handleSubmit();
     }
   }, [activeExam, handleSubmit, secondsLeft, submitted]);
+
+  useEffect(() => {
+    return () => stopKoreanAudio();
+  }, []);
 
   const startExam = (exam: MockExam) => {
     setActiveExam(exam);

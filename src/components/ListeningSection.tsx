@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Eye, EyeOff, Pause, Play, Repeat, Volume2 } from "lucide-react";
 import type { DialogueLine, QuestionItem } from "@/types/curriculum";
 import { playDialogueSequence, playKoreanAudio, stopKoreanAudio } from "@/lib/audio";
@@ -29,6 +29,13 @@ export function ListeningSection({
   const [dictationInputs, setDictationInputs] = useState<Record<number, string>>({});
   const [checkedDictation, setCheckedDictation] = useState<Record<number, boolean>>({});
   const cancelRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      cancelRef.current?.();
+      stopKoreanAudio();
+    };
+  }, []);
 
   const handlePlayDialogue = (repeatCount: number) => {
     if (playing) {

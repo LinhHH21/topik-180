@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { RotateCcw, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { getLessonByDay, getVocabById } from "@/data/curriculum";
@@ -8,8 +8,10 @@ import type { VocabItem } from "@/types/curriculum";
 import { VocabFlashcardPlayer } from "@/components/VocabFlashcardPlayer";
 
 export default function ReviewPage() {
-  const { state, dueSrsIds } = useStore();
+  const { state, hydrated, dueSrsIds } = useStore();
   const [practiceStarterDeck, setPracticeStarterDeck] = useState(false);
+  // Snapshot the active review session so grading cards does not shrink `items` mid-session
+  const [sessionQueue, setSessionQueue] = useState<VocabItem[] | null>(null);
 
   const dueItems = useMemo(() => {
     const items: VocabItem[] = [];
@@ -20,13 +22,24 @@ export default function ReviewPage() {
     return items;
   }, [dueSrsIds]);
 
+  useEffect(() => {
+    if (!hydrated) return;
+    if (sessionQueue === null && dueItems.length > 0) {
+      setSessionQueue(dueItems);
+    }
+  }, [hydrated, dueItems, sessionQueue]);
+
   const starterItems = useMemo(
     () => getLessonByDay(state.settings.currentDay).vocab,
     [state.settings.currentDay]
   );
 
   const totalLearned = Object.keys(state.srs).length;
-  const matureCount = Object.values(state.srs).filter((c) => c.scheduledDays >= 7).length;
+  const matureCount = Object.values(state.srs).filter(
+    (c) => Number.isFinite(c.scheduledDays) && c.scheduledDays >= 7
+  ).length;
+
+  const activeDueDeck = sessionQueue && sessionQueue.length > 0 ? sessionQueue : null;
 
   return (
     <div className="space-y-6">
@@ -56,10 +69,13 @@ export default function ReviewPage() {
         </div>
       </div>
 
-      {dueItems.length > 0 ? (
+      {activeDueDeck ? (
         <VocabFlashcardPlayer
-          items={dueItems}
-          title={`Hàng đợi ôn tập SRS hôm nay (${dueItems.length} thẻ)`}
+          items={activeDueDeck}
+          title={`Hàng đợi ôn tập SRS hôm nay (${activeDueDeck.length} thẻ)`}
+          onComplete={() => {
+            // Allow reloading any newly due cards if user wants another round
+          }}
         />
       ) : practiceStarterDeck ? (
         <VocabFlashcardPlayer

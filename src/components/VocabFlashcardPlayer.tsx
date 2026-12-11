@@ -39,7 +39,8 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
   const [done, setDone] = useState(false);
 
   const romanizationMode: RomanizationMode = state.settings.romanizationMode ?? "back";
-  const current = items[index];
+  const safeIndex = items.length > 0 ? Math.min(index, items.length - 1) : 0;
+  const current = items[safeIndex];
   const intervals = current ? previewIntervals(state.srs[current.id]) : null;
   const wordRomaja = current ? romanizeVocab(current.korean, current.pronunciation) : "";
   const exampleRomaja = current ? romanizeHangul(current.exampleKo) : "";
@@ -95,7 +96,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
     );
   }
 
-  if (done) {
+  if (done || !current) {
     return (
       <div className="rounded-2xl bg-emerald-950/30 border border-emerald-500/30 p-8 text-center space-y-4">
         <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />
@@ -142,7 +143,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
             ))}
           </div>
           <span className="font-semibold text-indigo-300">
-            Thẻ {index + 1} / {items.length}
+            Thẻ {safeIndex + 1} / {items.length}
           </span>
         </div>
       </div>
@@ -150,7 +151,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
       <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
         <div
           className="h-full bg-indigo-500 transition-all"
-          style={{ width: `${((index + 1) / items.length) * 100}%` }}
+          style={{ width: `${((safeIndex + 1) / items.length) * 100}%` }}
         />
       </div>
 

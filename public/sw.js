@@ -1,13 +1,5 @@
-const CACHE_NAME = "topik180-pwa-v2";
+const CACHE_NAME = "topik180-pwa-v3";
 const PRECACHE_URLS = [
-  "/",
-  "/roadmap",
-  "/review",
-  "/writing",
-  "/mock-exams",
-  "/mistakes",
-  "/analytics",
-  "/settings",
   "/manifest.json",
   "/icons/icon-192.png",
   "/icons/icon-512.png",

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "src/app/api/schedules/daily-reminder/route.ts": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "topik-daily-reminder": {
+      "schedule": "0 * * * *",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "function": "api/schedules/daily-reminder"
+    }
+  }
+}

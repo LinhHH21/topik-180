@@ -1,9 +1,28 @@
 "use client";
 
-import { useState } from "react";
-import { Bell, Check, Cloud, Download, RefreshCw, RotateCcw, Save, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  Bell,
+  BellOff,
+  CalendarPlus,
+  Check,
+  Cloud,
+  Download,
+  RefreshCw,
+  RotateCcw,
+  Save,
+  Send,
+  ShieldCheck,
+} from "lucide-react";
 import { useStore } from "@/lib/store";
 import { createClient } from "@/lib/supabase/client";
+import {
+  disableWebPushReminder,
+  downloadStudyCalendarIcs,
+  enableWebPushReminder,
+  getActivePushSubscription,
+  sendTestPushToThisDevice,
+} from "@/lib/push-client";
 import type { TargetLevel } from "@/types/curriculum";
 
 export default function SettingsPage() {
@@ -11,6 +30,7 @@ export default function SettingsPage() {
     state,
     updateSettings,
     supabaseEnabled,
+    userId,
     userEmail,
     syncStatus,
     lastSyncedAt,
@@ -23,12 +43,20 @@ export default function SettingsPage() {
   const [dailyNewVocab, setDailyNewVocab] = useState(state.settings.dailyNewVocab);
   const [reminderTime, setReminderTime] = useState(state.settings.reminderTime);
   const [saved, setSaved] = useState(false);
+
+  const [pushActive, setPushActive] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
   const [notifMsg, setNotifMsg] = useState("");
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authMsg, setAuthMsg] = useState("");
 
-  const handleSave = (e: React.FormEvent) => {
+  useEffect(() => {
+    getActivePushSubscription().then((sub) => setPushActive(Boolean(sub)));
+  }, []);
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     updateSettings({
       displayName,
@@ -37,23 +65,54 @@ export default function SettingsPage() {
       dailyNewVocab,
       reminderTime,
     });
+    // Also update saved reminder_time on active push subscription in Supabase
+    if (pushActive && userId) {
+      const sb = createClient();
+      const sub = await getActivePushSubscription();
+      if (sb && sub) {
+        await sb
+          .from("push_subscriptions")
+          .update({ reminder_time: reminderTime, updated_at: new Date().toISOString() })
+          .eq("user_id", userId)
+          .eq("endpoint", sub.endpoint);
+      }
+    }
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
   };
 
-  const handleEnableNotifications = async () => {
-    if (typeof window === "undefined" || !("Notification" in window)) {
-      setNotifMsg("Trình duyệt không hỗ trợ Browser Notification.");
-      return;
+  const handleToggleWebPush = async () => {
+    setPushBusy(true);
+    setNotifMsg("");
+    try {
+      if (pushActive) {
+        await disableWebPushReminder(userId);
+        setPushActive(false);
+        setNotifMsg("Đã tắt thông báo đẩy Web Push trên thiết bị này.");
+      } else {
+        if (!userId) {
+          setNotifMsg("Hãy đăng nhập Supabase Cloud bên dưới trước để lưu lịch nhắc trên Cloud.");
+          setPushBusy(false);
+          return;
+        }
+        updateSettings({ reminderTime });
+        const res = await enableWebPushReminder({ userId, reminderTime });
+        setNotifMsg(res.message);
+        if (res.ok) setPushActive(true);
+      }
+    } finally {
+      setPushBusy(false);
     }
-    const perm = await Notification.requestPermission();
-    if (perm === "granted") {
-      new Notification("TOPIK 180 — Nhắc học tiếng Hàn", {
-        body: `Đã bật nhắc học hằng ngày lúc ${reminderTime}. Cố lên nhé!`,
-      });
-      setNotifMsg("Đã bật thông báo nhắc học thành công!");
-    } else {
-      setNotifMsg("Bạn chưa cấp quyền thông báo cho trình duyệt.");
+  };
+
+  const handleTestPush = async () => {
+    setPushBusy(true);
+    setNotifMsg("Đang gửi thông báo đẩy thử từ server Vercel...");
+    try {
+      const res = await sendTestPushToThisDevice();
+      setNotifMsg(res.message);
+    } finally {
+      setPushBusy(false);
     }
   };
 
@@ -74,7 +133,13 @@ export default function SettingsPage() {
     const res =
       mode === "signin"
         ? await sb.auth.signInWithPassword({ email, password })
-        : await sb.auth.signUp({ email, password });
+        : await sb.auth.signUp({
+            email,
+            password,
+            options: {
+              emailRedirectTo: `${window.location.origin}/settings`,
+            },
+          });
     if (res.error) {
       setAuthMsg(`Lỗi: ${res.error.message}`);
     } else {
@@ -89,9 +154,9 @@ export default function SettingsPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-white">Cài đặt học tập & Đồng bộ</h1>
+        <h1 className="text-2xl font-extrabold text-white">Cài đặt học tập & Nhắc lịch</h1>
         <p className="text-sm text-slate-400 mt-1">
-          Tùy chỉnh mục tiêu TOPIK 2 / TOPIK 3, nhắc nhở hằng ngày và sao lưu dữ liệu học.
+          Tùy chỉnh mục tiêu TOPIK 2 / TOPIK 3, bật nhắc lịch tự động hằng ngày và đồng bộ Cloud.
         </p>
       </div>
 
@@ -156,7 +221,7 @@ export default function SettingsPage() {
 
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-1.5">
-              Giờ nhắc học hằng ngày
+              Giờ nhắc học hằng ngày (Giờ Việt Nam)
             </label>
             <input
               type="time"
@@ -167,26 +232,95 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 pt-2">
-          <button
-            type="submit"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition"
-          >
-            {saved ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
-            {saved ? "Đã lưu cài đặt" : "Lưu thay đổi"}
-          </button>
+        <button
+          type="submit"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition"
+        >
+          {saved ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
+          {saved ? "Đã lưu cài đặt" : "Lưu thay đổi"}
+        </button>
+      </form>
 
+      {/* Study Reminders Card (Web Push + 180-Day Calendar ICS) */}
+      <div className="rounded-2xl bg-slate-900/70 border border-indigo-500/30 p-6 space-y-5">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="font-bold text-white text-lg flex items-center gap-2">
+              <Bell className="w-5 h-5 text-amber-400" /> Nhắc lịch học hằng ngày ({reminderTime})
+            </h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Hỗ trợ cả 2 chế độ: Thông báo đẩy PWA (Web Push) và Lịch lặp 180 ngày trên Lịch gốc của điện thoại.
+            </p>
+          </div>
+          <span
+            className={`text-xs px-2.5 py-1 rounded-full font-semibold shrink-0 ${
+              pushActive
+                ? "bg-emerald-500/20 text-emerald-300"
+                : "bg-slate-800 text-slate-400"
+            }`}
+          >
+            {pushActive ? "Web Push: Đang bật" : "Web Push: Tắt"}
+          </span>
+        </div>
+
+        {/* Option 1: Web Push */}
+        <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-4 space-y-3">
+          <div className="text-sm font-semibold text-white">
+            1. Thông báo đẩy PWA (Web Push)
+          </div>
+          <p className="text-xs text-slate-400 leading-relaxed">
+            Nhận thông báo đẩy kể cả khi bạn đóng app (hỗ trợ Android Chrome, Desktop và iPhone đã cài PWA ra Màn hình chính). Bấm vào thông báo sẽ mở thẳng bài học ngày hôm nay.
+          </p>
+          <div className="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              disabled={pushBusy}
+              onClick={handleToggleWebPush}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition disabled:opacity-50 ${
+                pushActive
+                  ? "bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30"
+                  : "bg-indigo-600 hover:bg-indigo-500 text-white"
+              }`}
+            >
+              {pushActive ? <BellOff className="w-4 h-4" /> : <Bell className="w-4 h-4" />}
+              {pushActive ? "Tắt Web Push trên máy này" : `Bật Web Push (${reminderTime})`}
+            </button>
+
+            {pushActive && (
+              <button
+                type="button"
+                disabled={pushBusy}
+                onClick={handleTestPush}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium disabled:opacity-50"
+              >
+                <Send className="w-3.5 h-3.5" /> Gửi thử thông báo ngay
+              </button>
+            )}
+          </div>
+          {notifMsg && <p className="text-xs text-sky-300">{notifMsg}</p>}
+        </div>
+
+        {/* Option 2: 180-Day Native Phone Calendar (.ics) */}
+        <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="text-sm font-semibold text-white">
+              2. Lịch nhắc 180 ngày trên Lịch điện thoại (.ics — Chuông gốc 100% offline)
+            </div>
+            <p className="text-xs text-slate-400">
+              Tải file <code className="text-indigo-300">.ics</code> và mở bằng Apple Calendar (iPhone) hoặc Google Calendar (Android) để tự động đổ chuông nhắc học đúng <strong>{reminderTime}</strong> suốt 180 ngày liên tiếp.
+            </p>
+          </div>
           <button
             type="button"
-            onClick={handleEnableNotifications}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition"
+            onClick={() =>
+              downloadStudyCalendarIcs({ reminderTime, startDate, targetLevel })
+            }
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shrink-0 transition"
           >
-            <Bell className="w-4 h-4" />
-            Bật nhắc học trên trình duyệt
+            <CalendarPlus className="w-4 h-4" /> Tải lịch nhắc 180 ngày (.ics)
           </button>
         </div>
-        {notifMsg && <p className="text-xs text-sky-300">{notifMsg}</p>}
-      </form>
+      </div>
 
       {/* Supabase Cloud Auth */}
       <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-6 space-y-4">
@@ -276,12 +410,14 @@ export default function SettingsPage() {
               </div>
               <div className="flex gap-2">
                 <button
+                  type="button"
                   onClick={() => handleSupabaseLogin("signin")}
                   className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium"
                 >
                   Đăng nhập
                 </button>
                 <button
+                  type="button"
                   onClick={() => handleSupabaseLogin("signup")}
                   className="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-sm font-medium"
                 >
@@ -293,11 +429,8 @@ export default function SettingsPage() {
           )
         ) : (
           <p className="text-xs text-slate-400 leading-relaxed">
-            Hiện ứng dụng tự động lưu toàn bộ tiến độ học, thẻ SRS và lịch sử thi ngay trên trình duyệt của bạn.
-            Khi muốn đồng bộ đa thiết bị, chỉ cần thêm <code className="text-indigo-300">NEXT_PUBLIC_SUPABASE_URL</code> và{" "}
-            <code className="text-indigo-300">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> vào file{" "}
-            <code className="text-indigo-300">.env.local</code> và chạy migration trong{" "}
-            <code className="text-indigo-300">supabase/migrations/001_initial_schema.sql</code>.
+            Hiện ứng dụng tự động lưu tiến độ trên trình duyệt. Thêm biến Supabase vào{" "}
+            <code className="text-indigo-300">.env.local</code> để bật đồng bộ Cloud.
           </p>
         )}
       </div>
@@ -312,12 +445,14 @@ export default function SettingsPage() {
         </div>
         <div className="flex gap-2">
           <button
+            type="button"
             onClick={handleExportBackup}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium"
           >
             <Download className="w-3.5 h-3.5" /> Xuất JSON
           </button>
           <button
+            type="button"
             onClick={() => {
               if (window.confirm("Bạn có chắc muốn đặt lại toàn bộ tiến độ học về Ngày 1?")) {
                 resetProgress();

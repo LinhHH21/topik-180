@@ -1,13 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { Bell, Check, Cloud, Download, RotateCcw, Save, ShieldCheck } from "lucide-react";
+import { Bell, Check, Cloud, Download, RefreshCw, RotateCcw, Save, ShieldCheck } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { createClient } from "@/lib/supabase/client";
 import type { TargetLevel } from "@/types/curriculum";
 
 export default function SettingsPage() {
-  const { state, updateSettings, supabaseEnabled, userEmail, resetProgress } = useStore();
+  const {
+    state,
+    updateSettings,
+    supabaseEnabled,
+    userEmail,
+    syncStatus,
+    lastSyncedAt,
+    syncNow,
+    resetProgress,
+  } = useStore();
   const [displayName, setDisplayName] = useState(state.settings.displayName);
   const [targetLevel, setTargetLevel] = useState<TargetLevel>(state.settings.targetLevel);
   const [startDate, setStartDate] = useState(state.settings.startDate);
@@ -198,16 +207,54 @@ export default function SettingsPage() {
 
         {supabaseEnabled ? (
           userEmail ? (
-            <div className="flex items-center justify-between p-4 rounded-xl bg-emerald-950/30 border border-emerald-500/30">
-              <div className="flex items-center gap-2 text-sm text-emerald-200">
-                <ShieldCheck className="w-4 h-4" /> Đang đăng nhập: {userEmail}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-emerald-950/30 border border-emerald-500/30">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2 text-sm text-emerald-200 font-medium">
+                    <ShieldCheck className="w-4 h-4" /> Đang đồng bộ Cloud: {userEmail}
+                  </div>
+                  <div className="text-xs text-slate-400">
+                    Trạng thái:{" "}
+                    <span className="text-emerald-300 font-semibold">
+                      {syncStatus === "syncing"
+                        ? "Đang đồng bộ..."
+                        : syncStatus === "synced"
+                          ? "Đã đồng bộ 2 chiều"
+                          : syncStatus === "error"
+                            ? "Lỗi kết nối — thử lại"
+                            : "Sẵn sàng"}
+                    </span>
+                    {lastSyncedAt && (
+                      <span>
+                        {" "}
+                        • Lần cuối: {new Date(lastSyncedAt).toLocaleTimeString("vi-VN")}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => syncNow()}
+                    className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium"
+                  >
+                    <RefreshCw
+                      className={`w-3.5 h-3.5 ${syncStatus === "syncing" ? "animate-spin" : ""}`}
+                    />
+                    Đồng bộ ngay
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => createClient()?.auth.signOut()}
+                    className="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700"
+                  >
+                    Đăng xuất
+                  </button>
+                </div>
               </div>
-              <button
-                onClick={() => createClient()?.auth.signOut()}
-                className="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700"
-              >
-                Đăng xuất
-              </button>
+              <p className="text-xs text-slate-400">
+                Mọi từ vựng SRS, tiến độ 180 ngày, Streak, điểm thi thử và Sổ lỗi sai tự động đồng bộ giữa điện thoại & máy tính mỗi khi bạn đăng nhập cùng tài khoản này.
+              </p>
             </div>
           ) : (
             <div className="space-y-3">

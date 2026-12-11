@@ -30,7 +30,8 @@ const NAV_ITEMS = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { state, dueSrsIds, unresolvedMistakesCount, completedDaysCount } = useStore();
+  const { state, dueSrsIds, unresolvedMistakesCount, completedDaysCount, syncStatus, userEmail } =
+    useStore();
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col md:flex-row">
@@ -112,11 +113,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="p-4 border-t border-slate-800/80 text-xs text-slate-500">
-          Ngày hiện tại:{" "}
-          <span className="text-indigo-300 font-semibold">
-            Ngày {state.settings.currentDay} / 180
-          </span>
+        <div className="p-4 border-t border-slate-800/80 text-xs text-slate-500 space-y-1">
+          <div>
+            Ngày hiện tại:{" "}
+            <span className="text-indigo-300 font-semibold">
+              Ngày {state.settings.currentDay} / 180
+            </span>
+          </div>
+          <Link href="/settings" className="block text-[11px] hover:text-slate-300 transition">
+            {userEmail ? (
+              <span className="text-emerald-400">
+                ● Cloud Sync ({syncStatus === "syncing" ? "đang lưu..." : "đã bật"})
+              </span>
+            ) : (
+              <span className="text-slate-400">○ Đăng nhập để đồng bộ Cloud →</span>
+            )}
+          </Link>
         </div>
       </aside>
 

@@ -1,6 +1,14 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type {
   DayProgressRecord,
   LocalStoreState,
@@ -15,6 +23,8 @@ import { daysBetween, getTodayHanoi } from "@/lib/utils";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 const STORAGE_KEY = "topik180_state_v1";
+
+export type SyncStatus = "local" | "syncing" | "synced" | "error";
 
 function createInitialState(): LocalStoreState {
   return {
@@ -37,11 +47,108 @@ function createInitialState(): LocalStoreState {
   };
 }
 
+function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): LocalStoreState {
+  const remoteSettings = remote.settings ?? ({} as Partial<UserSettings>);
+  const mergedProgress: Record<number, DayProgressRecord> = { ...local.progress };
+  for (const [dayKey, rProg] of Object.entries(remote.progress ?? {})) {
+    const dayNum = Number(dayKey);
+    const lProg = mergedProgress[dayNum];
+    if (!lProg) {
+      mergedProgress[dayNum] = rProg;
+    } else {
+      mergedProgress[dayNum] = {
+        dayNumber: dayNum,
+        vocabDone: lProg.vocabDone || rProg.vocabDone,
+        grammarDone: lProg.grammarDone || rProg.grammarDone,
+        readingDone: lProg.readingDone || rProg.readingDone,
+        listeningDone: lProg.listeningDone || rProg.listeningDone,
+        speakingDone: lProg.speakingDone || rProg.speakingDone,
+        writingDone: lProg.writingDone || rProg.writingDone,
+        quizScore: Math.max(lProg.quizScore ?? 0, rProg.quizScore ?? 0) || undefined,
+        completedAt: lProg.completedAt ?? rProg.completedAt,
+      };
+    }
+  }
+
+  const mergedSrs = { ...local.srs };
+  for (const [id, rCard] of Object.entries(remote.srs ?? {})) {
+    const lCard = mergedSrs[id];
+    if (!lCard) {
+      mergedSrs[id] = rCard;
+    } else {
+      const lTime = lCard.lastReviewAt ? new Date(lCard.lastReviewAt).getTime() : 0;
+      const rTime = rCard.lastReviewAt ? new Date(rCard.lastReviewAt).getTime() : 0;
+      mergedSrs[id] = rTime >= lTime ? rCard : lCard;
+    }
+  }
+
+  const mergedMistakes = { ...local.mistakes };
+  for (const [id, rM] of Object.entries(remote.mistakes ?? {})) {
+    const lM = mergedMistakes[id];
+    if (!lM) {
+      mergedMistakes[id] = rM;
+    } else {
+      mergedMistakes[id] = {
+        ...lM,
+        wrongCount: Math.max(lM.wrongCount, rM.wrongCount),
+        consecutiveCorrect: Math.max(lM.consecutiveCorrect, rM.consecutiveCorrect),
+        resolved: lM.resolved || rM.resolved,
+      };
+    }
+  }
+
+  const attemptsMap = new Map<string, TestAttemptRecord>();
+  for (const a of [...(remote.attempts ?? []), ...local.attempts]) {
+    attemptsMap.set(a.id, a);
+  }
+  const mergedAttempts = Array.from(attemptsMap.values())
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, 100);
+
+  const writingMap = new Map<string, LocalStoreState["writingHistory"][number]>();
+  for (const w of [...(remote.writingHistory ?? []), ...local.writingHistory]) {
+    writingMap.set(w.id, w);
+  }
+  const mergedWriting = Array.from(writingMap.values())
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, 50);
+
+  const mergedStudyDates: Record<string, number> = { ...local.studyDates };
+  for (const [date, count] of Object.entries(remote.studyDates ?? {})) {
+    mergedStudyDates[date] = Math.max(mergedStudyDates[date] ?? 0, count);
+  }
+
+  const localLast = local.settings.lastStudyDate ?? "";
+  const remoteLast = remoteSettings.lastStudyDate ?? "";
+  const latestLast = localLast >= remoteLast ? localLast : remoteLast;
+
+  return {
+    settings: {
+      ...local.settings,
+      ...remoteSettings,
+      currentDay: Math.max(local.settings.currentDay, remoteSettings.currentDay ?? 1),
+      streakCount: Math.max(local.settings.streakCount, remoteSettings.streakCount ?? 0),
+      longestStreak: Math.max(local.settings.longestStreak, remoteSettings.longestStreak ?? 0),
+      lastStudyDate: latestLast || undefined,
+    },
+    srs: mergedSrs,
+    progress: mergedProgress,
+    attempts: mergedAttempts,
+    mistakes: mergedMistakes,
+    writingHistory: mergedWriting,
+    studyDates: mergedStudyDates,
+  };
+}
+
 interface StoreContextValue {
   state: LocalStoreState;
   hydrated: boolean;
   supabaseEnabled: boolean;
+  userId: string | null;
   userEmail: string | null;
+  syncStatus: SyncStatus;
+  lastSyncedAt: string | null;
+  syncNow: () => Promise<void>;
   updateSettings: (partial: Partial<UserSettings>) => void;
   recordVocabReview: (vocabId: string, rating: ReviewRating) => void;
   markDayStep: (
@@ -73,9 +180,17 @@ const StoreContext = createContext<StoreContextValue | null>(null);
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<LocalStoreState>(createInitialState);
   const [hydrated, setHydrated] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>("local");
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const supabaseEnabled = isSupabaseConfigured();
 
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const skipNextPushRef = useRef(false);
+
+  // Hydrate from localStorage
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -93,29 +208,143 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setHydrated(true);
   }, []);
 
+  // Persist to localStorage
   useEffect(() => {
     if (!hydrated) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
-      // ignore storage quota
+      // ignore quota
     }
   }, [state, hydrated]);
 
-  useEffect(() => {
-    if (!supabaseEnabled) return;
+  // Push full state + profile summary to Supabase Cloud
+  const pushToCloud = useCallback(async (uid: string, snapshot: LocalStoreState) => {
     const sb = createClient();
     if (!sb) return;
+    setSyncStatus("syncing");
+    try {
+      const nowIso = new Date().toISOString();
+      const { error: syncErr } = await sb.from("user_sync_state").upsert(
+        {
+          user_id: uid,
+          state_json: snapshot,
+          updated_at: nowIso,
+        },
+        { onConflict: "user_id" }
+      );
+      if (syncErr) throw syncErr;
+
+      await sb.from("profiles").upsert(
+        {
+          id: uid,
+          display_name: snapshot.settings.displayName,
+          target_level: snapshot.settings.targetLevel,
+          start_date: snapshot.settings.startDate,
+          daily_new_vocab: snapshot.settings.dailyNewVocab,
+          current_day: snapshot.settings.currentDay,
+          streak_count: snapshot.settings.streakCount,
+          longest_streak: snapshot.settings.longestStreak,
+          last_study_date: snapshot.settings.lastStudyDate ?? null,
+          updated_at: nowIso,
+        },
+        { onConflict: "id" }
+      );
+
+      setSyncStatus("synced");
+      setLastSyncedAt(nowIso);
+    } catch {
+      setSyncStatus("error");
+    }
+  }, []);
+
+  // Pull & smart-merge from Supabase Cloud on login
+  const pullAndMergeFromCloud = useCallback(
+    async (uid: string) => {
+      const sb = createClient();
+      if (!sb) return;
+      setSyncStatus("syncing");
+      try {
+        const { data, error } = await sb
+          .from("user_sync_state")
+          .select("state_json, updated_at")
+          .eq("user_id", uid)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (data?.state_json && Object.keys(data.state_json as object).length > 0) {
+          const merged = mergeStates(
+            stateRef.current,
+            data.state_json as Partial<LocalStoreState>
+          );
+          skipNextPushRef.current = true;
+          setState(merged);
+          await pushToCloud(uid, merged);
+        } else {
+          await pushToCloud(uid, stateRef.current);
+        }
+      } catch {
+        setSyncStatus("error");
+      }
+    },
+    [pushToCloud]
+  );
+
+  // Watch Supabase Auth session
+  useEffect(() => {
+    if (!supabaseEnabled || !hydrated) return;
+    const sb = createClient();
+    if (!sb) return;
+
     sb.auth.getUser().then(({ data }) => {
-      if (data.user?.email) setUserEmail(data.user.email);
+      const user = data.user;
+      if (user) {
+        setUserId(user.id);
+        setUserEmail(user.email ?? null);
+        pullAndMergeFromCloud(user.id);
+      } else {
+        setUserId(null);
+        setUserEmail(null);
+        setSyncStatus("local");
+      }
     });
+
     const { data: sub } = sb.auth.onAuthStateChange((_event, session) => {
-      setUserEmail(session?.user?.email ?? null);
+      const user = session?.user ?? null;
+      if (user) {
+        setUserId(user.id);
+        setUserEmail(user.email ?? null);
+        pullAndMergeFromCloud(user.id);
+      } else {
+        setUserId(null);
+        setUserEmail(null);
+        setSyncStatus("local");
+      }
     });
+
     return () => {
       sub.subscription.unsubscribe();
     };
-  }, [supabaseEnabled]);
+  }, [supabaseEnabled, hydrated, pullAndMergeFromCloud]);
+
+  // Debounced auto-push to Supabase Cloud whenever state changes while signed in
+  useEffect(() => {
+    if (!hydrated || !userId || !supabaseEnabled) return;
+    if (skipNextPushRef.current) {
+      skipNextPushRef.current = false;
+      return;
+    }
+    const timer = setTimeout(() => {
+      pushToCloud(userId, state);
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [state, hydrated, userId, supabaseEnabled, pushToCloud]);
+
+  const syncNow = useCallback(async () => {
+    if (!userId) return;
+    await pullAndMergeFromCloud(userId);
+  }, [userId, pullAndMergeFromCloud]);
 
   const touchStudyActivity = (prev: LocalStoreState): Pick<LocalStoreState, "studyDates"> => {
     const today = getTodayHanoi();
@@ -260,7 +489,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           nextProgress[dayNumber] = {
             ...existingDay,
             quizScore: Math.max(existingDay.quizScore ?? 0, percentage),
-            completedAt: passed ? existingDay.completedAt ?? new Date().toISOString() : existingDay.completedAt,
+            completedAt: passed
+              ? existingDay.completedAt ?? new Date().toISOString()
+              : existingDay.completedAt,
           };
 
           if (passed) {
@@ -370,7 +601,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         state,
         hydrated,
         supabaseEnabled,
+        userId,
         userEmail,
+        syncStatus,
+        lastSyncedAt,
+        syncNow,
         updateSettings,
         recordVocabReview,
         markDayStep,

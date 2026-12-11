@@ -1,0 +1,183 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  BarChart3,
+  BookOpen,
+  CalendarDays,
+  FileCheck2,
+  Flame,
+  Home,
+  PenTool,
+  RotateCcw,
+  Settings,
+  AlertTriangle,
+} from "lucide-react";
+import { useStore } from "@/lib/store";
+import { cn } from "@/lib/utils";
+
+const NAV_ITEMS = [
+  { href: "/", label: "Hôm nay", icon: Home },
+  { href: "/roadmap", label: "Lộ trình 180 ngày", icon: CalendarDays },
+  { href: "/review", label: "Ôn tập SRS", icon: RotateCcw },
+  { href: "/writing", label: "Viết TOPIK II", icon: PenTool },
+  { href: "/mock-exams", label: "Thi thử TOPIK", icon: FileCheck2 },
+  { href: "/mistakes", label: "Sổ lỗi sai", icon: AlertTriangle },
+  { href: "/analytics", label: "Thống kê", icon: BarChart3 },
+  { href: "/settings", label: "Cài đặt", icon: Settings },
+];
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const { state, dueSrsIds, unresolvedMistakesCount, completedDaysCount } = useStore();
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col md:flex-row">
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 border-r border-slate-800/80 bg-slate-900/70 backdrop-blur-xl">
+        <div className="p-5 border-b border-slate-800/80">
+          <Link href="/" className="flex items-center gap-3 group">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+              <span className="korean-text text-xl font-black text-white">한</span>
+            </div>
+            <div>
+              <div className="font-bold text-base tracking-tight text-white group-hover:text-indigo-300 transition">
+                TOPIK 180
+              </div>
+              <div className="text-xs text-slate-400">
+                Mục tiêu {state.settings.targetLevel.replace("_", " ")} • 6 tháng
+              </div>
+            </div>
+          </Link>
+        </div>
+
+        {/* Streak & Quick Stats */}
+        <div className="px-4 py-3 grid grid-cols-2 gap-2 border-b border-slate-800/70">
+          <div className="rounded-lg bg-slate-950/70 border border-slate-800 px-3 py-2">
+            <div className="flex items-center gap-1.5 text-amber-400 text-xs font-medium">
+              <Flame className="w-3.5 h-3.5" /> Streak
+            </div>
+            <div className="text-lg font-bold text-white mt-0.5">
+              {state.settings.streakCount} ngày
+            </div>
+          </div>
+          <div className="rounded-lg bg-slate-950/70 border border-slate-800 px-3 py-2">
+            <div className="flex items-center gap-1.5 text-emerald-400 text-xs font-medium">
+              <BookOpen className="w-3.5 h-3.5" /> Tiến độ
+            </div>
+            <div className="text-lg font-bold text-white mt-0.5">
+              {completedDaysCount}/180
+            </div>
+          </div>
+        </div>
+
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active =
+              item.href === "/"
+                ? pathname === "/" || pathname.startsWith("/day/")
+                : pathname.startsWith(item.href);
+
+            const badge =
+              item.href === "/review" && dueSrsIds.length > 0
+                ? dueSrsIds.length
+                : item.href === "/mistakes" && unresolvedMistakesCount > 0
+                  ? unresolvedMistakesCount
+                  : null;
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition",
+                  active
+                    ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
+                    : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/60"
+                )}
+              >
+                <span className="flex items-center gap-2.5">
+                  <Icon className="w-4 h-4" />
+                  {item.label}
+                </span>
+                {badge !== null && (
+                  <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                    {badge}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="p-4 border-t border-slate-800/80 text-xs text-slate-500">
+          Ngày hiện tại:{" "}
+          <span className="text-indigo-300 font-semibold">
+            Ngày {state.settings.currentDay} / 180
+          </span>
+        </div>
+      </aside>
+
+      {/* Mobile Top Header */}
+      <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+        <Link href="/" className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center">
+            <span className="korean-text font-black text-white">한</span>
+          </div>
+          <span className="font-bold text-white">TOPIK 180</span>
+        </Link>
+        <div className="flex items-center gap-3 text-xs">
+          <span className="flex items-center gap-1 text-amber-400 font-semibold">
+            <Flame className="w-3.5 h-3.5" /> {state.settings.streakCount}
+          </span>
+          <Link
+            href="/settings"
+            className="p-1.5 rounded-lg bg-slate-800 text-slate-300"
+            aria-label="Cài đặt"
+          >
+            <Settings className="w-4 h-4" />
+          </Link>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 md:pl-64 pb-20 md:pb-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          {children}
+        </div>
+      </main>
+
+      {/* Mobile Bottom Nav */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 grid grid-cols-5 py-1.5">
+        {[
+          { href: "/", label: "Hôm nay", icon: Home },
+          { href: "/roadmap", label: "180 ngày", icon: CalendarDays },
+          { href: "/review", label: "SRS", icon: RotateCcw },
+          { href: "/mock-exams", label: "Thi thử", icon: FileCheck2 },
+          { href: "/analytics", label: "Thống kê", icon: BarChart3 },
+        ].map((item) => {
+          const Icon = item.icon;
+          const active =
+            item.href === "/"
+              ? pathname === "/" || pathname.startsWith("/day/")
+              : pathname.startsWith(item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex flex-col items-center gap-0.5 py-1 text-[11px] font-medium",
+                active ? "text-indigo-400" : "text-slate-400"
+              )}
+            >
+              <Icon className="w-4 h-4" />
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}

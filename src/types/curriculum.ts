@@ -1,0 +1,210 @@
+export type TopikLevel = "TOPIK_1" | "TOPIK_2" | "TOPIK_3";
+export type TargetLevel = "TOPIK_2" | "TOPIK_3";
+export type SkillType = "vocab" | "grammar" | "listening" | "reading" | "writing";
+export type QuestionType = "mcq" | "fill_blank" | "order" | "dictation" | "essay";
+
+export interface VocabItem {
+  id: string;
+  dayNumber: number;
+  korean: string;
+  pronunciation: string;
+  vietnamese: string;
+  pos: string;
+  level: TopikLevel;
+  exampleKo: string;
+  exampleVi: string;
+  audioUrl?: string;
+}
+
+export interface GrammarConjugationRule {
+  condition: string;
+  form: string;
+  example: string;
+}
+
+export interface GrammarExample {
+  ko: string;
+  vi: string;
+}
+
+export interface GrammarDrill {
+  id: string;
+  prompt: string;
+  options: string[];
+  answer: string;
+  explanationVi: string;
+}
+
+export interface GrammarItem {
+  id: string;
+  dayNumber: number;
+  pattern: string;
+  meaningVi: string;
+  level: TopikLevel;
+  conjugationRules: GrammarConjugationRule[];
+  usageNotesVi: string;
+  examples: GrammarExample[];
+  drills: GrammarDrill[];
+}
+
+export interface DialogueLine {
+  speaker: "A" | "B";
+  voice: "female" | "male";
+  ko: string;
+  vi: string;
+}
+
+export interface WritingPrompt {
+  id: string;
+  dayNumber?: number;
+  questionNumber: 51 | 52 | 53 | 0; // 0 = beginner translation/sentence order
+  title: string;
+  instructionVi: string;
+  contextKo?: string;
+  chartSummary?: string[];
+  referenceKo: string;
+  targetChars?: [number, number];
+  sentenceTokens?: string[];
+  maxScore: number;
+}
+
+export interface QuestionItem {
+  id: string;
+  dayNumber?: number;
+  examId?: string;
+  skill: SkillType;
+  questionType: QuestionType;
+  prompt: string;
+  contextKo?: string;
+  options?: string[];
+  answer: string;
+  explanationVi: string;
+  audioText?: string;
+  audioUrl?: string;
+  points?: number;
+}
+
+export interface DailyLesson {
+  dayNumber: number;
+  phase: 1 | 2 | 3;
+  monthNumber: 1 | 2 | 3 | 4 | 5 | 6;
+  topicVi: string;
+  topicKo: string;
+  summaryVi: string;
+  isReviewDay: boolean;
+  isMockExamDay: boolean;
+  vocab: VocabItem[];
+  grammar: GrammarItem[];
+  reading: {
+    titleKo: string;
+    passageKo: string;
+    translationVi: string;
+    questions: QuestionItem[];
+  };
+  listening: {
+    dialogue: DialogueLine[];
+    dictationSentences: { ko: string; vi: string }[];
+    questions: QuestionItem[];
+  };
+  speakingSentences: { ko: string; vi: string; tipVi?: string }[];
+  writing: WritingPrompt;
+  dailyQuiz: QuestionItem[];
+}
+
+export interface MockExam {
+  id: string;
+  title: string;
+  examType: "TOPIK_I" | "TOPIK_II";
+  durationMinutes: number;
+  unlockDay: number;
+  totalScore: number;
+  passThresholds: { label: string; minScore: number }[];
+  questions: QuestionItem[];
+  writingPrompts?: WritingPrompt[];
+}
+
+export interface SrsCardRecord {
+  vocabId: string;
+  state: number;
+  stability: number;
+  difficulty: number;
+  elapsedDays: number;
+  scheduledDays: number;
+  reps: number;
+  lapses: number;
+  dueAt: string;
+  lastReviewAt?: string;
+}
+
+export interface DayProgressRecord {
+  dayNumber: number;
+  vocabDone: boolean;
+  grammarDone: boolean;
+  readingDone: boolean;
+  listeningDone: boolean;
+  speakingDone: boolean;
+  writingDone: boolean;
+  quizScore?: number;
+  completedAt?: string;
+}
+
+export interface TestAttemptRecord {
+  id: string;
+  dayNumber?: number;
+  examId?: string;
+  score: number;
+  totalQuestions: number;
+  percentage: number;
+  wrongQuestionIds: string[];
+  skillAccuracy: Partial<Record<SkillType, { correct: number; total: number }>>;
+  durationSec: number;
+  createdAt: string;
+}
+
+export interface WritingGradeResult {
+  estimatedScore: number;
+  maxScore: number;
+  levelAssessment: string;
+  corrections: { original: string; corrected: string; reasonVi: string }[];
+  improvedVersionKo: string;
+  overallFeedbackVi: string;
+  gradedBy: "gemini" | "rubric-local";
+}
+
+export interface UserSettings {
+  displayName: string;
+  targetLevel: TargetLevel;
+  startDate: string;
+  dailyNewVocab: number;
+  currentDay: number;
+  streakCount: number;
+  longestStreak: number;
+  lastStudyDate?: string;
+  reminderTime: string;
+}
+
+export interface MistakeEntry {
+  questionId: string;
+  question: QuestionItem;
+  wrongCount: number;
+  consecutiveCorrect: number;
+  resolved: boolean;
+  lastWrongAt: string;
+}
+
+export interface LocalStoreState {
+  settings: UserSettings;
+  srs: Record<string, SrsCardRecord>;
+  progress: Record<number, DayProgressRecord>;
+  attempts: TestAttemptRecord[];
+  mistakes: Record<string, MistakeEntry>;
+  writingHistory: {
+    id: string;
+    promptId: string;
+    questionNumber: number;
+    userText: string;
+    result: WritingGradeResult;
+    createdAt: string;
+  }[];
+  studyDates: Record<string, number>; // YYYY-MM-DD -> minutes/actions count
+}

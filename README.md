@@ -2,31 +2,28 @@
 
 Personal web application designed to guide a **180-day (6-month)** self-study roadmap from basic Hangul reading to passing **TOPIK Level 2** (guaranteed target) and **TOPIK Level 3** (stretch target).
 
-## Core Features
-- **180-Day Structured Roadmap:** Daily checklist combining Vocabulary, Grammar, 4-Skill Practice, and Daily Tests.
-- **Spaced Repetition (SRS):** FSRS/SM-2 flashcard engine with native-sounding Korean TTS audio (`edge-tts`) and pronunciation/batchim notes.
-- **4-Skill Practice Engine:**
-  - **Listening (듣기):** Speed control (`0.8x` / `1.0x`), TOPIK-style MCQ, and Dictation mode.
-  - **Reading (읽기):** Interactive passages with click-to-lookup vocabulary popup and comprehension quizzes.
-  - **Writing (쓰기):** Sentence building, VI → KO translation, and **AI-graded TOPIK II Writing (Questions 51, 52, 53)**.
-  - **Speaking (말하기):** Shadowing practice with `Web Speech API` (`ko-KR`) check.
-- **Daily & Periodic Testing:**
-  - Daily Quiz (≥ 80% pass gate to maintain streak and unlock next day).
-  - Weekly Review Tests (every 7th day) & Mistake Review Bank.
-  - Full Timed Mock Exam Simulator (TOPIK I & TOPIK II official formats).
+## Quick Start (Runs Immediately Out-of-the-Box)
 
-## Tech Stack
-- **Frontend:** Next.js 15 (App Router), TypeScript, Tailwind CSS, shadcn/ui
-- **Backend & Database:** Supabase (PostgreSQL, Auth, Storage)
-- **SRS Algorithm:** `ts-fsrs`
-- **Data & Audio Pipeline:** Python (`edge-tts`, `pandas`, KRDict Open API / NIKL wordlists)
-- **AI Writing Grader:** Gemini API
-- **Deployment:** Vercel
+```bash
+pnpm install
+pnpm dev
+```
 
-## Documentation
+Open http://localhost:3000 in your browser. All progress, FSRS flashcards, mistake bank, and exam history persist automatically in Local-First mode — no external API keys required to start Day 1!
+
+### Optional Cloud Sync & Gemini AI Writing Grader
+Copy `.env.example` to `.env.local` and optionally fill in:
+- `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_ANON_KEY` (run `supabase/migrations/001_initial_schema.sql` in Supabase SQL Editor for cross-device sync + Auth)
+- `GEMINI_API_KEY` (enables Gemini AI grading for TOPIK II Writing Q51–53; automatically falls back to the built-in TOPIK II rubric grader when unset)
+
+## Implemented Features (All 5 Milestones)
+- **M1 — Foundation & Roadmap:** Next.js 15 App Router + Tailwind CSS + Supabase PostgreSQL schema/RLS + Study Settings + 180-Day Roadmap Dashboard (`/`, `/roadmap`, `/settings`).
+- **M2 — Daily Learning Loop:** FSRS Spaced Repetition Flashcards (`ts-fsrs`) with Korean audio + keyboard shortcuts (`Space`, `1–4`), Grammar Lessons with conjugation tables & drills, Daily Quiz (80% pass gate + Hanoi streak), Python `edge-tts` & KRDict pipeline scripts (`scripts/`).
+- **M3 — 4-Skill Engine:** Listening player (`0.75x`–`1.15x`, 2× TOPIK play, Dictation checker), Interactive Reading with Click-to-Lookup vocabulary popup, Speaking Shadowing (`Web Speech API ko-KR`), Weekly Review Tests (Day 7, 14, ...) & Mistake Bank (`/mistakes`).
+- **M4 — TOPIK 3 & Exam Mastery:** Korean Writing drills with 2-bulsik keyboard guide, TOPIK II Writing Studio for Q51–53 with 원고지 character counter & AI/Rubric Grader (`/writing`, `/api/ai/grade-writing`), Full Timed TOPIK I & TOPIK II Mock Exam Simulator (`/mock-exams`).
+- **M5 — Analytics & PWA:** Learning Analytics Dashboard (`/analytics`) with 90-day Activity Heatmap, 5-Skill Accuracy Breakdown, 7-day SRS Forecast, TOPIK 2/3 Readiness Predictor, PWA manifest (`public/manifest.json`), and Browser Study Reminders.
+
+## Documentation & Project Board
+- [GitHub Project Kanban Board](https://github.com/users/LinhHH21/projects/2)
 - [180-Day Curriculum & Engineering Roadmap](docs/ROADMAP.md)
 - [Database Schema & Data Pipeline Spec](docs/DATA_SCHEMA.md)
-- [Project Milestones](../../milestones) & [Task Tickets (Issues)](../../issues)
-
-## Development Strategy (Anti-Procrastination Rule)
-Build **M1 + M2 (MVP + Month 1 Data)** first and immediately begin studying **Day 1** while iteratively shipping **M3–M5**.

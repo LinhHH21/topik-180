@@ -1,0 +1,16 @@
+{
+  "name": "TOPIK 180 — Học tiếng Hàn 6 tháng đạt TOPIK 2–3",
+  "short_name": "TOPIK 180",
+  "description": "Lộ trình 180 ngày tự học tiếng Hàn đạt TOPIK 2–3 với SRS Flashcards, luyện 4 kỹ năng và thi thử bấm giờ.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

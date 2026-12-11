@@ -1,0 +1,325 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import {
+  CheckCircle2,
+  Clock,
+  FileCheck2,
+  Flag,
+  Play,
+  RotateCcw,
+  Trophy,
+  Volume2,
+  XCircle,
+} from "lucide-react";
+import { MOCK_EXAMS } from "@/data/mock-exams";
+import type { MockExam } from "@/types/curriculum";
+import { playKoreanAudio } from "@/lib/audio";
+import { formatDuration } from "@/lib/utils";
+import { useStore } from "@/lib/store";
+
+export default function MockExamsPage() {
+  const { submitQuizAttempt } = useStore();
+  const [activeExam, setActiveExam] = useState<MockExam | null>(null);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [flagged, setFlagged] = useState<Record<string, boolean>>({});
+  const [secondsLeft, setSecondsLeft] = useState(0);
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = useCallback(() => {
+    if (!activeExam || submitted) return;
+    setSubmitted(true);
+    const totalSec = activeExam.durationMinutes * 60;
+    submitQuizAttempt({
+      examId: activeExam.id,
+      questions: activeExam.questions,
+      answers,
+      durationSec: Math.max(1, totalSec - secondsLeft),
+    });
+  }, [activeExam, answers, secondsLeft, submitQuizAttempt, submitted]);
+
+  useEffect(() => {
+    if (!activeExam || submitted) return;
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [activeExam, submitted]);
+
+  useEffect(() => {
+    if (activeExam && !submitted && secondsLeft === 0) {
+      handleSubmit();
+    }
+  }, [activeExam, handleSubmit, secondsLeft, submitted]);
+
+  const startExam = (exam: MockExam) => {
+    setActiveExam(exam);
+    setAnswers({});
+    setFlagged({});
+    setSecondsLeft(exam.durationMinutes * 60);
+    setSubmitted(false);
+  };
+
+  if (!activeExam) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-extrabold text-white flex items-center gap-2">
+            <FileCheck2 className="w-6 h-6 text-emerald-400" /> Phòng Thi Thử TOPIK (Bấm giờ)
+          </h1>
+          <p className="text-sm text-slate-400 mt-1">
+            Mô phỏng áp lực thời gian, bảng đánh dấu câu phân vân và quy đổi điểm chuẩn TOPIK I (200đ) & TOPIK II (300đ).
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {MOCK_EXAMS.map((exam) => (
+            <div
+              key={exam.id}
+              className="rounded-2xl bg-slate-900/70 border border-slate-800 p-6 flex flex-col justify-between space-y-5"
+            >
+              <div className="space-y-2">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  {exam.examType.replace("_", " ")} • Thang {exam.totalScore} điểm
+                </span>
+                <h2 className="text-lg font-bold text-white">{exam.title}</h2>
+                <div className="text-xs text-slate-400 space-y-1">
+                  <div>• Thời gian làm bài: {exam.durationMinutes} phút</div>
+                  <div>• Số câu trắc nghiệm Nghe + Đọc: {exam.questions.length} câu</div>
+                  <div>
+                    • Mốc đạt:{" "}
+                    {exam.passThresholds.map((t) => `${t.label} (≥ ${t.minScore}đ)`).join(" • ")}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                onClick={() => startExam(exam)}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition"
+              >
+                <Play className="w-4 h-4" /> Bắt đầu thi thử
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Compute score on official scale
+  const earnedScore = activeExam.questions.reduce((acc, q) => {
+    const pts = q.points ?? Math.round(activeExam.totalScore / activeExam.questions.length);
+    return acc + (answers[q.id] === q.answer ? pts : 0);
+  }, 0);
+
+  const listeningScore = activeExam.questions
+    .filter((q) => q.skill === "listening")
+    .reduce((acc, q) => acc + (answers[q.id] === q.answer ? q.points ?? 20 : 0), 0);
+  const readingScore = activeExam.questions
+    .filter((q) => q.skill === "reading")
+    .reduce((acc, q) => acc + (answers[q.id] === q.answer ? q.points ?? 20 : 0), 0);
+
+  const achievedThreshold = [...activeExam.passThresholds]
+    .reverse()
+    .find((t) => earnedScore >= t.minScore);
+
+  return (
+    <div className="space-y-6">
+      {/* Sticky Exam Bar */}
+      <div className="sticky top-14 md:top-0 z-20 rounded-2xl bg-slate-900/95 backdrop-blur border border-slate-700 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="text-sm font-bold text-white">{activeExam.title}</div>
+          <div className="text-xs text-slate-400">
+            Đã trả lời {Object.keys(answers).length}/{activeExam.questions.length} câu
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-mono text-sm font-bold border ${
+              secondsLeft < 180
+                ? "bg-rose-500/20 text-rose-300 border-rose-500/40"
+                : "bg-slate-950 text-sky-300 border-slate-800"
+            }`}
+          >
+            <Clock className="w-4 h-4" /> {formatDuration(secondsLeft)}
+          </div>
+
+          {!submitted ? (
+            <button
+              onClick={handleSubmit}
+              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold"
+            >
+              Nộp bài thi
+            </button>
+          ) : (
+            <button
+              onClick={() => setActiveExam(null)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium"
+            >
+              <RotateCcw className="w-4 h-4" /> Chọn đề khác
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Result Banner */}
+      {submitted && (
+        <div className="rounded-2xl bg-gradient-to-br from-emerald-950/60 to-slate-900 border border-emerald-500/40 p-6 space-y-3">
+          <div className="flex items-center gap-2 text-emerald-300 text-sm font-bold">
+            <Trophy className="w-5 h-5" /> Kết quả mô phỏng phòng thi
+          </div>
+          <div className="text-3xl font-black text-white">
+            {earnedScore} / {activeExam.totalScore} điểm{" "}
+            <span className="text-lg font-bold text-emerald-300">
+              — {achievedThreshold ? `ĐẠT ${achievedThreshold.label}` : "Chưa đạt cấp — Cần ôn thêm"}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-4 text-xs text-slate-300">
+            <span>Nghe (듣기): <strong>{listeningScore}/100</strong></span>
+            <span>Đọc (읽기): <strong>{readingScore}/100</strong></span>
+            {activeExam.examType === "TOPIK_II" && (
+              <span className="text-purple-300">
+                Mẹo TOPIK 3: Cộng thêm điểm Viết (쓰기) trong mục Phòng luyện Viết để vượt mốc 120/300!
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Question Navigator */}
+      <div className="flex flex-wrap gap-2">
+        {activeExam.questions.map((q, idx) => {
+          const isAns = Boolean(answers[q.id]);
+          const isFlag = Boolean(flagged[q.id]);
+          const isCorrect = submitted ? answers[q.id] === q.answer : undefined;
+          let cls = isAns
+            ? "bg-indigo-600 text-white border-indigo-500"
+            : "bg-slate-900 text-slate-400 border-slate-800";
+          if (isFlag && !submitted) cls = "bg-amber-500/20 text-amber-300 border-amber-500";
+          if (submitted) {
+            cls = isCorrect
+              ? "bg-emerald-500/20 text-emerald-300 border-emerald-500"
+              : "bg-rose-500/20 text-rose-300 border-rose-500";
+          }
+          return (
+            <a
+              key={q.id}
+              href={`#q-${q.id}`}
+              className={`w-9 h-9 rounded-lg border flex items-center justify-center text-xs font-bold ${cls}`}
+            >
+              {idx + 1}
+            </a>
+          );
+        })}
+      </div>
+
+      {/* Exam Questions */}
+      <div className="space-y-4">
+        {activeExam.questions.map((q, idx) => {
+          const chosen = answers[q.id];
+          const isCorrect = submitted ? chosen === q.answer : undefined;
+          return (
+            <div
+              id={`q-${q.id}`}
+              key={q.id}
+              className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-3 scroll-mt-24"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <span className="text-[11px] font-bold uppercase text-indigo-400">
+                    Câu {idx + 1} • {q.skill === "listening" ? "Nghe (듣기)" : "Đọc (읽기)"} •{" "}
+                    {q.points}đ
+                  </span>
+                  <p className="text-sm font-semibold text-white mt-1">{q.prompt}</p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  {q.audioText && (
+                    <button
+                      onClick={() => playKoreanAudio(q.audioText!, { rate: 0.95 })}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+                    >
+                      <Volume2 className="w-3.5 h-3.5" /> Nghe
+                    </button>
+                  )}
+                  {!submitted && (
+                    <button
+                      onClick={() =>
+                        setFlagged((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
+                      }
+                      className={`p-2 rounded-lg border text-xs ${
+                        flagged[q.id]
+                          ? "bg-amber-500/20 border-amber-500 text-amber-300"
+                          : "bg-slate-950 border-slate-800 text-slate-400"
+                      }`}
+                      title="Đánh dấu câu phân vân"
+                    >
+                      <Flag className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {q.contextKo && (
+                <div className="korean-text rounded-xl bg-slate-950/80 border border-slate-800 p-4 text-sm text-slate-100 whitespace-pre-line">
+                  {q.contextKo}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {(q.options ?? []).map((opt, optIdx) => {
+                  let cls =
+                    chosen === opt
+                      ? "bg-indigo-500/20 border-indigo-500 text-indigo-200"
+                      : "bg-slate-950 border-slate-800 text-slate-200 hover:border-slate-600";
+                  if (submitted) {
+                    if (opt === q.answer) {
+                      cls = "bg-emerald-500/20 border-emerald-500 text-emerald-200";
+                    } else if (chosen === opt) {
+                      cls = "bg-rose-500/20 border-rose-500 text-rose-200";
+                    }
+                  }
+                  return (
+                    <button
+                      key={opt}
+                      disabled={submitted}
+                      onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: opt }))}
+                      className={`korean-text text-left px-4 py-3 rounded-xl border text-sm transition ${cls}`}
+                    >
+                      <span className="font-bold mr-2 opacity-60">{"①②③④"[optIdx]}</span>
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {submitted && (
+                <div
+                  className={`flex items-start gap-2 rounded-xl p-3 text-xs ${
+                    isCorrect
+                      ? "bg-emerald-500/10 text-emerald-300"
+                      : "bg-rose-500/10 text-rose-300"
+                  }`}
+                >
+                  {isCorrect ? (
+                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                  ) : (
+                    <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  )}
+                  <span>{q.explanationVi}</span>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

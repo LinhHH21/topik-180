@@ -22,6 +22,9 @@ import { getLessonByDay } from "@/data/curriculum";
 export default function HomePage() {
   const {
     state,
+    hydrated,
+    supabaseEnabled,
+    userEmail,
     dueSrsIds,
     unresolvedMistakesCount,
     completedDaysCount,
@@ -77,6 +80,21 @@ export default function HomePage() {
 
   return (
     <div className="space-y-6">
+      {/* Quick Cloud Login prompt when signed out */}
+      {hydrated && supabaseEnabled && !userEmail && (
+        <Link
+          href="/settings#cloud-sync"
+          className="flex items-center justify-between gap-3 rounded-2xl bg-sky-950/50 hover:bg-sky-950/70 border border-sky-500/40 px-4 py-3 text-xs sm:text-sm transition"
+        >
+          <span className="text-sky-200 font-medium">
+            Đăng nhập tài khoản để đồng bộ tiến độ giữa Điện thoại &amp; Máy tính
+          </span>
+          <span className="px-3 py-1 rounded-lg bg-indigo-600 text-white font-semibold shrink-0">
+            Đăng nhập →
+          </span>
+        </Link>
+      )}
+
       {/* Hero Banner */}
       <div className="relative overflow-hidden rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-indigo-950/80 via-slate-900 to-slate-900 p-6 sm:p-8">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">

@@ -30,8 +30,15 @@ const NAV_ITEMS = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { state, dueSrsIds, unresolvedMistakesCount, completedDaysCount, syncStatus, userEmail } =
-    useStore();
+  const {
+    state,
+    dueSrsIds,
+    unresolvedMistakesCount,
+    completedDaysCount,
+    syncStatus,
+    userEmail,
+    supabaseEnabled,
+  } = useStore();
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col md:flex-row">
@@ -132,18 +139,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      {/* Mobile Top Header */}
-      <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+      {/* Mobile Top Header (with iOS PWA safe-area-inset-top padding) */}
+      <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 pb-3 pwa-safe-top bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
         <Link href="/" className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center">
             <span className="korean-text font-black text-white">한</span>
           </div>
           <span className="font-bold text-white">TOPIK 180</span>
         </Link>
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex items-center gap-1.5 text-xs">
           <span className="flex items-center gap-1 text-amber-400 font-semibold mr-1">
             <Flame className="w-3.5 h-3.5" /> {state.settings.streakCount}
           </span>
+          {supabaseEnabled && !userEmail && (
+            <Link
+              href="/settings#cloud-sync"
+              className="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold"
+            >
+              Đăng nhập
+            </Link>
+          )}
           <Link
             href="/writing"
             className="p-1.5 rounded-lg bg-slate-800 text-purple-300 hover:bg-slate-700"
@@ -176,14 +191,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 md:pl-64 pb-20 md:pb-8">
+      <main className="flex-1 md:pl-64 pb-24 md:pb-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           {children}
         </div>
       </main>
 
-      {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 grid grid-cols-5 py-1.5">
+      {/* Mobile Bottom Nav (with iOS safe-area-inset-bottom padding) */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 grid grid-cols-5 pt-1.5 pwa-safe-bottom">
         {[
           { href: "/", label: "Hôm nay", icon: Home },
           { href: "/roadmap", label: "180 ngày", icon: CalendarDays },

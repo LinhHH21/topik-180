@@ -362,7 +362,10 @@ export default function SettingsPage() {
       </div>
 
       {/* Supabase Cloud Auth */}
-      <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-6 space-y-4">
+      <div
+        id="cloud-sync"
+        className="rounded-2xl bg-slate-900/70 border border-slate-800 p-6 space-y-4 scroll-mt-24"
+      >
         <div className="flex items-center justify-between">
           <h2 className="font-bold text-white text-lg flex items-center gap-2">
             <Cloud className="w-5 h-5 text-sky-400" /> Đồng bộ Cloud (Supabase)

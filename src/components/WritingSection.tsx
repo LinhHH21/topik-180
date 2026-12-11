@@ -4,18 +4,14 @@ import { useMemo, useState } from "react";
 import { CheckCircle2, Keyboard, Loader2, Sparkles, Volume2 } from "lucide-react";
 import type { WritingGradeResult, WritingPrompt } from "@/types/curriculum";
 import { playKoreanAudio } from "@/lib/audio";
+import { appendHangulJamo, backspaceHangul } from "@/lib/hangul-composer";
 import { useStore } from "@/lib/store";
+import { VirtualKoreanKeyboard } from "@/components/VirtualKoreanKeyboard";
 
 interface Props {
   prompt: WritingPrompt;
   onComplete?: () => void;
 }
-
-const KEYBOARD_ROWS = [
-  ["ㅂ(Q)", "ㅈ(W)", "ㄷ(E)", "ㄱ(R)", "ㅅ(T)", "ㅛ(Y)", "ㅕ(U)", "ㅑ(I)", "ㅐ(O)", "ㅔ(P)"],
-  ["ㅁ(A)", "ㄴ(S)", "ㅇ(D)", "ㄹ(F)", "ㅎ(G)", "ㅗ(H)", "ㅓ(J)", "ㅏ(K)", "ㅣ(L)"],
-  ["ㅋ(Z)", "ㅌ(X)", "ㅊ(C)", "ㅍ(V)", "ㅠ(B)", "ㅜ(N)", "ㅡ(M)"],
-];
 
 export function WritingSection({ prompt, onComplete }: Props) {
   const { saveWritingSubmission } = useStore();
@@ -140,25 +136,14 @@ export function WritingSection({ prompt, onComplete }: Props) {
           </div>
         )}
 
-        {/* 2-bulsik keyboard hint */}
+        {/* Interactive 2-bulsik Virtual Korean Keyboard */}
         {showKeyboard && (
-          <div className="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-1.5">
-            <div className="text-[11px] text-slate-400">
-              Sơ đồ bộ gõ tiếng Hàn chuẩn 2-bulsik (Shift cho phụ âm căng ㅃ ㅉ ㄸ ㄲ ㅆ):
-            </div>
-            {KEYBOARD_ROWS.map((row, idx) => (
-              <div key={idx} className="flex flex-wrap gap-1">
-                {row.map((k) => (
-                  <span
-                    key={k}
-                    className="korean-text px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-sky-200"
-                  >
-                    {k}
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
+          <VirtualKoreanKeyboard
+            activeLabel="Click để ghép chữ Hangul"
+            onKey={(jamo) => setText((prev) => appendHangulJamo(prev, jamo))}
+            onSpace={() => setText((prev) => `${prev} `)}
+            onBackspace={() => setText((prev) => backspaceHangul(prev))}
+          />
         )}
 
         {/* Writing textarea */}

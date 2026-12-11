@@ -1,10 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, Eye, EyeOff, Pause, Play, Repeat, Volume2 } from "lucide-react";
+import {
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Keyboard,
+  Layers,
+  Pause,
+  Play,
+  Repeat,
+  Volume2,
+} from "lucide-react";
 import type { DialogueLine, QuestionItem } from "@/types/curriculum";
 import { playDialogueSequence, playKoreanAudio, stopKoreanAudio } from "@/lib/audio";
+import { appendHangulJamo, backspaceHangul } from "@/lib/hangul-composer";
+import { romanizeHangul } from "@/lib/romanize";
 import { computeCharSimilarity } from "@/lib/utils";
+import { VirtualKoreanKeyboard } from "@/components/VirtualKoreanKeyboard";
 
 interface Props {
   dialogue: DialogueLine[];
@@ -14,6 +27,44 @@ interface Props {
 }
 
 const SPEEDS = [0.75, 0.85, 1.0, 1.15];
+
+function gradeDictationInput(
+  targetKo: string,
+  userInput: string
+): { score: number; mode: "hangul" | "romaja"; targetRomaja: string } {
+  const rawRomaja = romanizeHangul(targetKo);
+  // Also normalize common nasalization in formal endings (-ㅂ니다 -> -mnida)
+  const phoneticRomaja = rawRomaja
+    .replace(/pnida/g, "mnida")
+    .replace(/bnida/g, "mnida")
+    .replace(/gseo/g, "kseo");
+
+  const hasHangul = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(userInput);
+  const hasLatin = /[a-zA-Z]/.test(userInput);
+
+  if (!hasHangul && hasLatin) {
+    const s1 = computeCharSimilarity(rawRomaja, userInput);
+    const s2 = computeCharSimilarity(phoneticRomaja, userInput);
+    return {
+      score: Math.max(s1, s2),
+      mode: "romaja",
+      targetRomaja: phoneticRomaja,
+    };
+  }
+
+  return {
+    score: computeCharSimilarity(targetKo, userInput),
+    mode: "hangul",
+    targetRomaja: phoneticRomaja,
+  };
+}
+
+function getScrambledWords(sentence: string): string[] {
+  const words = sentence.replace(/[.?!]/g, "").split(/\s+/).filter(Boolean);
+  if (words.length <= 1) return words;
+  // Deterministic scramble so SSR & client match cleanly
+  return [...words.slice(1), words[0]].reverse();
+}
 
 export function ListeningSection({
   dialogue,
@@ -28,6 +79,9 @@ export function ListeningSection({
   const [mcqAnswers, setMcqAnswers] = useState<Record<string, string>>({});
   const [dictationInputs, setDictationInputs] = useState<Record<number, string>>({});
   const [checkedDictation, setCheckedDictation] = useState<Record<number, boolean>>({});
+  const [focusedDictationIdx, setFocusedDictationIdx] = useState<number>(0);
+  const [showVirtualKeyboard, setShowVirtualKeyboard] = useState(false);
+  const [showWordBank, setShowWordBank] = useState(false);
   const cancelRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -63,6 +117,27 @@ export function ListeningSection({
     if (questions.every((q) => Boolean(next[q.id]))) {
       onComplete?.();
     }
+  };
+
+  const handleVirtualKey = (jamo: string) => {
+    setDictationInputs((prev) => ({
+      ...prev,
+      [focusedDictationIdx]: appendHangulJamo(prev[focusedDictationIdx] ?? "", jamo),
+    }));
+  };
+
+  const handleVirtualSpace = () => {
+    setDictationInputs((prev) => ({
+      ...prev,
+      [focusedDictationIdx]: `${prev[focusedDictationIdx] ?? ""} `,
+    }));
+  };
+
+  const handleVirtualBackspace = () => {
+    setDictationInputs((prev) => ({
+      ...prev,
+      [focusedDictationIdx]: backspaceHangul(prev[focusedDictationIdx] ?? ""),
+    }));
   };
 
   return (
@@ -178,7 +253,8 @@ export function ListeningSection({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {(q.options ?? []).map((opt) => {
-                  let cls = "bg-slate-900 border-slate-700 text-slate-200 hover:border-indigo-500";
+                  let cls =
+                    "bg-slate-900 border-slate-700 text-slate-200 hover:border-indigo-500";
                   if (chosen) {
                     if (opt === q.answer) {
                       cls = "bg-emerald-500/20 border-emerald-500 text-emerald-200";
@@ -210,45 +286,118 @@ export function ListeningSection({
 
       {/* Dictation Mode */}
       <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 sm:p-6 space-y-4">
-        <div>
-          <h2 className="text-lg font-bold text-white">
-            3. Dictation — Nghe & Chép chính tả tiếng Hàn
-          </h2>
-          <p className="text-xs text-slate-400">
-            Nghe câu ngắn và gõ lại bằng tiếng Hàn để rèn phản xạ nối âm & chính tả.
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-white">
+              3. Dictation — Nghe &amp; Chép chính tả tiếng Hàn
+            </h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Hỗ trợ cả 3 cách cho người mới: gõ <strong>Hangul</strong>, gõ{" "}
+              <strong>Romaja</strong> (tự chấm phiên âm), dùng <strong>Ghép từ</strong> hoặc{" "}
+              <strong>Bàn phím ảo 2-bulsik</strong>.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setShowWordBank((w) => !w)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                showWordBank
+                  ? "bg-emerald-500/20 border-emerald-500 text-emerald-200"
+                  : "bg-slate-800 border-slate-700 text-slate-200 hover:border-slate-500"
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              {showWordBank ? "Ẩn ghép từ" : "Chế độ Ghép từ"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowVirtualKeyboard((k) => !k)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                showVirtualKeyboard
+                  ? "bg-indigo-600 border-indigo-500 text-white"
+                  : "bg-slate-800 border-slate-700 text-slate-200 hover:border-slate-500"
+              }`}
+            >
+              <Keyboard className="w-3.5 h-3.5" />
+              {showVirtualKeyboard ? "Ẩn bàn phím ảo" : "Bàn phím ảo tiếng Hàn"}
+            </button>
+          </div>
         </div>
 
         {dictationSentences.map((item, idx) => {
           const val = dictationInputs[idx] ?? "";
           const checked = checkedDictation[idx];
-          const sim = checked ? computeCharSimilarity(item.ko, val) : null;
+          const grade = checked ? gradeDictationInput(item.ko, val) : null;
+          const scrambled = showWordBank ? getScrambledWords(item.ko) : [];
+          const isFocused = focusedDictationIdx === idx;
+
           return (
             <div
               key={idx}
-              className="rounded-xl bg-slate-950/70 border border-slate-800 p-4 space-y-3"
+              className={`rounded-xl bg-slate-950/70 border p-4 space-y-3 transition ${
+                isFocused && showVirtualKeyboard
+                  ? "border-indigo-500/60"
+                  : "border-slate-800"
+              }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-400">
                   Câu chép #{idx + 1} • Gợi ý nghĩa: {item.vi}
                 </span>
                 <button
+                  type="button"
                   onClick={() => playKoreanAudio(item.ko, { rate })}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 text-xs font-medium"
                 >
                   <Volume2 className="w-3.5 h-3.5" /> Nghe
                 </button>
               </div>
+
+              {showWordBank && (
+                <div className="flex flex-wrap gap-1.5">
+                  {scrambled.map((word, wIdx) => (
+                    <button
+                      key={`${word}-${wIdx}`}
+                      type="button"
+                      onClick={() => {
+                        setFocusedDictationIdx(idx);
+                        setDictationInputs((prev) => {
+                          const cur = (prev[idx] ?? "").trim();
+                          return { ...prev, [idx]: cur ? `${cur} ${word}` : word };
+                        });
+                      }}
+                      className="korean-text px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-600 text-slate-100 text-xs font-medium transition"
+                    >
+                      {word}
+                    </button>
+                  ))}
+                  {val && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDictationInputs((prev) => ({ ...prev, [idx]: "" }))
+                      }
+                      className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-slate-400 hover:text-white"
+                    >
+                      Xóa
+                    </button>
+                  )}
+                </div>
+              )}
+
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   value={val}
+                  onFocus={() => setFocusedDictationIdx(idx)}
                   onChange={(e) =>
                     setDictationInputs((prev) => ({ ...prev, [idx]: e.target.value }))
                   }
-                  placeholder="Gõ câu tiếng Hàn bạn nghe được..."
+                  placeholder="Gõ tiếng Hàn (Hangul) hoặc Romaja bạn nghe được..."
                   className="korean-text flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
                 />
                 <button
+                  type="button"
                   onClick={() => {
                     setCheckedDictation((prev) => ({ ...prev, [idx]: true }));
                     onComplete?.();
@@ -259,21 +408,40 @@ export function ListeningSection({
                 </button>
               </div>
 
-              {checked && sim !== null && (
-                <div className="rounded-lg bg-slate-900 border border-slate-800 p-3 text-xs space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-emerald-300 flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Độ chính xác: {sim}%
+              {checked && grade && (
+                <div className="rounded-lg bg-slate-900 border border-slate-800 p-3 text-xs space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className={`font-semibold flex items-center gap-1 ${
+                        grade.score >= 70 ? "text-emerald-300" : "text-amber-300"
+                      }`}
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Độ chính xác: {grade.score}%
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-slate-800 text-[11px] text-sky-300">
+                      {grade.mode === "romaja" ? "Chấm theo Romaja" : "Chấm theo Hangul"}
                     </span>
                   </div>
                   <div className="korean-text text-sky-200">
-                    Đáp án gốc: <strong>{item.ko}</strong>
+                    Đáp án Hangul: <strong>{item.ko}</strong>
+                  </div>
+                  <div className="text-slate-400 italic">
+                    Romaja chuẩn: {grade.targetRomaja}
                   </div>
                 </div>
               )}
             </div>
           );
         })}
+
+        {showVirtualKeyboard && (
+          <VirtualKoreanKeyboard
+            activeLabel={`Đang nhập vào Câu chép #${focusedDictationIdx + 1}`}
+            onKey={handleVirtualKey}
+            onSpace={handleVirtualSpace}
+            onBackspace={handleVirtualBackspace}
+          />
+        )}
       </div>
     </div>
   );

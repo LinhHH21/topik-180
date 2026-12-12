@@ -142,6 +142,7 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
             dialogue={lesson.listening.dialogue}
             dictationSentences={lesson.listening.dictationSentences}
             questions={lesson.listening.questions}
+            vocab={lesson.vocab}
             onComplete={() => markDayStep(dayNumber, "listeningDone")}
           />
         )}

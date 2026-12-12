@@ -5,17 +5,19 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Headphones,
   Keyboard,
   Layers,
   Pause,
   Play,
   Repeat,
+  Square,
   Volume2,
 } from "lucide-react";
-import type { DialogueLine, QuestionItem } from "@/types/curriculum";
+import type { DialogueLine, QuestionItem, VocabItem } from "@/types/curriculum";
 import { playDialogueSequence, playKoreanAudio, stopKoreanAudio } from "@/lib/audio";
 import { appendHangulJamo, backspaceHangul } from "@/lib/hangul-composer";
-import { romanizeHangul } from "@/lib/romanize";
+import { romanizeHangul, romanizeVocab } from "@/lib/romanize";
 import { computeCharSimilarity } from "@/lib/utils";
 import { VirtualKoreanKeyboard } from "@/components/VirtualKoreanKeyboard";
 
@@ -23,21 +25,25 @@ interface Props {
   dialogue: DialogueLine[];
   dictationSentences: { ko: string; vi: string }[];
   questions: QuestionItem[];
+  vocab?: VocabItem[];
   onComplete?: () => void;
 }
 
 const SPEEDS = [0.75, 0.85, 1.0, 1.15];
+
+function formatCleanRomaja(korean: string): string {
+  return romanizeHangul(korean)
+    .replace(/pnida/g, "mnida")
+    .replace(/bnida/g, "mnida")
+    .replace(/gseo/g, "kseo");
+}
 
 function gradeDictationInput(
   targetKo: string,
   userInput: string
 ): { score: number; mode: "hangul" | "romaja"; targetRomaja: string } {
   const rawRomaja = romanizeHangul(targetKo);
-  // Also normalize common nasalization in formal endings (-ㅂ니다 -> -mnida)
-  const phoneticRomaja = rawRomaja
-    .replace(/pnida/g, "mnida")
-    .replace(/bnida/g, "mnida")
-    .replace(/gseo/g, "kseo");
+  const phoneticRomaja = formatCleanRomaja(targetKo);
 
   const hasHangul = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(userInput);
   const hasLatin = /[a-zA-Z]/.test(userInput);
@@ -62,45 +68,113 @@ function gradeDictationInput(
 function getScrambledWords(sentence: string): string[] {
   const words = sentence.replace(/[.?!]/g, "").split(/\s+/).filter(Boolean);
   if (words.length <= 1) return words;
-  // Deterministic scramble so SSR & client match cleanly
   return [...words.slice(1), words[0]].reverse();
+}
+
+function HighlightKeywords({ text, keywords }: { text: string; keywords: string[] }) {
+  const valid = keywords.filter((k) => k.length >= 2);
+  if (valid.length === 0) return <>{text}</>;
+  const tokens = text.split(/(\s+)/);
+  return (
+    <>
+      {tokens.map((tok, i) => {
+        const hit = valid.some((k) => tok.includes(k));
+        if (!hit) return <span key={i}>{tok}</span>;
+        return (
+          <span
+            key={i}
+            className="px-1 py-0.5 rounded bg-sky-500/20 text-sky-200 font-bold border border-sky-400/30"
+          >
+            {tok}
+          </span>
+        );
+      })}
+    </>
+  );
 }
 
 export function ListeningSection({
   dialogue,
   dictationSentences,
   questions,
+  vocab = [],
   onComplete,
 }: Props) {
-  const [rate, setRate] = useState(1.0);
+  const [rate, setRate] = useState(0.85);
+  const [guidedStep, setGuidedStep] = useState<1 | 2 | 3 | 4>(1);
   const [playing, setPlaying] = useState(false);
   const [activeLine, setActiveLine] = useState<number | null>(null);
+  const [loopingLineIdx, setLoopingLineIdx] = useState<number | null>(null);
   const [showScript, setShowScript] = useState(false);
+  const [showScriptRomaja, setShowScriptRomaja] = useState(true);
+
+  // Passive audio playlist state
+  const [playlistRunning, setPlaylistRunning] = useState(false);
+  const [playlistLoop, setPlaylistLoop] = useState(true);
+  const [playlistIdx, setPlaylistIdx] = useState<number>(0);
+  const [playlistPhase, setPlaylistPhase] = useState<"word" | "example">("word");
+
   const [mcqAnswers, setMcqAnswers] = useState<Record<string, string>>({});
   const [dictationInputs, setDictationInputs] = useState<Record<number, string>>({});
   const [checkedDictation, setCheckedDictation] = useState<Record<number, boolean>>({});
   const [focusedDictationIdx, setFocusedDictationIdx] = useState<number>(0);
   const [showVirtualKeyboard, setShowVirtualKeyboard] = useState(false);
   const [showWordBank, setShowWordBank] = useState(false);
-  const cancelRef = useRef<(() => void) | null>(null);
+
+  const cancelDialogueRef = useRef<(() => void) | null>(null);
+  const loopCancelledRef = useRef(false);
+  const playlistCancelledRef = useRef(false);
+  const playlistLoopRef = useRef(playlistLoop);
+  playlistLoopRef.current = playlistLoop;
+
+  const stopAllAudioModes = () => {
+    cancelDialogueRef.current?.();
+    cancelDialogueRef.current = null;
+    loopCancelledRef.current = true;
+    playlistCancelledRef.current = true;
+    stopKoreanAudio();
+    setPlaying(false);
+    setActiveLine(null);
+    setLoopingLineIdx(null);
+    setPlaylistRunning(false);
+  };
 
   useEffect(() => {
     return () => {
-      cancelRef.current?.();
+      cancelDialogueRef.current?.();
+      loopCancelledRef.current = true;
+      playlistCancelledRef.current = true;
       stopKoreanAudio();
     };
   }, []);
 
+  const handleSelectGuidedStep = (step: 1 | 2 | 3 | 4) => {
+    setGuidedStep(step);
+    if (step === 1) {
+      setRate(0.75);
+      setShowScript(false);
+    } else if (step === 2) {
+      setRate(0.85);
+      setShowScript(true);
+      setShowScriptRomaja(true);
+    } else if (step === 3) {
+      setRate(0.75);
+      setShowScript(true);
+      setShowScriptRomaja(true);
+    } else {
+      setRate(1.0);
+      setShowScript(false);
+    }
+  };
+
   const handlePlayDialogue = (repeatCount: number) => {
     if (playing) {
-      cancelRef.current?.();
-      stopKoreanAudio();
-      setPlaying(false);
-      setActiveLine(null);
+      stopAllAudioModes();
       return;
     }
+    stopAllAudioModes();
     setPlaying(true);
-    cancelRef.current = playDialogueSequence(dialogue, {
+    cancelDialogueRef.current = playDialogueSequence(dialogue, {
       rate,
       repeatCount,
       onLineStart: (idx) => setActiveLine(idx),
@@ -109,6 +183,81 @@ export function ListeningSection({
         setActiveLine(null);
       },
     });
+  };
+
+  const handleLoopSingleLine = async (idx: number, line: DialogueLine) => {
+    if (loopingLineIdx === idx) {
+      stopAllAudioModes();
+      return;
+    }
+    stopAllAudioModes();
+    loopCancelledRef.current = false;
+    setLoopingLineIdx(idx);
+    setActiveLine(idx);
+
+    const loopRate = Math.min(rate, 0.85);
+    for (let rep = 0; rep < 3; rep++) {
+      if (loopCancelledRef.current) return;
+      await new Promise<void>((resolve) => {
+        playKoreanAudio(line.ko, {
+          rate: loopRate,
+          pitch: line.voice === "male" ? 0.85 : 1.1,
+          onEnd: () => setTimeout(resolve, 1100),
+        });
+      });
+    }
+    if (!loopCancelledRef.current) {
+      setLoopingLineIdx(null);
+      setActiveLine(null);
+    }
+  };
+
+  const handleTogglePlaylist = async () => {
+    if (playlistRunning) {
+      stopAllAudioModes();
+      return;
+    }
+    if (vocab.length === 0) return;
+
+    stopAllAudioModes();
+    playlistCancelledRef.current = false;
+    setPlaylistRunning(true);
+
+    let idx = playlistIdx % vocab.length;
+    while (!playlistCancelledRef.current) {
+      const item = vocab[idx];
+      setPlaylistIdx(idx);
+      setPlaylistPhase("word");
+
+      // Play vocabulary word slowly
+      await new Promise<void>((resolve) => {
+        playKoreanAudio(item.korean, {
+          rate: Math.min(rate, 0.9),
+          onEnd: () => setTimeout(resolve, 900),
+        });
+      });
+      if (playlistCancelledRef.current) break;
+
+      // Play example sentence
+      setPlaylistPhase("example");
+      await new Promise<void>((resolve) => {
+        playKoreanAudio(item.exampleKo, {
+          rate,
+          onEnd: () => setTimeout(resolve, 1300),
+        });
+      });
+      if (playlistCancelledRef.current) break;
+
+      idx += 1;
+      if (idx >= vocab.length) {
+        if (!playlistLoopRef.current) break;
+        idx = 0;
+      }
+    }
+
+    if (!playlistCancelledRef.current) {
+      setPlaylistRunning(false);
+    }
   };
 
   const handleSelectMcq = (qId: string, opt: string) => {
@@ -140,21 +289,57 @@ export function ListeningSection({
     }));
   };
 
+  const keywords = vocab.map((v) => v.korean);
+  const currentPlaylistItem = vocab[playlistIdx];
+
   return (
     <div className="space-y-6">
+      {/* Guided 4-Step Listening Trainer */}
+      <div className="rounded-2xl bg-indigo-950/30 border border-indigo-500/35 p-4 sm:p-5 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="text-xs sm:text-sm font-bold text-indigo-200 flex items-center gap-2">
+            <Headphones className="w-4 h-4 text-sky-400" />
+            Lộ trình nghe 4 bước cho người mới (bấm từng bước để tự chỉnh tốc độ &amp; Script)
+          </div>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+          {[
+            { step: 1 as const, title: "Bước 1 • Nghe mù", desc: "0.75x • Ẩn script • Bắt từ khóa" },
+            { step: 2 as const, title: "Bước 2 • Mở Script", desc: "0.85x • Nhìn chữ + Romaja" },
+            { step: 3 as const, title: "Bước 3 • Lặp 3×", desc: "Bấm lặp từng câu & đọc nhại" },
+            { step: 4 as const, title: "Bước 4 • Nghe thật", desc: "1.0x • Tắt script kiểm chứng" },
+          ].map((item) => (
+            <button
+              key={item.step}
+              type="button"
+              onClick={() => handleSelectGuidedStep(item.step)}
+              className={`text-left rounded-xl border p-3 transition ${
+                guidedStep === item.step
+                  ? "bg-indigo-600/25 border-indigo-400 text-white"
+                  : "bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-600"
+              }`}
+            >
+              <div className="text-xs font-bold text-indigo-200">{item.title}</div>
+              <div className="text-[11px] text-slate-400 mt-0.5">{item.desc}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Dialogue Player */}
       <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-white">1. Hội thoại Nghe (듣기)</h2>
             <p className="text-xs text-slate-400">
-              Chọn tốc độ nghe và thử nghe 2 lần giống phòng thi TOPIK trước khi mở script.
+              Chọn tốc độ nghe, hoặc mở Script để bấm <strong>Lặp 3×</strong> từng câu khó.
             </p>
           </div>
           <div className="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
             {SPEEDS.map((s) => (
               <button
                 key={s}
+                type="button"
                 onClick={() => setRate(s)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
                   rate === s
@@ -170,13 +355,15 @@ export function ListeningSection({
 
         <div className="flex flex-wrap gap-2.5">
           <button
+            type="button"
             onClick={() => handlePlayDialogue(1)}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition"
           >
             {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-            {playing ? "Dừng phát" : "Nghe 1 lần"}
+            {playing ? "Dừng phát" : `Nghe 1 lần (${rate}x)`}
           </button>
           <button
+            type="button"
             onClick={() => handlePlayDialogue(2)}
             disabled={playing}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 text-sm font-medium transition"
@@ -184,50 +371,160 @@ export function ListeningSection({
             <Repeat className="w-4 h-4" /> Nghe 2 lần (Chuẩn TOPIK)
           </button>
           <button
+            type="button"
             onClick={() => setShowScript((s) => !s)}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-600 text-slate-300 text-sm font-medium transition"
           >
             {showScript ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            {showScript ? "Ẩn Script" : "Hiện Script song ngữ"}
+            {showScript ? "Ẩn Script" : "Hiện Script + Từ khóa"}
           </button>
+          {showScript && (
+            <button
+              type="button"
+              onClick={() => setShowScriptRomaja((r) => !r)}
+              className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-sky-300 hover:border-sky-500"
+            >
+              {showScriptRomaja ? "Ẩn Romaja" : "Hiện Romaja"}
+            </button>
+          )}
         </div>
 
         {showScript && (
           <div className="space-y-2.5 pt-2">
-            {dialogue.map((line, i) => (
-              <div
-                key={i}
-                className={`flex items-start justify-between gap-3 p-3.5 rounded-xl border transition ${
-                  activeLine === i
-                    ? "bg-indigo-500/15 border-indigo-500/50"
-                    : "bg-slate-950/60 border-slate-800"
-                }`}
-              >
-                <div>
-                  <span className="text-[11px] font-bold uppercase text-indigo-400">
-                    {line.speaker === "A" ? "Nữ (A)" : "Nam (B)"}
-                  </span>
-                  <p className="korean-text text-sm text-white font-medium mt-0.5">
-                    {line.ko}
-                  </p>
-                  <p className="text-xs text-slate-400 mt-0.5">{line.vi}</p>
-                </div>
-                <button
-                  onClick={() =>
-                    playKoreanAudio(line.ko, {
-                      rate,
-                      pitch: line.voice === "male" ? 0.85 : 1.1,
-                    })
-                  }
-                  className="p-2 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-300 shrink-0"
+            {dialogue.map((line, i) => {
+              const isLoopingThis = loopingLineIdx === i;
+              return (
+                <div
+                  key={i}
+                  className={`flex flex-col sm:flex-row sm:items-start justify-between gap-3 p-3.5 rounded-xl border transition ${
+                    activeLine === i
+                      ? "bg-indigo-500/15 border-indigo-500/50"
+                      : "bg-slate-950/60 border-slate-800"
+                  }`}
                 >
-                  <Volume2 className="w-4 h-4" />
-                </button>
-              </div>
-            ))}
+                  <div className="space-y-1">
+                    <span className="text-[11px] font-bold uppercase text-indigo-400">
+                      {line.speaker === "A" ? "Nữ (A)" : "Nam (B)"}
+                    </span>
+                    <p className="korean-text text-sm sm:text-base text-white font-medium">
+                      <HighlightKeywords text={line.ko} keywords={keywords} />
+                    </p>
+                    {showScriptRomaja && (
+                      <p className="text-[11px] text-sky-400/80 italic">
+                        /{formatCleanRomaja(line.ko)}/
+                      </p>
+                    )}
+                    <p className="text-xs text-slate-400">{line.vi}</p>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        playKoreanAudio(line.ko, {
+                          rate,
+                          pitch: line.voice === "male" ? 0.85 : 1.1,
+                        })
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 text-xs transition"
+                      title="Nghe câu này 1 lần"
+                    >
+                      <Volume2 className="w-3.5 h-3.5" /> 1×
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleLoopSingleLine(i, line)}
+                      className={`inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-semibold transition ${
+                        isLoopingThis
+                          ? "bg-rose-600 text-white animate-pulse"
+                          : "bg-emerald-600/20 hover:bg-emerald-600 text-emerald-200 hover:text-white border border-emerald-500/40"
+                      }`}
+                      title="Đọc chậm lặp lại 3 lần có khoảng nghỉ để đọc nhại"
+                    >
+                      {isLoopingThis ? (
+                        <Square className="w-3 h-3" />
+                      ) : (
+                        <Repeat className="w-3.5 h-3.5" />
+                      )}
+                      {isLoopingThis ? "Dừng" : "Lặp 3×"}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
+
+      {/* Passive Audio Immersion Playlist (Tắm ngôn ngữ) */}
+      {vocab.length > 0 && (
+        <div className="rounded-2xl bg-gradient-to-br from-emerald-950/35 to-slate-900 border border-emerald-500/30 p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <Headphones className="w-5 h-5 text-emerald-400" />
+                Tắm ngôn ngữ — Playlist nghe tự động ({vocab.length} từ + ví dụ)
+              </h2>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Cắm tai nghe bấm Play: máy tự đọc lần lượt <strong>Từ vựng → nghỉ → Câu ví dụ</strong> để tai quen ngữ điệu Hàn Quốc.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <label className="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={playlistLoop}
+                  onChange={(e) => setPlaylistLoop(e.target.checked)}
+                  className="rounded accent-emerald-500"
+                />
+                Lặp vòng
+              </label>
+              <button
+                type="button"
+                onClick={handleTogglePlaylist}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                  playlistRunning
+                    ? "bg-rose-600 hover:bg-rose-500 text-white"
+                    : "bg-emerald-600 hover:bg-emerald-500 text-white"
+                }`}
+              >
+                {playlistRunning ? <Square className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                {playlistRunning ? "Dừng Playlist" : "Bật nghe tự động"}
+              </button>
+            </div>
+          </div>
+
+          {currentPlaylistItem && (
+            <div
+              className={`rounded-xl border p-4 transition ${
+                playlistRunning
+                  ? "bg-slate-950/90 border-emerald-500/50"
+                  : "bg-slate-950/60 border-slate-800"
+              }`}
+            >
+              <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+                <span>
+                  Từ {playlistIdx + 1} / {vocab.length}{" "}
+                  {playlistRunning &&
+                    (playlistPhase === "word" ? "• Đang đọc từ vựng" : "• Đang đọc câu ví dụ")}
+                </span>
+                <span className="text-emerald-300 font-semibold">
+                  {currentPlaylistItem.vietnamese}
+                </span>
+              </div>
+              <div className="korean-text text-xl font-extrabold text-white">
+                {currentPlaylistItem.korean}{" "}
+                <span className="text-xs font-normal text-sky-300/85">
+                  /{romanizeVocab(currentPlaylistItem.korean, currentPlaylistItem.pronunciation)}/
+                </span>
+              </div>
+              <p className="korean-text text-sm text-sky-200 mt-1.5">
+                {currentPlaylistItem.exampleKo}
+              </p>
+              <p className="text-xs text-slate-400 mt-0.5">{currentPlaylistItem.exampleVi}</p>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Listening MCQ */}
       <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 sm:p-6 space-y-4">
@@ -244,6 +541,7 @@ export function ListeningSection({
                   Câu {idx + 1}: {q.prompt}
                 </span>
                 <button
+                  type="button"
                   onClick={() => playKoreanAudio(q.audioText ?? "", { rate })}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0"
                 >
@@ -265,6 +563,7 @@ export function ListeningSection({
                   return (
                     <button
                       key={opt}
+                      type="button"
                       onClick={() => handleSelectMcq(q.id, opt)}
                       className={`text-left px-3.5 py-2.5 rounded-lg border text-sm transition ${cls}`}
                     >

@@ -16,6 +16,7 @@ import { playKoreanAudio } from "@/lib/audio";
 import { conjugateGrammarPattern } from "@/lib/korean-conjugator";
 import { romanizeHangul } from "@/lib/romanize";
 import { useStore } from "@/lib/store";
+import { PatchimQuickTrainer, PatchimXRay } from "@/components/PatchimXRay";
 
 interface Props {
   items: GrammarItem[];
@@ -92,6 +93,9 @@ function GrammarSandbox({ item }: { item: GrammarItem }) {
         />
       </div>
 
+      {/* Visual 3-Part Patchim X-Ray of the final syllable */}
+      <PatchimXRay word={result.stem} />
+
       {/* Live 3-step visual breakdown */}
       <div className="rounded-xl bg-slate-950/90 border border-slate-800 p-4 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -141,6 +145,7 @@ export function GrammarLessonSection({ items, onComplete }: Props) {
   const { state } = useStore();
   const [showTranslations, setShowTranslations] = useState(true);
   const [showChunks, setShowChunks] = useState(true);
+  const [showPatchimTrainer, setShowPatchimTrainer] = useState(false);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
 
   const showRomaja = (state.settings.romanizationMode ?? "back") !== "off";
@@ -170,6 +175,17 @@ export function GrammarLessonSection({ items, onComplete }: Props) {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
+            onClick={() => setShowPatchimTrainer((p) => !p)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+              showPatchimTrainer
+                ? "bg-amber-500/20 border-amber-400 text-amber-200"
+                : "bg-slate-800 border-slate-700 hover:border-amber-400 text-amber-300"
+            }`}
+          >
+            {showPatchimTrainer ? "Ẩn luyện mắt Patchim" : "Luyện mắt 30s: Patchim là gì?"}
+          </button>
+          <button
+            type="button"
             onClick={() => setShowChunks((c) => !c)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200"
           >
@@ -185,6 +201,8 @@ export function GrammarLessonSection({ items, onComplete }: Props) {
           </button>
         </div>
       </div>
+
+      {showPatchimTrainer && <PatchimQuickTrainer />}
 
       {items.map((g) => (
         <div

@@ -1,6 +1,13 @@
 // Pure TypeScript Korean Hangul morphological analyzer & step-by-step live grammar conjugator
 import { romanizeHangul } from "@/lib/romanize";
 
+const CHO_CHARS = [
+  "ㄱ", "ㄲ", "ㄴ", "ㄷ", "ㄸ", "ㄹ", "ㅁ", "ㅂ", "ㅃ",
+  "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅉ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ",
+];
+
+const HORIZONTAL_VOWELS = new Set(["ㅗ", "ㅛ", "ㅜ", "ㅠ", "ㅡ"]);
+
 const JUNG_CHARS = [
   "ㅏ", "ㅐ", "ㅑ", "ㅒ", "ㅓ", "ㅔ", "ㅕ", "ㅖ",
   "ㅗ", "ㅘ", "ㅙ", "ㅚ", "ㅛ", "ㅜ", "ㅝ", "ㅞ", "ㅟ",
@@ -25,11 +32,13 @@ export interface SyllableInfo {
   cho: number;
   jung: number;
   jong: number;
+  initialChar: string;
   vowelChar: string;
   patchimChar: string;
   hasPatchim: boolean;
   isRieul: boolean;
   isBrightVowel: boolean;
+  isHorizontalVowel: boolean;
 }
 
 export interface ConjugationResult {
@@ -62,6 +71,7 @@ export function inspectLastSyllable(word: string): SyllableInfo | null {
   const cho = Math.floor(idx / 588);
   const jung = Math.floor((idx % 588) / 28);
   const jong = idx % 28;
+  const initialChar = CHO_CHARS[cho];
   const vowelChar = JUNG_CHARS[jung];
   const patchimChar = JONG_CHARS[jong];
   return {
@@ -69,11 +79,13 @@ export function inspectLastSyllable(word: string): SyllableInfo | null {
     cho,
     jung,
     jong,
+    initialChar,
     vowelChar,
     patchimChar,
     hasPatchim: jong > 0,
     isRieul: patchimChar === "ㄹ",
     isBrightVowel: vowelChar === "ㅏ" || vowelChar === "ㅗ",
+    isHorizontalVowel: HORIZONTAL_VOWELS.has(vowelChar),
   };
 }
 

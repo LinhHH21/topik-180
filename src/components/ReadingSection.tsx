@@ -1,35 +1,69 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { BookOpen, CheckCircle2, Eye, EyeOff, Volume2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { BookOpen, CheckCircle2, Eye, EyeOff, Sparkles, Volume2 } from "lucide-react";
 import type { QuestionItem, VocabItem } from "@/types/curriculum";
 import { getAllVocabLookup } from "@/data/curriculum";
-import { playKoreanAudio } from "@/lib/audio";
+import { playKoreanAudio, stopKoreanAudio } from "@/lib/audio";
+import { romanizeHangul, romanizeVocab } from "@/lib/romanize";
 import { useStore } from "@/lib/store";
 
 interface Props {
   titleKo: string;
   passageKo: string;
   translationVi: string;
+  sentences?: { ko: string; vi: string }[];
+  vocab?: VocabItem[];
+  phase?: 1 | 2 | 3;
   questions: QuestionItem[];
   onComplete?: () => void;
+}
+
+function cleanRomaja(ko: string): string {
+  return romanizeHangul(ko)
+    .replace(/pnida/g, "mnida")
+    .replace(/bnida/g, "mnida")
+    .replace(/gseo/g, "kseo");
 }
 
 export function ReadingSection({
   titleKo,
   passageKo,
   translationVi,
+  sentences,
+  vocab = [],
+  phase = 1,
   questions,
   onComplete,
 }: Props) {
   const { recordVocabReview } = useStore();
-  const [showTranslation, setShowTranslation] = useState(false);
+  // Default Beginner Mode ON for Phase 1 so newcomers immediately understand each sentence
+  const [beginnerMode, setBeginnerMode] = useState(phase === 1);
+  const [showTranslation, setShowTranslation] = useState(phase === 1);
+  const [showRomaja, setShowRomaja] = useState(phase === 1);
   const [selectedVocab, setSelectedVocab] = useState<VocabItem | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [addedMsg, setAddedMsg] = useState("");
+  const [activeSentenceIdx, setActiveSentenceIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    return () => stopKoreanAudio();
+  }, []);
 
   const vocabMap = useMemo(() => getAllVocabLookup(), []);
-  const tokens = useMemo(() => passageKo.split(/(\s+)/), [passageKo]);
+  const sentenceList = useMemo(
+    () =>
+      sentences && sentences.length > 0
+        ? sentences
+        : [{ ko: passageKo, vi: translationVi }],
+    [sentences, passageKo, translationVi]
+  );
+
+  const handleSwitchMode = (isBeginner: boolean) => {
+    setBeginnerMode(isBeginner);
+    setShowRomaja(isBeginner);
+    setShowTranslation(isBeginner);
+  };
 
   const matchVocab = (rawToken: string): VocabItem | undefined => {
     const clean = rawToken.replace(/[.,?!'"()]/g, "");
@@ -51,78 +85,223 @@ export function ReadingSection({
     }
   };
 
+  const warmupVocab = vocab.slice(0, 4);
+
   return (
     <div className="space-y-6">
+      {/* Beginner vs Exam Mode Switcher */}
+      <div className="rounded-2xl bg-indigo-950/35 border border-indigo-500/35 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="text-xs sm:text-sm font-bold text-indigo-200 flex items-center gap-1.5">
+            <Sparkles className="w-4 h-4 text-sky-400" />
+            Chế độ học Đọc (읽기)
+          </div>
+          <p className="text-xs text-slate-400 mt-0.5">
+            {beginnerMode
+              ? "Đang bật Chế độ Người mới: hiện sẵn từ khóa khởi động, Romaja và dịch ngay dưới từng câu ngắn."
+              : "Đang bật Chế độ Thi thật: ẩn Romaja & bản dịch để bạn tự đọc hiểu hoàn toàn."}
+          </p>
+        </div>
+        <div className="inline-flex rounded-xl bg-slate-950 border border-slate-800 p-1 text-xs">
+          <button
+            type="button"
+            onClick={() => handleSwitchMode(true)}
+            className={`px-3 py-1.5 rounded-lg font-semibold transition ${
+              beginnerMode ? "bg-indigo-600 text-white" : "text-slate-400 hover:text-white"
+            }`}
+          >
+            Người mới (Dễ hiểu)
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSwitchMode(false)}
+            className={`px-3 py-1.5 rounded-lg font-semibold transition ${
+              !beginnerMode ? "bg-amber-600 text-white" : "text-slate-400 hover:text-white"
+            }`}
+          >
+            Thi thật (Ẩn gợi ý)
+          </button>
+        </div>
+      </div>
+
+      {/* Step 1: Keyword Warm-up before reading */}
+      {warmupVocab.length > 0 && (
+        <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-3">
+          <div>
+            <h2 className="text-base font-bold text-white">
+              Bước 1 • Khởi động 4 từ khóa sẽ gặp trong bài đọc
+            </h2>
+            <p className="text-xs text-slate-400">
+              Bấm nghe lướt 4 từ này trước — hiểu từ rồi đọc câu bên dưới sẽ thấy rất dễ!
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {warmupVocab.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => playKoreanAudio(v.korean, { rate: 0.85 })}
+                className="flex items-center justify-between gap-3 rounded-xl bg-slate-950/70 hover:bg-slate-900 border border-slate-800 hover:border-sky-500/40 p-3 text-left transition"
+              >
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="korean-text text-base font-extrabold text-white">
+                      {v.korean}
+                    </span>
+                    <span className="text-[11px] text-sky-300/85 italic">
+                      /{romanizeVocab(v.korean, v.pronunciation)}/
+                    </span>
+                  </div>
+                  <div className="text-xs text-emerald-300 font-medium mt-0.5">
+                    {v.vietnamese}
+                  </div>
+                </div>
+                <Volume2 className="w-4 h-4 text-sky-400 shrink-0" />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Step 2: Sentence-by-Sentence Interactive Reader */}
       <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-sky-400" /> Bài đọc hiểu (읽기)
+              <BookOpen className="w-5 h-5 text-sky-400" /> Bước 2 • Đọc từng câu ngắn ({sentenceList.length} câu)
             </h2>
             <p className="text-xs text-slate-400">
-              Click vào các từ được gạch chân màu xanh trong đoạn văn để tra nghĩa nhanh & thêm vào SRS.
+              Nghe từng câu chậm <strong className="text-slate-200">0.75x</strong> rồi đọc nhẩm theo. Bấm vào bất kỳ từ gạch chân xanh nào để tra nghĩa!
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
-              onClick={() => playKoreanAudio(passageKo, { rate: 0.95 })}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-xs text-slate-200 transition"
+              type="button"
+              onClick={() => playKoreanAudio(passageKo, { rate: 0.85 })}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs text-white font-semibold transition"
             >
-              <Volume2 className="w-3.5 h-3.5" /> Nghe bài đọc
+              <Volume2 className="w-3.5 h-3.5" /> Nghe cả bài
             </button>
             <button
+              type="button"
+              onClick={() => setShowRomaja((r) => !r)}
+              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-sky-300 transition"
+            >
+              {showRomaja ? "Ẩn Romaja" : "Hiện Romaja"}
+            </button>
+            <button
+              type="button"
               onClick={() => setShowTranslation((s) => !s)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 transition"
             >
               {showTranslation ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-              {showTranslation ? "Ẩn bản dịch" : "Hiện bản dịch"}
+              {showTranslation ? "Ẩn dịch" : "Hiện dịch"}
             </button>
           </div>
         </div>
 
-        <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-5 space-y-3">
-          <div className="korean-text text-base font-bold text-indigo-300">{titleKo}</div>
-          <p className="korean-text text-base sm:text-lg text-slate-100 leading-relaxed">
-            {tokens.map((tok, i) => {
-              const matched = matchVocab(tok);
-              if (!matched) return <span key={i}>{tok}</span>;
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => {
-                    setSelectedVocab(matched);
-                    setAddedMsg("");
-                    playKoreanAudio(matched.korean);
-                  }}
-                  className="underline decoration-sky-400/70 decoration-dotted underline-offset-4 hover:bg-sky-500/20 rounded px-0.5 text-sky-200 transition"
-                >
-                  {tok}
-                </button>
-              );
-            })}
-          </p>
+        <div className="korean-text text-sm font-bold text-indigo-300">
+          Chủ đề: {titleKo}
+        </div>
 
-          {showTranslation && (
-            <div className="pt-3 border-t border-slate-800 text-sm text-slate-300 leading-relaxed">
-              {translationVi}
-            </div>
-          )}
+        {/* Individual Sentence Cards */}
+        <div className="space-y-3">
+          {sentenceList.map((sent, sIdx) => {
+            const tokens = sent.ko.split(/(\s+)/);
+            const isPlayingThis = activeSentenceIdx === sIdx;
+            return (
+              <div
+                key={sIdx}
+                className={`rounded-xl border p-4 space-y-2 transition ${
+                  isPlayingThis
+                    ? "bg-indigo-950/35 border-indigo-500/50"
+                    : "bg-slate-950/80 border-slate-800"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-1 flex-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                      Câu {sIdx + 1}
+                    </span>
+                    <p className="korean-text text-lg sm:text-xl text-white font-medium leading-relaxed">
+                      {tokens.map((tok, i) => {
+                        const matched = matchVocab(tok);
+                        if (!matched) return <span key={i}>{tok}</span>;
+                        return (
+                          <button
+                            key={i}
+                            type="button"
+                            onClick={() => {
+                              setSelectedVocab(matched);
+                              setAddedMsg("");
+                              playKoreanAudio(matched.korean, { rate: 0.85 });
+                            }}
+                            className="underline decoration-sky-400/70 decoration-dotted underline-offset-4 hover:bg-sky-500/20 rounded px-0.5 text-sky-200 transition"
+                          >
+                            {tok}
+                          </button>
+                        );
+                      })}
+                    </p>
+                    {showRomaja && (
+                      <p className="text-xs text-sky-400/80 italic">
+                        /{cleanRomaja(sent.ko)}/
+                      </p>
+                    )}
+                    {showTranslation && (
+                      <p className="text-sm text-emerald-200/90 pt-0.5">→ {sent.vi}</p>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveSentenceIdx(sIdx);
+                        playKoreanAudio(sent.ko, {
+                          rate: 0.75,
+                          onEnd: () => setActiveSentenceIdx(null),
+                        });
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-xs text-slate-200 transition"
+                      title="Nghe chậm 0.75x"
+                    >
+                      <Volume2 className="w-3.5 h-3.5" /> 0.75x
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveSentenceIdx(sIdx);
+                        playKoreanAudio(sent.ko, {
+                          rate: 1.0,
+                          onEnd: () => setActiveSentenceIdx(null),
+                        });
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-indigo-500 text-xs text-slate-300 transition"
+                      title="Nghe chuẩn 1.0x"
+                    >
+                      1.0x
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
 
         {/* Click-to-lookup Popover Card */}
         {selectedVocab && (
           <div className="rounded-xl bg-sky-950/40 border border-sky-500/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="korean-text text-lg font-bold text-white">
                   {selectedVocab.korean}
                 </span>
                 <span className="text-xs text-amber-300">
                   [{selectedVocab.pronunciation}]
                 </span>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
-                  {selectedVocab.pos}
+                <span className="text-xs text-sky-300 italic">
+                  /{romanizeVocab(selectedVocab.korean, selectedVocab.pronunciation)}/
                 </span>
               </div>
               <div className="text-sm font-semibold text-emerald-300">
@@ -135,6 +314,7 @@ export function ReadingSection({
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <button
+                type="button"
                 onClick={() => {
                   recordVocabReview(selectedVocab.id, "again");
                   setAddedMsg("Đã thêm vào hàng đợi SRS!");
@@ -144,6 +324,7 @@ export function ReadingSection({
                 + Thêm vào SRS
               </button>
               <button
+                type="button"
                 onClick={() => setSelectedVocab(null)}
                 className="px-2.5 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs"
               >
@@ -159,9 +340,9 @@ export function ReadingSection({
         )}
       </div>
 
-      {/* Comprehension Questions */}
+      {/* Step 3: Comprehension Questions */}
       <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 sm:p-6 space-y-4">
-        <h3 className="font-bold text-white">Câu hỏi đọc hiểu</h3>
+        <h3 className="font-bold text-white">Bước 3 • Kiểm tra đọc hiểu nhanh</h3>
         {questions.map((q, idx) => {
           const chosen = answers[q.id];
           return (
@@ -169,12 +350,13 @@ export function ReadingSection({
               key={q.id}
               className="rounded-xl bg-slate-950/70 border border-slate-800 p-4 space-y-3"
             >
-              <p className="text-sm font-medium text-white">
+              <p className="korean-text text-sm font-medium text-white">
                 Câu {idx + 1}: {q.prompt}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {(q.options ?? []).map((opt) => {
-                  let cls = "bg-slate-900 border-slate-700 text-slate-200 hover:border-indigo-500";
+                  let cls =
+                    "bg-slate-900 border-slate-700 text-slate-200 hover:border-indigo-500";
                   if (chosen) {
                     if (opt === q.answer) {
                       cls = "bg-emerald-500/20 border-emerald-500 text-emerald-200";
@@ -185,6 +367,7 @@ export function ReadingSection({
                   return (
                     <button
                       key={opt}
+                      type="button"
                       onClick={() => handleAnswer(q.id, opt)}
                       className={`text-left px-3.5 py-2.5 rounded-lg border text-sm transition ${cls}`}
                     >

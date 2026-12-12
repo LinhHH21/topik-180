@@ -14,7 +14,12 @@ import {
   Square,
   Volume2,
 } from "lucide-react";
-import type { DialogueLine, QuestionItem, VocabItem } from "@/types/curriculum";
+import type {
+  DialogueLine,
+  ListeningWordWarmup,
+  QuestionItem,
+  VocabItem,
+} from "@/types/curriculum";
 import { playDialogueSequence, playKoreanAudio, stopKoreanAudio } from "@/lib/audio";
 import { appendHangulJamo, backspaceHangul } from "@/lib/hangul-composer";
 import { romanizeHangul, romanizeVocab } from "@/lib/romanize";
@@ -22,10 +27,12 @@ import { computeCharSimilarity } from "@/lib/utils";
 import { VirtualKoreanKeyboard } from "@/components/VirtualKoreanKeyboard";
 
 interface Props {
+  wordWarmup?: ListeningWordWarmup[];
   dialogue: DialogueLine[];
   dictationSentences: { ko: string; vi: string }[];
   questions: QuestionItem[];
   vocab?: VocabItem[];
+  phase?: 1 | 2 | 3;
   onComplete?: () => void;
 }
 
@@ -94,19 +101,23 @@ function HighlightKeywords({ text, keywords }: { text: string; keywords: string[
 }
 
 export function ListeningSection({
+  wordWarmup = [],
   dialogue,
   dictationSentences,
   questions,
   vocab = [],
+  phase = 1,
   onComplete,
 }: Props) {
-  const [rate, setRate] = useState(0.85);
-  const [guidedStep, setGuidedStep] = useState<1 | 2 | 3 | 4>(1);
+  const [beginnerMode, setBeginnerMode] = useState(phase === 1);
+  const [rate, setRate] = useState(phase === 1 ? 0.75 : 0.85);
+  const [guidedStep, setGuidedStep] = useState<1 | 2 | 3 | 4>(phase === 1 ? 2 : 1);
   const [playing, setPlaying] = useState(false);
   const [activeLine, setActiveLine] = useState<number | null>(null);
   const [loopingLineIdx, setLoopingLineIdx] = useState<number | null>(null);
-  const [showScript, setShowScript] = useState(false);
+  const [showScript, setShowScript] = useState(phase === 1);
   const [showScriptRomaja, setShowScriptRomaja] = useState(true);
+  const [warmupAnswers, setWarmupAnswers] = useState<Record<string, string>>({});
 
   // Passive audio playlist state
   const [playlistRunning, setPlaylistRunning] = useState(false);
@@ -119,7 +130,7 @@ export function ListeningSection({
   const [checkedDictation, setCheckedDictation] = useState<Record<number, boolean>>({});
   const [focusedDictationIdx, setFocusedDictationIdx] = useState<number>(0);
   const [showVirtualKeyboard, setShowVirtualKeyboard] = useState(false);
-  const [showWordBank, setShowWordBank] = useState(false);
+  const [showWordBank, setShowWordBank] = useState(phase === 1);
 
   const cancelDialogueRef = useRef<(() => void) | null>(null);
   const loopCancelledRef = useRef(false);
@@ -147,6 +158,22 @@ export function ListeningSection({
       stopKoreanAudio();
     };
   }, []);
+
+  const handleSwitchBeginnerMode = (isBeginner: boolean) => {
+    setBeginnerMode(isBeginner);
+    if (isBeginner) {
+      setRate(0.75);
+      setShowScript(true);
+      setShowScriptRomaja(true);
+      setShowWordBank(true);
+      setGuidedStep(2);
+    } else {
+      setRate(1.0);
+      setShowScript(false);
+      setShowWordBank(false);
+      setGuidedStep(4);
+    }
+  };
 
   const handleSelectGuidedStep = (step: 1 | 2 | 3 | 4) => {
     setGuidedStep(step);
@@ -294,6 +321,127 @@ export function ListeningSection({
 
   return (
     <div className="space-y-6">
+      {/* Beginner vs Challenge Mode Switcher */}
+      <div className="rounded-2xl bg-sky-950/35 border border-sky-500/35 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="text-xs sm:text-sm font-bold text-sky-200 flex items-center gap-1.5">
+            <Headphones className="w-4 h-4 text-sky-400" />
+            Chế độ học Nghe (듣기)
+          </div>
+          <p className="text-xs text-slate-400 mt-0.5">
+            {beginnerMode
+              ? "Chế độ Người mới: bắt đầu từ nghe 1 từ đơn, mở sẵn Script + Romaja (0.75x) và bật sẵn Ghép từ ở Dictation."
+              : "Chế độ Thử thách: ẩn Script & nghe tốc độ thật 1.0x như phòng thi TOPIK."}
+          </p>
+        </div>
+        <div className="inline-flex rounded-xl bg-slate-950 border border-slate-800 p-1 text-xs">
+          <button
+            type="button"
+            onClick={() => handleSwitchBeginnerMode(true)}
+            className={`px-3 py-1.5 rounded-lg font-semibold transition ${
+              beginnerMode ? "bg-indigo-600 text-white" : "text-slate-400 hover:text-white"
+            }`}
+          >
+            Người mới (Dễ hiểu)
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSwitchBeginnerMode(false)}
+            className={`px-3 py-1.5 rounded-lg font-semibold transition ${
+              !beginnerMode ? "bg-amber-600 text-white" : "text-slate-400 hover:text-white"
+            }`}
+          >
+            Thử thách (Ẩn Script)
+          </button>
+        </div>
+      </div>
+
+      {/* Step 0: Single-Word Listening Warm-up (builds confidence immediately!) */}
+      {wordWarmup.length > 0 && (
+        <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-white">
+                0. Khởi động Tai — Nghe 1 từ đơn chọn nghĩa ({wordWarmup.length} từ dễ)
+              </h2>
+              <p className="text-xs text-slate-400">
+                Làm quen tai với từng từ riêng lẻ trước khi nghe hội thoại dài! Bấm loa rồi chọn nghĩa đúng.
+              </p>
+            </div>
+            <span className="text-xs font-semibold text-emerald-300">
+              Đúng{" "}
+              {wordWarmup.filter((w) => warmupAnswers[w.id] === w.vietnamese).length}/
+              {wordWarmup.length}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {wordWarmup.map((w, idx) => {
+              const chosen = warmupAnswers[w.id];
+              return (
+                <div
+                  key={w.id}
+                  className="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-400">
+                      Từ nghe #{idx + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => playKoreanAudio(w.korean, { rate: 0.8 })}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+                    >
+                      <Volume2 className="w-3.5 h-3.5" /> Nghe từ #{idx + 1}
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {w.options.map((opt) => {
+                      let cls =
+                        "bg-slate-900 border-slate-700 text-slate-200 hover:border-indigo-500";
+                      if (chosen) {
+                        if (opt === w.vietnamese) {
+                          cls = "bg-emerald-500/20 border-emerald-500 text-emerald-200";
+                        } else if (chosen === opt) {
+                          cls = "bg-rose-500/20 border-rose-500 text-rose-200";
+                        }
+                      }
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() =>
+                            setWarmupAnswers((prev) => ({ ...prev, [w.id]: opt }))
+                          }
+                          className={`text-left px-2.5 py-2 rounded-lg border text-xs font-medium transition ${cls}`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {chosen && (
+                    <div className="text-xs bg-slate-900 rounded-lg px-2.5 py-2 flex flex-wrap items-center justify-between gap-1">
+                      <span className="korean-text font-bold text-sky-200">
+                        {w.korean}{" "}
+                        <span className="font-normal text-amber-300">
+                          [{w.pronunciation}]
+                        </span>
+                      </span>
+                      <span className="text-sky-400/80 italic">
+                        /{romanizeVocab(w.korean, w.pronunciation)}/
+                      </span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Guided 4-Step Listening Trainer */}
       <div className="rounded-2xl bg-indigo-950/30 border border-indigo-500/35 p-4 sm:p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">

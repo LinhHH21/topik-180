@@ -103,6 +103,14 @@ export interface QuestionItem {
   points?: number;
 }
 
+export interface ListeningWordWarmup {
+  id: string;
+  korean: string;
+  pronunciation: string;
+  vietnamese: string;
+  options: string[];
+}
+
 export interface DailyLesson {
   dayNumber: number;
   phase: 1 | 2 | 3;
@@ -118,9 +126,11 @@ export interface DailyLesson {
     titleKo: string;
     passageKo: string;
     translationVi: string;
+    sentences: { ko: string; vi: string }[];
     questions: QuestionItem[];
   };
   listening: {
+    wordWarmup: ListeningWordWarmup[];
     dialogue: DialogueLine[];
     dictationSentences: { ko: string; vi: string }[];
     questions: QuestionItem[];

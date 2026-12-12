@@ -139,10 +139,12 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
 
         {activeTab === "listening" && (
           <ListeningSection
+            wordWarmup={lesson.listening.wordWarmup}
             dialogue={lesson.listening.dialogue}
             dictationSentences={lesson.listening.dictationSentences}
             questions={lesson.listening.questions}
             vocab={lesson.vocab}
+            phase={lesson.phase}
             onComplete={() => markDayStep(dayNumber, "listeningDone")}
           />
         )}
@@ -152,6 +154,9 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
             titleKo={lesson.reading.titleKo}
             passageKo={lesson.reading.passageKo}
             translationVi={lesson.reading.translationVi}
+            sentences={lesson.reading.sentences}
+            vocab={lesson.vocab}
+            phase={lesson.phase}
             questions={lesson.reading.questions}
             onComplete={() => markDayStep(dayNumber, "readingDone")}
           />

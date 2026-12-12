@@ -100,25 +100,39 @@ function buildLesson(dayNumber: number): DailyLesson {
     dayNumber,
   }));
 
-  // Build coherent Korean reading passage using today's vocab + grammar
+  // Build sentence-by-sentence Reading appropriate for each phase (ultra-short & gentle in Phase 1!)
   const v0 = vocab[0];
   const v1 = vocab[1];
   const v2 = vocab[2];
   const v3 = vocab[3];
 
-  const readingPassageKo =
+  const readingSentences: { ko: string; vi: string }[] =
     phase === 1
-      ? `안녕하세요? 저는 매일 한국어를 공부하는 학습자입니다. 오늘은 '${v0.korean}'과 '${v1.korean}'에 대해 배웠습니다. ${v0.exampleKo} 그리고 ${v2.exampleKo} 매일 조금씩 연습하면 한국어가 점점 쉬워집니다. ${v3.exampleKo}`
+      ? [
+          { ko: "안녕하세요? 저는 베트남 사람이에요.", vi: "Xin chào? Tôi là người Việt Nam." },
+          { ko: v0.exampleKo, vi: v0.exampleVi },
+          { ko: v1.exampleKo, vi: v1.exampleVi },
+          { ko: v2.exampleKo, vi: v2.exampleVi },
+          { ko: "매일 한국어를 공부해요.", vi: "Mỗi ngày tôi học tiếng Hàn." },
+        ]
       : phase === 2
-        ? `저는 6개월 안에 토픽 2급에 합격하려고 매일 꾸준히 공부하고 있습니다. 오늘은 '${v0.korean}'과 '${v1.korean}' 표현을 집중적으로 정리했습니다. ${v0.exampleKo} 특히 ${v1.exampleKo} 처음에는 조금 낯설었지만 반복해서 들으니까 이제는 자연스럽게 이해할 수 있게 되었습니다. ${v2.exampleKo}`
-        : `최근 외국어 학습 방법에 대한 조사 결과에 따르면 매일 일정 시간을 정해 공부하는 학습자의 합격률이 크게 높은 것으로 나타났다. 특히 '${v0.korean}'과 '${v1.korean}' 같은 핵심 표현을 정확히 익히는 것이 중요하다. ${v0.exampleKo} ${v1.exampleKo} 따라서 어휘와 문법을 꾸준히 복습할 뿐만 아니라 실전 쓰기와 읽기 연습을 병행해야 한다.`;
+        ? [
+            { ko: "저는 6개월 안에 토픽 2급에 합격하려고 매일 공부해요.", vi: "Tôi học mỗi ngày để đỗ TOPIK 2 trong vòng 6 tháng." },
+            { ko: v0.exampleKo, vi: v0.exampleVi },
+            { ko: v1.exampleKo, vi: v1.exampleVi },
+            { ko: v2.exampleKo, vi: v2.exampleVi },
+            { ko: "반복해서 들으니까 이제는 자연스럽게 이해할 수 있어요.", vi: "Nhờ nghe lặp lại nên giờ tôi có thể hiểu một cách tự nhiên." },
+          ]
+        : [
+            { ko: "최근 조사 결과에 따르면 매일 일정 시간 공부하는 학습자의 합격률이 크게 높은 것으로 나타났다.", vi: "Theo kết quả khảo sát gần đây, tỷ lệ đỗ của người học đều theo khung giờ cố định cao hơn rõ rệt." },
+            { ko: v0.exampleKo, vi: v0.exampleVi },
+            { ko: v1.exampleKo, vi: v1.exampleVi },
+            { ko: v2.exampleKo, vi: v2.exampleVi },
+            { ko: "따라서 어휘와 문법을 꾸준히 복습할 뿐만 아니라 실전 쓰기와 읽기 연습을 병행해야 한다.", vi: "Vì vậy không chỉ ôn từ vựng, ngữ pháp đều đặn mà còn phải kết hợp luyện viết và đọc thực chiến." },
+          ];
 
-  const readingTranslationVi =
-    phase === 1
-      ? `Xin chào? Tôi là người học tiếng Hàn mỗi ngày. Hôm nay tôi đã học về '${v0.vietnamese}' và '${v1.vietnamese}'. ${v0.exampleVi} Và ${v2.exampleVi} Nếu luyện tập mỗi ngày một chút, tiếng Hàn sẽ ngày càng dễ hơn. ${v3.exampleVi}`
-      : phase === 2
-        ? `Tôi đang học đều đặn mỗi ngày với dự định đỗ TOPIK 2 trong vòng 6 tháng. Hôm nay tôi tập trung hệ thống hóa các biểu hiện '${v0.vietnamese}' và '${v1.vietnamese}'. ${v0.exampleVi} Đặc biệt, ${v1.exampleVi} Lúc đầu hơi lạ lẫm nhưng nhờ nghe lặp lại nên giờ tôi đã có thể hiểu tự nhiên. ${v2.exampleVi}`
-        : `Theo kết quả khảo sát gần đây về phương pháp học ngoại ngữ, tỷ lệ thi đỗ của người học theo khung giờ cố định mỗi ngày cao hơn rõ rệt. Đặc biệt, nắm vững các biểu hiện cốt lõi như '${v0.vietnamese}' và '${v1.vietnamese}' rất quan trọng. ${v0.exampleVi} ${v1.exampleVi} Vì vậy không chỉ ôn từ vựng, ngữ pháp đều đặn mà còn phải kết hợp luyện viết và đọc thực chiến.`;
+  const readingPassageKo = readingSentences.map((s) => s.ko).join(" ");
+  const readingTranslationVi = readingSentences.map((s) => s.vi).join(" ");
 
   const readingQuestions: QuestionItem[] = [
     {
@@ -126,7 +140,7 @@ function buildLesson(dayNumber: number): DailyLesson {
       dayNumber,
       skill: "reading",
       questionType: "mcq",
-      prompt: `Từ '${v0.korean}' xuất hiện trong đoạn văn có nghĩa là gì?`,
+      prompt: `Từ "${v0.korean}" xuất hiện trong bài đọc có nghĩa là gì?`,
       options: [
         v0.vietnamese,
         vocab[4].vietnamese,
@@ -134,44 +148,62 @@ function buildLesson(dayNumber: number): DailyLesson {
         vocab[6].vietnamese,
       ],
       answer: v0.vietnamese,
-      explanationVi: `'${v0.korean}' [${v0.pronunciation}] có nghĩa là "${v0.vietnamese}".`,
+      explanationVi: `"${v0.korean}" [${v0.pronunciation}] có nghĩa là "${v0.vietnamese}".`,
     },
     {
       id: `rq-d${dayNumber}-2`,
       dayNumber,
       skill: "reading",
       questionType: "mcq",
-      prompt: "Nội dung nào sau đây ĐÚNG với đoạn văn trên?",
-      options: [
-        phase === 3
-          ? "Cần kết hợp ôn từ vựng, ngữ pháp và luyện viết/đọc thực chiến."
-          : "Người viết học tiếng Hàn đều đặn mỗi ngày để nâng cao trình độ.",
-        "Người viết chỉ học một lần mỗi tháng và không ôn tập.",
-        "Người viết đã từ bỏ việc thi TOPIK.",
-        "Đoạn văn nói về cách nấu món ăn truyền thống.",
-      ],
-      answer:
-        phase === 3
-          ? "Cần kết hợp ôn từ vựng, ngữ pháp và luyện viết/đọc thực chiến."
-          : "Người viết học tiếng Hàn đều đặn mỗi ngày để nâng cao trình độ.",
-      explanationVi: "Đoạn văn nhấn mạnh việc luyện tập đều đặn hằng ngày với các từ vựng và cấu trúc cốt lõi.",
+      prompt: `Câu "${v1.exampleKo}" trong bài có nghĩa là gì?`,
+      options: [v1.exampleVi, v0.exampleVi, v2.exampleVi, v3.exampleVi],
+      answer: v1.exampleVi,
+      explanationVi: `"${v1.exampleKo}" nghĩa là "${v1.exampleVi}".`,
     },
   ];
 
+  // Beginner-friendly single-word Listening Warm-up (4 words from today's vocab)
+  const wordWarmup = vocab.slice(0, 4).map((item, idx) => {
+    const distractors = vocab
+      .filter((other) => other.id !== item.id)
+      .slice(idx, idx + 3)
+      .map((d) => d.vietnamese);
+    while (distractors.length < 3) {
+      distractors.push(vocab[(idx + distractors.length + 1) % vocab.length].vietnamese);
+    }
+    const opts = [item.vietnamese, ...distractors];
+    const shift = (dayNumber + idx) % opts.length;
+    const rotated = [...opts.slice(shift), ...opts.slice(0, shift)];
+    return {
+      id: `lw-d${dayNumber}-${idx + 1}`,
+      korean: item.korean,
+      pronunciation: item.pronunciation,
+      vietnamese: item.vietnamese,
+      options: rotated,
+    };
+  });
+
   const dialogue: DialogueLine[] =
-    phase === 3
+    phase === 1
       ? [
-          { speaker: "A", voice: "female", ko: `오늘 주제가 '${baseTopic.ko}'이지요?`, vi: `Chủ đề hôm nay là '${baseTopic.vi}' đúng không?` },
-          { speaker: "B", voice: "male", ko: `네, 맞아요. ${v0.exampleKo}`, vi: `Vâng đúng rồi. ${v0.exampleVi}` },
-          { speaker: "A", voice: "female", ko: `그렇군요. ${v1.exampleKo}`, vi: `Ra vậy. ${v1.exampleVi}` },
-          { speaker: "B", voice: "male", ko: "맞습니다. 그래서 매일 실전처럼 연습하는 것이 중요합니다.", vi: "Đúng vậy. Vì thế luyện tập như thi thật mỗi ngày rất quan trọng." },
+          { speaker: "A", voice: "female", ko: "안녕하세요?", vi: "Xin chào?" },
+          { speaker: "B", voice: "male", ko: v0.exampleKo, vi: v0.exampleVi },
+          { speaker: "A", voice: "female", ko: v1.exampleKo, vi: v1.exampleVi },
+          { speaker: "B", voice: "male", ko: "네, 좋아요! 감사합니다.", vi: "Vâng, tốt quá! Cảm ơn bạn." },
         ]
-      : [
-          { speaker: "A", voice: "female", ko: `안녕하세요? 오늘 '${v0.korean}' 표현을 공부했어요?`, vi: `Xin chào? Hôm nay bạn đã học biểu hiện '${v0.vietnamese}' chưa?` },
-          { speaker: "B", voice: "male", ko: `네! ${v0.exampleKo}`, vi: `Rồi! ${v0.exampleVi}` },
-          { speaker: "A", voice: "female", ko: `잘하셨네요! ${v1.exampleKo}`, vi: `Bạn làm tốt lắm! ${v1.exampleVi}` },
-          { speaker: "B", voice: "male", ko: "감사합니다. 내일도 같이 열심히 공부해요!", vi: "Cảm ơn bạn. Ngày mai chúng ta lại cùng chăm chỉ học nhé!" },
-        ];
+      : phase === 2
+        ? [
+            { speaker: "A", voice: "female", ko: `안녕하세요? 오늘 '${v0.korean}' 표현을 공부했어요?`, vi: `Xin chào? Hôm nay bạn đã học biểu hiện '${v0.vietnamese}' chưa?` },
+            { speaker: "B", voice: "male", ko: `네! ${v0.exampleKo}`, vi: `Rồi! ${v0.exampleVi}` },
+            { speaker: "A", voice: "female", ko: `잘하셨네요! ${v1.exampleKo}`, vi: `Bạn làm tốt lắm! ${v1.exampleVi}` },
+            { speaker: "B", voice: "male", ko: "감사합니다. 내일도 같이 열심히 공부해요!", vi: "Cảm ơn bạn. Ngày mai chúng ta lại cùng chăm chỉ học nhé!" },
+          ]
+        : [
+            { speaker: "A", voice: "female", ko: `오늘 주제가 '${baseTopic.ko}'이지요?`, vi: `Chủ đề hôm nay là '${baseTopic.vi}' đúng không?` },
+            { speaker: "B", voice: "male", ko: `네, 맞아요. ${v0.exampleKo}`, vi: `Vâng đúng rồi. ${v0.exampleVi}` },
+            { speaker: "A", voice: "female", ko: `그렇군요. ${v1.exampleKo}`, vi: `Ra vậy. ${v1.exampleVi}` },
+            { speaker: "B", voice: "male", ko: "맞습니다. 그래서 매일 실전처럼 연습하는 것이 중요합니다.", vi: "Đúng vậy. Vì thế luyện tập như thi thật mỗi ngày rất quan trọng." },
+          ];
 
   const listeningQuestions: QuestionItem[] = [
     {
@@ -277,9 +309,11 @@ function buildLesson(dayNumber: number): DailyLesson {
       titleKo: baseTopic.ko,
       passageKo: readingPassageKo,
       translationVi: readingTranslationVi,
+      sentences: readingSentences,
       questions: readingQuestions,
     },
     listening: {
+      wordWarmup,
       dialogue,
       dictationSentences: [
         { ko: v0.exampleKo, vi: v0.exampleVi },

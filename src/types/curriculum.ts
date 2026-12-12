@@ -22,9 +22,23 @@ export interface GrammarConjugationRule {
   example: string;
 }
 
+export interface GrammarExampleChunk {
+  ko: string;
+  vi: string;
+  isGrammar?: boolean;
+}
+
 export interface GrammarExample {
   ko: string;
   vi: string;
+  highlight?: string;
+  chunks?: GrammarExampleChunk[];
+}
+
+export interface GrammarCommonMistake {
+  wrongKo: string;
+  rightKo: string;
+  whyVi: string;
 }
 
 export interface GrammarDrill {
@@ -37,9 +51,14 @@ export interface GrammarDrill {
 
 export interface GrammarItem {
   id: string;
+  baseId?: string;
   dayNumber: number;
   pattern: string;
   meaningVi: string;
+  quickSummaryVi?: string;
+  commonMistake?: GrammarCommonMistake;
+  sandboxSamples?: { word: string; meaningVi: string }[];
+  sandboxHintVi?: string;
   level: TopikLevel;
   conjugationRules: GrammarConjugationRule[];
   usageNotesVi: string;

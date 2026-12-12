@@ -95,6 +95,7 @@ function buildLesson(dayNumber: number): DailyLesson {
   ];
   const grammar: GrammarItem[] = selectedGrammarSeeds.map((g, idx) => ({
     ...g,
+    baseId: g.id,
     id: `${g.id}-d${dayNumber}-${idx}`,
     dayNumber,
   }));

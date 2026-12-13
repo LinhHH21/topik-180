@@ -1,6 +1,8 @@
 // Revised Romanization of Korean (Unicode Hangul syllable decomposition 0xAC00..0xD7A3)
-// Automatically uses the phonetic/assimilated pronunciation string when available
-// e.g. "감사함니다 (비음화)" -> "gam-sa-ham-ni-da", "학꾜 (경음화)" -> "hak-kkyo"
+// Automatically applies real Korean phonological rules (liaison, double patchim, nasalization,
+// tensification, aspiration) so learners never misread raw orthography like 읽어요 -> il-geo-yo.
+
+import { toPhoneticHangul } from "@/lib/korean-phonetics";
 
 const CHOSEONG = [
   "g", "kk", "n", "d", "tt", "r", "m", "b", "pp",
@@ -35,13 +37,17 @@ export function extractPhoneticHangul(pronunciation?: string, fallbackKorean = "
   return cleaned || fallbackKorean.trim();
 }
 
-export function romanizeHangul(text: string, options?: { hyphenate?: boolean }): string {
+export function romanizeHangul(
+  text: string,
+  options?: { hyphenate?: boolean; raw?: boolean }
+): string {
   const hyphenate = options?.hyphenate ?? false;
+  const source = options?.raw ? text : toPhoneticHangul(text);
   let result = "";
   let prevWasHangul = false;
 
-  for (let i = 0; i < text.length; i++) {
-    const code = text.charCodeAt(i);
+  for (let i = 0; i < source.length; i++) {
+    const code = source.charCodeAt(i);
     if (code >= 0xac00 && code <= 0xd7a3) {
       const syl = romanizeSyllable(code);
       if (prevWasHangul && hyphenate) {
@@ -50,7 +56,7 @@ export function romanizeHangul(text: string, options?: { hyphenate?: boolean }):
       result += syl;
       prevWasHangul = true;
     } else {
-      result += text[i];
+      result += source[i];
       prevWasHangul = false;
     }
   }

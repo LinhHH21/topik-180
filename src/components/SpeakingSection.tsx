@@ -1,17 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
   CircleDot,
+  Lightbulb,
   Mic,
   Play,
+  Sparkles,
   Square,
   Volume2,
+  XCircle,
 } from "lucide-react";
 import { playKoreanAudio, prefetchKoreanAudio, stopKoreanAudio } from "@/lib/audio";
+import {
+  analyzeSpeakingAttempt,
+  breakdownSentenceForSpeaking,
+  VIETNAMESE_SOUND_DRILLS,
+} from "@/lib/korean-phonetics";
 import { romanizeHangul } from "@/lib/romanize";
-import { computeCharSimilarity } from "@/lib/utils";
 
 interface Props {
   sentences: { ko: string; vi: string; tipVi?: string }[];
@@ -45,11 +52,14 @@ interface SpeechRecognitionInstance {
   onend: (() => void) | null;
 }
 
-function cleanRomaja(ko: string): string {
-  return romanizeHangul(ko)
-    .replace(/pnida/g, "mnida")
-    .replace(/bnida/g, "mnida")
-    .replace(/gseo/g, "kseo");
+const SPEED_OPTIONS = [
+  { value: 0.6, label: "0.6x Siêu chậm" },
+  { value: 0.75, label: "0.75x Chậm" },
+  { value: 1.0, label: "1.0x Chuẩn" },
+];
+
+function romanizePhoneticSyllables(phoneticKo: string): string {
+  return romanizeHangul(phoneticKo, { hyphenate: true, raw: true });
 }
 
 function explainSpeechError(code: string): string {
@@ -71,11 +81,17 @@ function explainSpeechError(code: string): string {
 }
 
 export function SpeakingSection({ sentences, onComplete }: Props) {
-  const [listeningIdx, setListeningIdx] = useState<number | null>(null);
+  // Active speech target: e.g. "sent-0" or "chunk-0-1"
+  const [listeningKey, setListeningKey] = useState<string | null>(null);
   const [interimText, setInterimText] = useState("");
-  const [transcripts, setTranscripts] = useState<Record<number, string>>({});
+  const [transcripts, setTranscripts] = useState<Record<string, string>>({});
   const [errorMsg, setErrorMsg] = useState("");
-  const [showRomaja, setShowRomaja] = useState(true);
+  const [showPhonetics, setShowPhonetics] = useState(true);
+  const [speechRate, setSpeechRate] = useState(0.75);
+
+  // 5 Vietnamese Sound Drills drawer
+  const [showSoundDrills, setShowSoundDrills] = useState(false);
+  const [activeDrillId, setActiveDrillId] = useState(VIETNAMESE_SOUND_DRILLS[0].id);
 
   // Voice Recorder + Live Mic Volume Meter state
   const [recordingIdx, setRecordingIdx] = useState<number | null>(null);
@@ -91,6 +107,18 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
   const rafRef = useRef<number | null>(null);
   const recordedUrlsRef = useRef<Record<number, string>>({});
   recordedUrlsRef.current = recordedUrls;
+
+  const breakdowns = useMemo(
+    () =>
+      sentences.map((s) =>
+        breakdownSentenceForSpeaking(s.ko, romanizePhoneticSyllables)
+      ),
+    [sentences]
+  );
+
+  const activeDrill =
+    VIETNAMESE_SOUND_DRILLS.find((d) => d.id === activeDrillId) ??
+    VIETNAMESE_SOUND_DRILLS[0];
 
   const stopMeterAndStream = () => {
     if (rafRef.current !== null) {
@@ -139,7 +167,12 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
   };
 
   useEffect(() => {
-    prefetchKoreanAudio(sentences.slice(0, 5).map((s) => s.ko));
+    // Prefetch full sentences + first sentence's chunks for <10ms audio playback
+    const firstChunks = breakdowns[0]?.chunks.map((c) => c.clean) ?? [];
+    prefetchKoreanAudio([
+      ...sentences.slice(0, 5).map((s) => s.ko),
+      ...firstChunks,
+    ]);
     return () => {
       stopKoreanAudio();
       if (recRef.current) {
@@ -155,9 +188,12 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sentences]);
 
-  const handleToggleSpeechCheck = async (idx: number, targetKo: string) => {
-    // If already listening on this sentence, stop cleanly and commit heard text
-    if (listeningIdx === idx) {
+  const handleToggleSpeechCheck = async (
+    targetKey: string,
+    targetKo: string,
+    isFullSentence: boolean
+  ) => {
+    if (listeningKey === targetKey) {
       stopSpeechRecognition();
       return;
     }
@@ -182,7 +218,6 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
       return;
     }
 
-    // Explicitly verify mic permission first, then release stream before SpeechRecognition starts
     if (navigator.mediaDevices?.getUserMedia) {
       try {
         const probeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -202,33 +237,42 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
       const rec = new SpeechRec();
       rec.lang = "ko-KR";
       rec.interimResults = true;
-      rec.continuous = false;
+      // Continuous = true for full sentences so beginners can pause 1-2s between chunks without early cutoff!
+      rec.continuous = isFullSentence;
       rec.maxAlternatives = 3;
       recRef.current = rec;
-      setListeningIdx(idx);
+      setListeningKey(targetKey);
 
       rec.onresult = (event) => {
-        let bestTranscript = "";
-        let bestScore = -1;
-
+        // Combine all accumulated segments across pauses
+        const parts: string[] = [];
         for (let i = 0; i < event.results.length; i++) {
           const res = event.results[i];
+          const primary = res[0]?.transcript?.trim() ?? "";
+          if (primary) parts.push(primary);
+        }
+        let bestCombined = parts.join(" ").trim();
+
+        // For single-chunk or single-result utterances, also pick best alternative by pronunciation similarity
+        if (event.results.length === 1) {
+          const res = event.results[0];
+          let bestScore = -1;
           for (let altIdx = 0; altIdx < res.length; altIdx++) {
             const candidate = res[altIdx]?.transcript?.trim() ?? "";
             if (!candidate) continue;
-            const sc = computeCharSimilarity(targetKo, candidate);
-            if (sc > bestScore) {
-              bestScore = sc;
-              bestTranscript = candidate;
+            const fb = analyzeSpeakingAttempt(targetKo, candidate, romanizePhoneticSyllables);
+            if (fb.score > bestScore) {
+              bestScore = fb.score;
+              bestCombined = candidate;
             }
           }
         }
 
-        if (bestTranscript) {
-          latestHeardRef.current = bestTranscript;
-          setInterimText(bestTranscript);
-          setTranscripts((prev) => ({ ...prev, [idx]: bestTranscript }));
-          onComplete?.();
+        if (bestCombined) {
+          latestHeardRef.current = bestCombined;
+          setInterimText(bestCombined);
+          setTranscripts((prev) => ({ ...prev, [targetKey]: bestCombined }));
+          if (isFullSentence) onComplete?.();
         }
       };
 
@@ -237,17 +281,17 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
         const msg = explainSpeechError(e.error);
         if (msg) setErrorMsg(msg);
         recRef.current = null;
-        setListeningIdx(null);
+        setListeningKey(null);
       };
 
       rec.onend = () => {
         if (!latestHeardRef.current && !hadSpeechErrorRef.current) {
           setErrorMsg(
-            "Không nhận diện được câu tiếng Hàn vừa đọc. Hãy thử nói chậm rõ hơn, hoặc dùng nút 'Ghi âm nghe lại' để kiểm tra mic của máy."
+            "Không nhận diện được tiếng Hàn vừa đọc. Hãy bấm từng cụm từ để nghe chậm trước, đọc to rõ rồi bấm Dừng chấm."
           );
         }
         recRef.current = null;
-        setListeningIdx(null);
+        setListeningKey(null);
       };
 
       rec.start();
@@ -255,7 +299,7 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
       setErrorMsg(
         "Không khởi động được nhận diện giọng nói trên trình duyệt này. Hãy dùng nút 'Ghi âm nghe lại'."
       );
-      setListeningIdx(null);
+      setListeningKey(null);
     }
   };
 
@@ -279,7 +323,6 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
 
-      // Start live mic volume meter so learner visually sees mic is working!
       const AudioCtx =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -335,25 +378,119 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Top Pronunciation Coach Header */}
+      <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-white">
-              Luyện Nói &amp; Phát âm Shadowing (말하기 • ko-KR)
+            <h2 className="text-lg font-bold text-white flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-sky-400" />
+              Huấn luyện viên Phát âm &amp; Shadowing (말하기)
             </h2>
             <p className="text-xs text-slate-400 mt-1">
-              Nghe câu mẫu rồi bấm <strong>Đọc chấm điểm</strong> (Chrome/Edge) hoặc{" "}
-              <strong>Ghi âm nghe lại</strong> (chạy 100% trên cả iPhone PWA &amp; thấy thanh sóng mic trực tiếp).
+              <strong>Mẹo nói chuẩn nhanh:</strong> Bước 1 bấm từng cụm nhỏ nghe chậm &amp; nhại theo dòng{" "}
+              <span className="text-emerald-300 font-semibold">Đọc thật [...]</span> → Bước 2 bấm{" "}
+              <strong>Đọc cả câu</strong> (được nghỉ nhịp giữa câu, đọc xong mới bấm Dừng).
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowRomaja((r) => !r)}
-            className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-sky-300"
-          >
-            {showRomaja ? "Ẩn Romaja" : "Hiện Romaja"}
-          </button>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setShowSoundDrills((v) => !v);
+                if (!showSoundDrills) {
+                  prefetchKoreanAudio(activeDrill.pairs.map((p) => p.ko));
+                }
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+                showSoundDrills
+                  ? "bg-amber-500/20 border-amber-400 text-amber-200"
+                  : "bg-slate-800 border-slate-700 hover:border-amber-400 text-amber-300"
+              }`}
+            >
+              <Lightbulb className="w-3.5 h-3.5" />
+              {showSoundDrills ? "Ẩn 5 cặp âm khó" : "Luyện 5 cặp âm người Việt hay nhầm"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowPhonetics((r) => !r)}
+              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-sky-300"
+            >
+              {showPhonetics ? "Ẩn cách đọc & Romaja" : "Hiện cách đọc & Romaja"}
+            </button>
+          </div>
         </div>
+
+        {/* Speed Selector */}
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-slate-400">Tốc độ nghe mẫu:</span>
+          {SPEED_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => setSpeechRate(opt.value)}
+              className={`px-2.5 py-1 rounded-lg font-medium border transition ${
+                speechRate === opt.value
+                  ? "bg-indigo-600/30 border-indigo-400 text-indigo-200"
+                  : "bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Collapsible 5 Vietnamese Sound Drills Lab */}
+        {showSoundDrills && (
+          <div className="rounded-xl bg-slate-950/80 border border-amber-500/30 p-4 space-y-3">
+            <div className="flex flex-wrap gap-1.5">
+              {VIETNAMESE_SOUND_DRILLS.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveDrillId(d.id);
+                    prefetchKoreanAudio(d.pairs.map((p) => p.ko));
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                    activeDrill.id === d.id
+                      ? "bg-amber-500 text-slate-950"
+                      : "bg-slate-900 border border-slate-800 text-slate-300 hover:border-amber-400/50"
+                  }`}
+                >
+                  {d.title}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-1">
+              <div className="text-xs font-bold text-amber-300">
+                {activeDrill.title} — {activeDrill.subtitle}
+              </div>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                👄 <strong>Khẩu hình miệng:</strong> {activeDrill.mouthTipVi}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {activeDrill.pairs.map((p) => (
+                <button
+                  key={p.ko}
+                  type="button"
+                  onClick={() => playKoreanAudio(p.ko, { rate: speechRate })}
+                  className="rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-sky-500/50 p-2.5 text-left transition group"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="korean-text text-base font-bold text-white">{p.ko}</span>
+                    <Volume2 className="w-3.5 h-3.5 text-sky-400 group-hover:scale-110 transition" />
+                  </div>
+                  <div className="text-[11px] text-sky-300/90 font-mono">/{p.romaja}/</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">{p.hintVi}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Live Mic Volume Meter while recording */}
         {recordingIdx !== null && (
@@ -374,11 +511,11 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
           </div>
         )}
 
-        {listeningIdx !== null && (
+        {listeningKey !== null && (
           <div className="rounded-xl bg-indigo-950/40 border border-indigo-500/40 p-3 text-xs text-indigo-200 space-y-1">
             <div className="font-semibold flex items-center gap-1.5">
               <Mic className="w-3.5 h-3.5 animate-pulse text-sky-400" />
-              Đang lắng nghe tiếng Hàn câu #{listeningIdx + 1}... (Bấm nút Dừng khi đọc xong)
+              Đang lắng nghe tiếng Hàn (không tự ngắt khi bạn nghỉ nhịp — đọc xong nhớ bấm Dừng chấm!)
             </div>
             {interimText && (
               <div className="korean-text text-sm text-white font-bold">
@@ -395,57 +532,91 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
         )}
       </div>
 
+      {/* Sentence Cards */}
       {sentences.map((item, idx) => {
-        const spoken = transcripts[idx];
-        const score = spoken ? computeCharSimilarity(item.ko, spoken) : null;
-        const isListening = listeningIdx === idx;
+        const sentKey = `sent-${idx}`;
+        const bd = breakdowns[idx];
+        const spoken = transcripts[sentKey];
+        const feedback = spoken
+          ? analyzeSpeakingAttempt(item.ko, spoken, romanizePhoneticSyllables)
+          : null;
+        const isListeningSent = listeningKey === sentKey;
         const isRecording = recordingIdx === idx;
         const recUrl = recordedUrls[idx];
 
         return (
           <div
             key={idx}
-            className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-3"
+            className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-4"
           >
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              <div className="space-y-1">
-                <p className="korean-text text-lg font-bold text-white">{item.ko}</p>
-                {showRomaja && (
-                  <p className="text-xs text-sky-400/80 italic">/{cleanRomaja(item.ko)}/</p>
+            {/* Sentence Header & Main Action Buttons */}
+            <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+              <div className="space-y-1.5">
+                <p className="korean-text text-xl font-bold text-white">{item.ko}</p>
+
+                {showPhonetics && (
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        Đọc thật (nối âm):
+                      </span>
+                      <span className="korean-text text-sm font-bold text-emerald-200">
+                        [{bd.phoneticSentence}]
+                      </span>
+                    </div>
+                    <p className="text-xs text-sky-300/90 font-mono">
+                      /{bd.romajaSentence}/
+                    </p>
+                  </div>
                 )}
+
                 <p className="text-xs text-slate-300">{item.vi}</p>
-                {item.tipVi && (
-                  <p className="text-xs text-amber-300/90">{item.tipVi}</p>
+
+                {bd.allRules.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {bd.allRules.map((rule) => (
+                      <span
+                        key={rule}
+                        className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/25"
+                      >
+                        ⚡ {rule}
+                      </span>
+                    ))}
+                  </div>
                 )}
               </div>
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() => playKoreanAudio(item.ko, { rate: 0.85 })}
+                  onClick={() => playKoreanAudio(item.ko, { rate: speechRate })}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium"
                 >
-                  <Volume2 className="w-4 h-4" /> Nghe mẫu
+                  <Volume2 className="w-4 h-4" /> Nghe mẫu ({speechRate}x)
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => handleToggleSpeechCheck(idx, item.ko)}
-                  disabled={(listeningIdx !== null && !isListening) || recordingIdx !== null}
+                  onClick={() => handleToggleSpeechCheck(sentKey, item.ko, true)}
+                  disabled={(listeningKey !== null && !isListeningSent) || recordingIdx !== null}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition disabled:opacity-40 ${
-                    isListening
+                    isListeningSent
                       ? "bg-rose-600 text-white animate-pulse"
                       : "bg-indigo-600 hover:bg-indigo-500 text-white"
                   }`}
                 >
-                  {isListening ? <Square className="w-3.5 h-3.5" /> : <Mic className="w-4 h-4" />}
-                  {isListening ? "Dừng chấm" : "Đọc chấm điểm"}
+                  {isListeningSent ? (
+                    <Square className="w-3.5 h-3.5" />
+                  ) : (
+                    <Mic className="w-4 h-4" />
+                  )}
+                  {isListeningSent ? "Dừng chấm" : "Đọc cả câu"}
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleToggleVoiceRecord(idx)}
-                  disabled={(recordingIdx !== null && !isRecording) || listeningIdx !== null}
+                  disabled={(recordingIdx !== null && !isRecording) || listeningKey !== null}
                   className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition disabled:opacity-40 ${
                     isRecording
                       ? "bg-rose-600 border-rose-400 text-white animate-pulse"
@@ -462,21 +633,159 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
               </div>
             </div>
 
-            {spoken && score !== null && (
-              <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div>
-                  <span className="text-slate-400">Máy nhận diện: </span>
-                  <span className="korean-text font-semibold text-sky-200">{spoken}</span>
+            {/* Step 1: Word-by-Word Chunk Practice */}
+            {bd.chunks.length > 1 && (
+              <div className="rounded-xl bg-slate-950/60 border border-slate-800/80 p-3 space-y-2">
+                <div className="text-[11px] font-semibold text-slate-400">
+                  Bước 1 — Tập từng cụm nhỏ (bấm chữ để nghe chậm, bấm micro nhỏ để chấm riêng từng từ):
                 </div>
-                <span
-                  className={`inline-flex items-center gap-1 font-bold px-2.5 py-1 rounded-full ${
-                    score >= 70
-                      ? "bg-emerald-500/20 text-emerald-300"
-                      : "bg-amber-500/20 text-amber-300"
-                  }`}
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Khớp {score}%
-                </span>
+                <div className="flex flex-wrap gap-2">
+                  {bd.chunks.map((chunk, cIdx) => {
+                    const chunkKey = `chunk-${idx}-${cIdx}`;
+                    const isListeningChunk = listeningKey === chunkKey;
+                    const chunkSpoken = transcripts[chunkKey];
+                    const chunkScore = chunkSpoken
+                      ? analyzeSpeakingAttempt(chunk.clean, chunkSpoken, romanizePhoneticSyllables)
+                          .score
+                      : null;
+
+                    return (
+                      <div
+                        key={chunkKey}
+                        className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 transition ${
+                          chunkScore !== null && chunkScore >= 80
+                            ? "bg-emerald-950/40 border-emerald-500/40"
+                            : "bg-slate-900 border-slate-800"
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => playKoreanAudio(chunk.clean, { rate: speechRate })}
+                          className="text-left group"
+                          title={`Nghe cụm "${chunk.clean}"`}
+                        >
+                          <div className="flex items-center gap-1">
+                            <span className="korean-text text-sm font-bold text-white group-hover:text-sky-300">
+                              {chunk.clean}
+                            </span>
+                            {chunk.changed && (
+                              <span className="korean-text text-xs text-emerald-300">
+                                → [{chunk.phonetic}]
+                              </span>
+                            )}
+                          </div>
+                          {showPhonetics && (
+                            <div className="text-[10px] text-sky-400/80 font-mono">
+                              {chunk.romaja}
+                            </div>
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleToggleSpeechCheck(chunkKey, chunk.clean, false)}
+                          disabled={
+                            (listeningKey !== null && !isListeningChunk) || recordingIdx !== null
+                          }
+                          aria-label={`Tập đọc cụm ${chunk.clean}`}
+                          title="Đọc thử cụm này"
+                          className={`p-1.5 rounded-lg transition disabled:opacity-35 ${
+                            isListeningChunk
+                              ? "bg-rose-600 text-white animate-pulse"
+                              : "bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white"
+                          }`}
+                        >
+                          {isListeningChunk ? (
+                            <Square className="w-3 h-3" />
+                          ) : (
+                            <Mic className="w-3 h-3" />
+                          )}
+                        </button>
+
+                        {chunkScore !== null && (
+                          <span
+                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                              chunkScore >= 80
+                                ? "bg-emerald-500/20 text-emerald-300"
+                                : "bg-amber-500/20 text-amber-300"
+                            }`}
+                          >
+                            {chunkScore}%
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Word-by-Word Pronunciation Feedback */}
+            {spoken && feedback && (
+              <div className="rounded-xl bg-slate-950/85 border border-slate-800 p-4 space-y-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="text-slate-400">Máy nhận diện: </span>
+                    <span className="korean-text font-semibold text-sky-200">{spoken}</span>
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1 font-bold px-2.5 py-1 rounded-full ${
+                      feedback.score >= 75
+                        ? "bg-emerald-500/20 text-emerald-300"
+                        : feedback.score >= 50
+                          ? "bg-amber-500/20 text-amber-300"
+                          : "bg-rose-500/20 text-rose-300"
+                    }`}
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Khớp {feedback.score}%
+                  </span>
+                </div>
+
+                {/* Color-coded word badges (click missed word to hear again!) */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-slate-400 mr-1">Chấm từng từ:</span>
+                  {feedback.wordDiffs.map((wd, wIdx) => (
+                    <button
+                      key={`${wd.target}-${wIdx}`}
+                      type="button"
+                      onClick={() => playKoreanAudio(wd.target, { rate: 0.65 })}
+                      title="Bấm để nghe lại từ này siêu chậm (0.65x)"
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-medium transition hover:opacity-90 ${
+                        wd.status === "correct"
+                          ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-200"
+                          : wd.status === "close"
+                            ? "bg-amber-500/15 border-amber-500/40 text-amber-200"
+                            : "bg-rose-500/15 border-rose-500/40 text-rose-200"
+                      }`}
+                    >
+                      {wd.status === "correct" ? (
+                        <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                      ) : (
+                        <XCircle className="w-3 h-3 text-rose-400" />
+                      )}
+                      <span className="korean-text font-bold">{wd.target}</span>
+                      {wd.status !== "correct" && wd.phonetic !== wd.target && (
+                        <span className="korean-text text-[11px] opacity-85">
+                          [{wd.phonetic}]
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Specific Vietnamese Mouth-Shape Coaching Tips */}
+                {feedback.coachingTips.length > 0 && (
+                  <div className="rounded-lg bg-indigo-950/40 border border-indigo-500/25 p-3 space-y-1 text-indigo-100">
+                    <div className="font-semibold text-indigo-300 flex items-center gap-1.5">
+                      <Lightbulb className="w-3.5 h-3.5 text-amber-300" /> Gợi ý chỉnh phát âm cho bạn:
+                    </div>
+                    {feedback.coachingTips.map((tip, tIdx) => (
+                      <div key={tIdx} className="leading-relaxed text-slate-200">
+                        • {tip}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 

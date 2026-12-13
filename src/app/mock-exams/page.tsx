@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { MOCK_EXAMS } from "@/data/mock-exams";
 import type { MockExam } from "@/types/curriculum";
-import { playKoreanAudio, stopKoreanAudio } from "@/lib/audio";
+import { playKoreanAudio, prefetchKoreanAudio, stopKoreanAudio } from "@/lib/audio";
 import { formatDuration } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 
@@ -68,6 +68,7 @@ export default function MockExamsPage() {
     setFlagged({});
     setSecondsLeft(exam.durationMinutes * 60);
     setSubmitted(false);
+    prefetchKoreanAudio(exam.questions.map((q) => q.audioText).filter(Boolean));
   };
 
   if (!activeExam) {

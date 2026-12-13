@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -12,7 +12,7 @@ import {
   XCircle,
 } from "lucide-react";
 import type { GrammarItem } from "@/types/curriculum";
-import { playKoreanAudio } from "@/lib/audio";
+import { playKoreanAudio, prefetchKoreanAudio } from "@/lib/audio";
 import { conjugateGrammarPattern } from "@/lib/korean-conjugator";
 import { romanizeHangul } from "@/lib/romanize";
 import { useStore } from "@/lib/store";
@@ -160,6 +160,10 @@ export function GrammarLessonSection({ items, onComplete }: Props) {
       onComplete?.();
     }
   };
+
+  useEffect(() => {
+    prefetchKoreanAudio(items.flatMap((g) => g.examples.slice(0, 3).map((e) => e.ko)));
+  }, [items]);
 
   return (
     <div className="space-y-6">

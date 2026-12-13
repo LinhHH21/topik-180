@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, RotateCw, Volume2 } from "lucide-react";
 import type { RomanizationMode, VocabItem } from "@/types/curriculum";
-import { playKoreanAudio, stopKoreanAudio } from "@/lib/audio";
+import { playKoreanAudio, prefetchKoreanAudio, stopKoreanAudio } from "@/lib/audio";
 import { romanizeHangul, romanizeVocab } from "@/lib/romanize";
 import { previewIntervals, type ReviewRating } from "@/lib/srs/fsrs-engine";
 import { useStore } from "@/lib/store";
@@ -37,6 +37,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [done, setDone] = useState(false);
+  const hasInteractedRef = useRef(false);
 
   const romanizationMode: RomanizationMode = state.settings.romanizationMode ?? "back";
   const safeIndex = items.length > 0 ? Math.min(index, items.length - 1) : 0;
@@ -45,8 +46,16 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
   const wordRomaja = current ? romanizeVocab(current.korean, current.pronunciation) : "";
   const exampleRomaja = current ? romanizeHangul(current.exampleKo) : "";
 
+  // Prefetch current + next 3 cards & examples so clicking "Nghe" plays in <10ms
   useEffect(() => {
-    if (current && !done) {
+    if (done || items.length === 0) return;
+    const upcoming = items.slice(safeIndex, safeIndex + 4);
+    prefetchKoreanAudio(upcoming.flatMap((it) => [it.korean, it.exampleKo]));
+  }, [done, items, safeIndex]);
+
+  useEffect(() => {
+    // Only auto-play after the user has interacted (avoids browser NotAllowedError on initial page load)
+    if (current && !done && hasInteractedRef.current) {
       playKoreanAudio(current.korean, { audioUrl: current.audioUrl });
     }
     return () => {
@@ -57,6 +66,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
   const handleGrade = useCallback(
     (rating: ReviewRating) => {
       if (!current) return;
+      hasInteractedRef.current = true;
       recordVocabReview(current.id, rating);
       setFlipped(false);
       if (index + 1 >= items.length) {
@@ -183,6 +193,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
           type="button"
           onClick={(e) => {
             e.stopPropagation();
+            hasInteractedRef.current = true;
             playKoreanAudio(current.korean, { audioUrl: current.audioUrl });
           }}
           className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-800 hover:bg-indigo-600 text-slate-200 text-xs font-medium transition"
@@ -214,6 +225,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
+                    hasInteractedRef.current = true;
                     playKoreanAudio(current.exampleKo);
                   }}
                   className="p-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-300 shrink-0"

@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, RotateCcw, Trophy, Volume2, XCircle } from "lucide-react";
 import type { QuestionItem, TestAttemptRecord } from "@/types/curriculum";
-import { playKoreanAudio } from "@/lib/audio";
+import { playKoreanAudio, prefetchKoreanAudio } from "@/lib/audio";
 import { useStore } from "@/lib/store";
 
 interface Props {
@@ -18,6 +18,10 @@ export function DailyQuizSection({ dayNumber, questions, isReviewDay }: Props) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<TestAttemptRecord | null>(null);
   const [startedAt] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    prefetchKoreanAudio(questions.map((q) => q.audioText).filter(Boolean));
+  }, [questions]);
 
   const answeredCount = Object.keys(answers).length;
 

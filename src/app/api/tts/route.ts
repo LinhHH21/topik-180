@@ -1,7 +1,22 @@
 import { NextResponse } from "next/server";
 
+// Run closest to Vietnam & Korea (Singapore / Hong Kong / Seoul) instead of US East
+export const preferredRegion = ["sin1", "hkg1", "icn1"];
+
 const MAX_TEXT_LENGTH = 650;
 const CHUNK_LIMIT = 170;
+const UPSTREAM_TIMEOUT_MS = 4500;
+const MAX_MEM_CACHE = 300;
+
+const memCache = new Map<string, Uint8Array>();
+
+function setMemCache(key: string, data: Uint8Array) {
+  if (memCache.size >= MAX_MEM_CACHE) {
+    const oldestKey = memCache.keys().next().value;
+    if (oldestKey) memCache.delete(oldestKey);
+  }
+  memCache.set(key, data);
+}
 
 function splitTextIntoChunks(text: string): string[] {
   const cleaned = text.replace(/\s+/g, " ").trim();
@@ -19,7 +34,6 @@ function splitTextIntoChunks(text: string): string[] {
       if (s.length <= CHUNK_LIMIT) {
         current = s;
       } else {
-        // Hard wrap very long sentences by word boundaries
         const words = s.split(" ");
         let buf = "";
         for (const w of words) {
@@ -38,25 +52,85 @@ function splitTextIntoChunks(text: string): string[] {
   return chunks.filter(Boolean);
 }
 
-async function fetchTtsChunk(chunk: string, lang: string): Promise<Uint8Array> {
-  const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${encodeURIComponent(
-    lang
-  )}&q=${encodeURIComponent(chunk)}`;
-
+async function fetchUpstream(url: string): Promise<Uint8Array> {
   const res = await fetch(url, {
     headers: {
       "User-Agent":
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
       Referer: "https://translate.google.com/",
+      Accept: "audio/mpeg, audio/*;q=0.9, */*;q=0.5",
     },
-    cache: "force-cache",
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
   });
 
   if (!res.ok) {
     throw new Error(`Upstream TTS returned ${res.status}`);
   }
   const buf = await res.arrayBuffer();
+  if (buf.byteLength < 100) {
+    throw new Error("Upstream TTS returned empty audio");
+  }
   return new Uint8Array(buf);
+}
+
+async function fetchTtsChunk(chunk: string, lang: string): Promise<Uint8Array> {
+  const primary = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${encodeURIComponent(
+    lang
+  )}&q=${encodeURIComponent(chunk)}`;
+
+  try {
+    return await fetchUpstream(primary);
+  } catch {
+    // Fast secondary client endpoint fallback if primary throttles
+    const secondary = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(
+      lang
+    )}&q=${encodeURIComponent(chunk)}`;
+    return await fetchUpstream(secondary);
+  }
+}
+
+function buildAudioResponse(data: Uint8Array, rangeHeader: string | null): NextResponse {
+  const total = data.byteLength;
+  const baseHeaders: Record<string, string> = {
+    "Content-Type": "audio/mpeg",
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
+  };
+
+  if (rangeHeader) {
+    const match = /bytes=(\d*)-(\d*)/.exec(rangeHeader);
+    if (match) {
+      const start = match[1] ? parseInt(match[1], 10) : 0;
+      const end = match[2] ? Math.min(parseInt(match[2], 10), total - 1) : total - 1;
+
+      if (Number.isFinite(start) && Number.isFinite(end) && start <= end && start < total) {
+        const slice = data.subarray(start, end + 1);
+        return new NextResponse(Buffer.from(slice), {
+          status: 206,
+          headers: {
+            ...baseHeaders,
+            "Content-Range": `bytes ${start}-${end}/${total}`,
+            "Content-Length": String(slice.byteLength),
+          },
+        });
+      }
+
+      return new NextResponse(null, {
+        status: 416,
+        headers: {
+          "Content-Range": `bytes */${total}`,
+        },
+      });
+    }
+  }
+
+  return new NextResponse(Buffer.from(data), {
+    status: 200,
+    headers: {
+      ...baseHeaders,
+      "Content-Length": String(total),
+    },
+  });
 }
 
 export async function GET(req: Request) {
@@ -69,6 +143,13 @@ export async function GET(req: Request) {
   }
 
   const text = rawText.slice(0, MAX_TEXT_LENGTH);
+  const cacheKey = `${lang}::${text}`;
+  const rangeHeader = req.headers.get("range");
+
+  const cached = memCache.get(cacheKey);
+  if (cached) {
+    return buildAudioResponse(cached, rangeHeader);
+  }
 
   try {
     const chunks = splitTextIntoChunks(text);
@@ -81,15 +162,12 @@ export async function GET(req: Request) {
       offset += b.byteLength;
     }
 
-    return new NextResponse(merged, {
-      status: 200,
-      headers: {
-        "Content-Type": "audio/mpeg",
-        "Content-Length": String(merged.byteLength),
-        "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
-      },
-    });
+    setMemCache(cacheKey, merged);
+    return buildAudioResponse(merged, rangeHeader);
   } catch {
-    return NextResponse.json({ error: "TTS synthesis unavailable" }, { status: 502 });
+    return NextResponse.json(
+      { error: "TTS synthesis unavailable" },
+      { status: 502, headers: { "Cache-Control": "no-store" } }
+    );
   }
 }

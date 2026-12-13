@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { BookOpen, CheckCircle2, Eye, EyeOff, Sparkles, Volume2 } from "lucide-react";
 import type { QuestionItem, VocabItem } from "@/types/curriculum";
 import { getAllVocabLookup } from "@/data/curriculum";
-import { playKoreanAudio, stopKoreanAudio } from "@/lib/audio";
+import { playKoreanAudio, prefetchKoreanAudio, stopKoreanAudio } from "@/lib/audio";
 import { romanizeHangul, romanizeVocab } from "@/lib/romanize";
 import { useStore } from "@/lib/store";
 
@@ -86,6 +86,13 @@ export function ReadingSection({
   };
 
   const warmupVocab = vocab.slice(0, 4);
+
+  useEffect(() => {
+    prefetchKoreanAudio([
+      ...vocab.slice(0, 4).map((v) => v.korean),
+      ...sentenceList.slice(0, 5).map((s) => s.ko),
+    ]);
+  }, [vocab, sentenceList]);
 
   return (
     <div className="space-y-6">

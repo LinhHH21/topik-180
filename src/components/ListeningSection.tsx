@@ -20,7 +20,7 @@ import type {
   QuestionItem,
   VocabItem,
 } from "@/types/curriculum";
-import { playDialogueSequence, playKoreanAudio, stopKoreanAudio } from "@/lib/audio";
+import { playDialogueSequence, playKoreanAudio, prefetchKoreanAudio, stopKoreanAudio } from "@/lib/audio";
 import { appendHangulJamo, backspaceHangul } from "@/lib/hangul-composer";
 import { romanizeHangul, romanizeVocab } from "@/lib/romanize";
 import { computeCharSimilarity } from "@/lib/utils";
@@ -151,13 +151,20 @@ export function ListeningSection({
   };
 
   useEffect(() => {
+    prefetchKoreanAudio([
+      ...wordWarmup.slice(0, 4).map((w) => w.korean),
+      ...vocab.slice(0, 4).map((v) => v.korean),
+      ...dialogue.slice(0, 4).map((d) => d.ko),
+      ...questions.slice(0, 2).map((q) => q.audioText),
+      ...dictationSentences.slice(0, 2).map((d) => d.ko),
+    ]);
     return () => {
       cancelDialogueRef.current?.();
       loopCancelledRef.current = true;
       playlistCancelledRef.current = true;
       stopKoreanAudio();
     };
-  }, []);
+  }, [wordWarmup, vocab, dialogue, questions, dictationSentences]);
 
   const handleSwitchBeginnerMode = (isBeginner: boolean) => {
     setBeginnerMode(isBeginner);

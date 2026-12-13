@@ -9,7 +9,7 @@ import {
   Square,
   Volume2,
 } from "lucide-react";
-import { playKoreanAudio, stopKoreanAudio } from "@/lib/audio";
+import { playKoreanAudio, prefetchKoreanAudio, stopKoreanAudio } from "@/lib/audio";
 import { romanizeHangul } from "@/lib/romanize";
 import { computeCharSimilarity } from "@/lib/utils";
 
@@ -139,6 +139,7 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
   };
 
   useEffect(() => {
+    prefetchKoreanAudio(sentences.slice(0, 5).map((s) => s.ko));
     return () => {
       stopKoreanAudio();
       if (recRef.current) {
@@ -152,7 +153,7 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
       Object.values(recordedUrlsRef.current).forEach((url) => URL.revokeObjectURL(url));
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [sentences]);
 
   const handleToggleSpeechCheck = async (idx: number, targetKo: string) => {
     // If already listening on this sentence, stop cleanly and commit heard text

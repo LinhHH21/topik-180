@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -9,11 +10,13 @@ import {
   FileCheck2,
   Flame,
   Home,
+  Loader2,
   PenTool,
   RotateCcw,
   Settings,
   AlertTriangle,
 } from "lucide-react";
+import { subscribeAudioState } from "@/lib/audio";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +33,27 @@ const NAV_ITEMS = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [showAudioLoading, setShowAudioLoading] = useState(false);
+
+  useEffect(() => {
+    let delayTimer: ReturnType<typeof setTimeout> | null = null;
+    const unsubscribe = subscribeAudioState((audioState) => {
+      if (delayTimer) {
+        clearTimeout(delayTimer);
+        delayTimer = null;
+      }
+      if (audioState === "loading") {
+        // Only display indicator if audio fetch takes > 250ms (cached audio plays in <10ms)
+        delayTimer = setTimeout(() => setShowAudioLoading(true), 250);
+      } else {
+        setShowAudioLoading(false);
+      }
+    });
+    return () => {
+      if (delayTimer) clearTimeout(delayTimer);
+      unsubscribe();
+    };
+  }, []);
   const {
     state,
     dueSrsIds,
@@ -196,6 +220,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {children}
         </div>
       </main>
+
+      {/* Subtle floating audio loading badge (only shown if uncached fetch > 250ms) */}
+      {showAudioLoading && (
+        <div className="fixed bottom-20 md:bottom-6 right-4 z-50 pointer-events-none">
+          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-900/95 border border-sky-500/40 text-xs font-medium text-sky-200 shadow-lg backdrop-blur">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-400" />
+            Đang tải phát âm...
+          </div>
+        </div>
+      )}
 
       {/* Mobile Bottom Nav (with iOS safe-area-inset-bottom padding) */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 grid grid-cols-5 pt-1.5 pwa-safe-bottom">

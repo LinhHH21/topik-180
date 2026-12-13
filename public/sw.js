@@ -1,4 +1,4 @@
-const CACHE_NAME = "topik180-pwa-v4";
+const CACHE_NAME = "topik180-pwa-v5";
 const PRECACHE_URLS = [
   "/manifest.json",
   "/icons/icon-192.png",
@@ -36,16 +36,19 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Cache-first for /api/tts MP3 audio so learned words also work offline on mobile PWA
+  // Cache-first for /api/tts MP3 audio (full non-Range GETs only so Safari/Chrome media Range 206 never stalls)
   if (url.pathname === "/api/tts") {
+    if (req.headers.has("range")) {
+      return;
+    }
     event.respondWith(
-      caches.match(req).then(
+      caches.match(req.url).then(
         (cached) =>
           cached ||
           fetch(req).then((resp) => {
-            if (resp.ok) {
+            if (resp.status === 200) {
               const copy = resp.clone();
-              caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+              caches.open(CACHE_NAME).then((c) => c.put(req.url, copy).catch(() => undefined));
             }
             return resp;
           })

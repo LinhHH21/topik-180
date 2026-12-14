@@ -51,6 +51,7 @@ export default function SettingsPage() {
   const [pushActive, setPushActive] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
   const [notifMsg, setNotifMsg] = useState("");
+  const [cronReady, setCronReady] = useState<boolean | null>(null);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -58,6 +59,12 @@ export default function SettingsPage() {
 
   useEffect(() => {
     getActivePushSubscription().then((sub) => setPushActive(Boolean(sub)));
+    fetch("/api/push/status")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && typeof d.configured === "boolean") setCronReady(d.configured);
+      })
+      .catch(() => undefined);
   }, []);
 
   // Keep form inputs in sync after localStorage hydration & Supabase Cloud Sync
@@ -310,6 +317,20 @@ export default function SettingsPage() {
           <p className="text-xs text-slate-400 leading-relaxed">
             Nhận thông báo đẩy kể cả khi bạn đóng app (hỗ trợ Android Chrome, Desktop và iPhone đã cài PWA ra Màn hình chính). Bấm vào thông báo sẽ mở thẳng bài học ngày hôm nay.
           </p>
+          {cronReady !== null && (
+            <div
+              className={`text-[11px] font-medium px-3 py-1.5 rounded-lg border inline-flex items-center gap-1.5 ${
+                cronReady
+                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+                  : "bg-amber-500/10 border-amber-500/30 text-amber-300"
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              {cronReady
+                ? "Hệ thống nhắc lịch tự động trên Cloud (Vercel Cron mỗi giờ): Đang hoạt động"
+                : "Hệ thống nhắc lịch nền chưa đủ biến môi trường trên server"}
+            </div>
+          )}
           <div className="flex flex-wrap gap-2.5">
             <button
               type="button"

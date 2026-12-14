@@ -2,6 +2,15 @@ import { handleSchedule } from "@vercel/schedules";
 import { createClient } from "@supabase/supabase-js";
 import * as webpush from "web-push";
 
+interface DueReminderRow {
+  sub_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  current_day: number;
+  streak_count: number;
+}
+
 function getCurrentHanoiHour(): string {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Ho_Chi_Minh",
@@ -24,65 +33,96 @@ export const POST = handleSchedule(async (metadata) => {
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const cronSecret = process.env.PUSH_CRON_SECRET;
 
-  if (!publicKey || !privateKey || !supabaseUrl || !serviceRoleKey) {
+  if (!publicKey || !privateKey || !supabaseUrl) {
+    console.log(`[daily-reminder] ${metadata.executionId}: skipping (missing VAPID or SUPABASE_URL)`);
+    return;
+  }
+
+  const useRpc = Boolean(cronSecret && anonKey);
+  if (!useRpc && !serviceRoleKey) {
     console.log(
-      `[daily-reminder] ${metadata.executionId}: skipping (missing VAPID or SUPABASE_SERVICE_ROLE_KEY)`
+      `[daily-reminder] ${metadata.executionId}: skipping (missing PUSH_CRON_SECRET and SUPABASE_SERVICE_ROLE_KEY)`
     );
     return;
   }
 
   webpush.setVapidDetails("mailto:topik180@vercel.app", publicKey, privateKey);
 
-  const supabase = createClient(supabaseUrl, serviceRoleKey, {
+  const supabase = createClient(supabaseUrl, (useRpc ? anonKey : serviceRoleKey)!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
   const currentHour = getCurrentHanoiHour();
   const today = getTodayHanoi();
 
-  const { data: subs, error } = await supabase
-    .from("push_subscriptions")
-    .select("id, user_id, endpoint, p256dh, auth, reminder_time")
-    .eq("enabled", true)
-    .like("reminder_time", `${currentHour}:%`);
+  let dueRows: DueReminderRow[] = [];
 
-  if (error || !subs?.length) {
-    console.log(`[daily-reminder] hour=${currentHour}: 0 due subscriptions`);
+  if (useRpc && cronSecret) {
+    const { data, error } = await supabase.rpc("get_due_push_reminders", {
+      p_cron_secret: cronSecret,
+      p_hour: currentHour,
+      p_today: today,
+    });
+    if (error) {
+      console.error(`[daily-reminder] RPC error:`, error.message);
+      return;
+    }
+    dueRows = (data ?? []) as DueReminderRow[];
+  } else {
+    const { data: subs, error } = await supabase
+      .from("push_subscriptions")
+      .select("id, user_id, endpoint, p256dh, auth, reminder_time")
+      .eq("enabled", true)
+      .like("reminder_time", `${currentHour}:%`);
+
+    if (error || !subs?.length) {
+      console.log(`[daily-reminder] hour=${currentHour}: 0 due subscriptions`);
+      return;
+    }
+
+    const userIds = Array.from(new Set(subs.map((s) => s.user_id)));
+    const { data: profiles } = await supabase
+      .from("profiles")
+      .select("id, current_day, streak_count, last_study_date")
+      .in("id", userIds);
+
+    const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
+    dueRows = subs
+      .filter((s) => profileMap.get(s.user_id)?.last_study_date !== today)
+      .map((s) => ({
+        sub_id: s.id,
+        endpoint: s.endpoint,
+        p256dh: s.p256dh,
+        auth: s.auth,
+        current_day: profileMap.get(s.user_id)?.current_day ?? 1,
+        streak_count: profileMap.get(s.user_id)?.streak_count ?? 0,
+      }));
+  }
+
+  if (dueRows.length === 0) {
+    console.log(`[daily-reminder] hour=${currentHour}: 0 due reminders`);
     return;
   }
 
-  const userIds = Array.from(new Set(subs.map((s) => s.user_id)));
-  const { data: profiles } = await supabase
-    .from("profiles")
-    .select("id, current_day, streak_count, last_study_date")
-    .in("id", userIds);
-
-  const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
-
   let sent = 0;
-  for (const sub of subs) {
-    const profile = profileMap.get(sub.user_id);
-    // Skip if learner already completed today's lesson
-    if (profile?.last_study_date === today) continue;
-
-    const dayNum = profile?.current_day ?? 1;
-    const streak = profile?.streak_count ?? 0;
-
+  for (const row of dueRows) {
     try {
       await webpush.sendNotification(
         {
-          endpoint: sub.endpoint,
-          keys: { p256dh: sub.p256dh, auth: sub.auth },
+          endpoint: row.endpoint,
+          keys: { p256dh: row.p256dh, auth: row.auth },
         },
         JSON.stringify({
-          title: `🇰🇷 Đến giờ học Ngày ${dayNum}/180 — TOPIK 180`,
+          title: `🇰🇷 Đến giờ học Ngày ${row.current_day}/180 — TOPIK 180`,
           body:
-            streak > 0
-              ? `Đừng để đứt chuỗi ${streak} ngày! Bấm mở app làm bài hôm nay nhé.`
+            row.streak_count > 0
+              ? `Đừng để đứt chuỗi ${row.streak_count} ngày! Bấm mở app làm bài hôm nay nhé.`
               : "Dành 30–45 phút ôn SRS và bài học hôm nay để tiến gần TOPIK 2–3 nhé!",
-          url: `/day/${dayNum}`,
+          url: `/day/${row.current_day}`,
           tag: `topik180-day-${today}`,
         })
       );
@@ -90,12 +130,19 @@ export const POST = handleSchedule(async (metadata) => {
     } catch (err: unknown) {
       const statusCode = (err as { statusCode?: number })?.statusCode;
       if (statusCode === 404 || statusCode === 410) {
-        await supabase.from("push_subscriptions").delete().eq("id", sub.id);
+        if (useRpc && cronSecret) {
+          await supabase.rpc("delete_expired_push_subscription", {
+            p_cron_secret: cronSecret,
+            p_sub_id: row.sub_id,
+          });
+        } else {
+          await supabase.from("push_subscriptions").delete().eq("id", row.sub_id);
+        }
       }
     }
   }
 
   console.log(
-    `[daily-reminder] ${metadata.executionId} hour=${currentHour}: sent ${sent}/${subs.length} push notifications`
+    `[daily-reminder] ${metadata.executionId} hour=${currentHour}: sent ${sent}/${dueRows.length} push notifications`
   );
 });

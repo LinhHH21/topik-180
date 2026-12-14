@@ -6,6 +6,7 @@ import {
   Headphones,
   Layers,
   RotateCw,
+  ScanSearch,
   Shuffle,
   Sparkles,
   Timer,
@@ -14,6 +15,10 @@ import {
 } from "lucide-react";
 import type { RomanizationMode, VocabItem } from "@/types/curriculum";
 import { VOCAB_BANK } from "@/data/vocab-bank";
+import {
+  decomposeKoreanWordToSyllables,
+  explainPronunciationRulesVi,
+} from "@/data/hangul-guide";
 import { playKoreanAudio, prefetchKoreanAudio, stopKoreanAudio } from "@/lib/audio";
 import { romanizeHangul, romanizeVocab } from "@/lib/romanize";
 import { previewIntervals, type ReviewRating } from "@/lib/srs/fsrs-engine";
@@ -26,6 +31,7 @@ interface Props {
 }
 
 type StudyMode = "flashcard" | "audio_quiz" | "matching";
+type ChunkMode = "part1" | "part2" | "all";
 
 const RATING_BUTTONS: {
   rating: ReviewRating;
@@ -60,10 +66,25 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
   const { state, recordVocabReview, updateSettings } = useStore();
   const [mode, setMode] = useState<StudyMode>("flashcard");
 
+  // --- Newbie bite-sized chunk pacing (Hiệp 1: 8 từ / Hiệp 2: 8 từ / Cả 16 từ) ---
+  const canSplitChunks = items.length > 8;
+  const splitPoint = Math.ceil(items.length / 2);
+  const [chunkMode, setChunkMode] = useState<ChunkMode>(canSplitChunks ? "part1" : "all");
+  const [completedChunks, setCompletedChunks] = useState<{ part1: boolean; part2: boolean }>({
+    part1: false,
+    part2: false,
+  });
+
+  const activeItems = useMemo(() => {
+    if (!canSplitChunks || chunkMode === "all") return items;
+    return chunkMode === "part1" ? items.slice(0, splitPoint) : items.slice(splitPoint);
+  }, [canSplitChunks, chunkMode, items, splitPoint]);
+
   // --- Mode 1: Flashcard state ---
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [done, setDone] = useState(false);
+  const [showSyllableXRay, setShowSyllableXRay] = useState(false);
   const hasInteractedRef = useRef(false);
 
   // --- Mode 2: Audio-First Reflex Quiz state ---
@@ -84,13 +105,49 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
   const [matchElapsedSec, setMatchElapsedSec] = useState(0);
 
   const romanizationMode: RomanizationMode = state.settings.romanizationMode ?? "back";
-  const safeIndex = items.length > 0 ? Math.min(index, items.length - 1) : 0;
-  const current = items[safeIndex];
+  const safeIndex = activeItems.length > 0 ? Math.min(index, activeItems.length - 1) : 0;
+  const current = activeItems[safeIndex];
   const intervals = current ? previewIntervals(state.srs[current.id]) : null;
   const wordRomaja = current ? romanizeVocab(current.korean, current.pronunciation) : "";
   const exampleRomaja = current ? romanizeHangul(current.exampleKo) : "";
+  const pronInfo = useMemo(
+    () => (current ? explainPronunciationRulesVi(current.korean, current.pronunciation) : null),
+    [current]
+  );
+  const syllableBreakdown = useMemo(
+    () => (current ? decomposeKoreanWordToSyllables(current.korean) : []),
+    [current]
+  );
 
-  const quizCurrent = items.length > 0 ? items[Math.min(quizIdx, items.length - 1)] : undefined;
+  const quizCurrent =
+    activeItems.length > 0 ? activeItems[Math.min(quizIdx, activeItems.length - 1)] : undefined;
+  const quizPronInfo = useMemo(
+    () =>
+      quizCurrent
+        ? explainPronunciationRulesVi(quizCurrent.korean, quizCurrent.pronunciation)
+        : null,
+    [quizCurrent]
+  );
+
+  const switchChunk = (nextChunk: ChunkMode) => {
+    stopKoreanAudio();
+    setChunkMode(nextChunk);
+    setIndex(0);
+    setFlipped(false);
+    setDone(false);
+    setShowSyllableXRay(false);
+    setQuizIdx(0);
+    setQuizSelected(null);
+    setQuizCorrectCount(0);
+    setQuizDone(false);
+    setSelectedKoId(null);
+    setSelectedViId(null);
+    setMatchedIds(new Set());
+    setWrongPair(null);
+    setMatchMistakes(0);
+    setMatchStartMs(null);
+    setMatchElapsedSec(0);
+  };
 
   const quizOptions = useMemo(() => {
     if (!quizCurrent) return [];
@@ -111,7 +168,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
   }, [items, quizCurrent, quizIdx]);
 
   // Matching board slice (up to 6 pairs per round)
-  const matchItems = useMemo(() => items.slice(0, 6), [items]);
+  const matchItems = useMemo(() => activeItems.slice(0, 6), [activeItems]);
   const shuffledKo = useMemo(
     () => deterministicShuffle(matchItems, matchRoundSeed * 13),
     [matchItems, matchRoundSeed]
@@ -124,10 +181,10 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
 
   // Prefetch current + next 3 cards & examples so clicking "Nghe" plays in <10ms
   useEffect(() => {
-    if (done || items.length === 0) return;
-    const upcoming = items.slice(safeIndex, safeIndex + 4);
+    if (done || activeItems.length === 0) return;
+    const upcoming = activeItems.slice(safeIndex, safeIndex + 4);
     prefetchKoreanAudio(upcoming.flatMap((it) => [it.korean, it.exampleKo]));
-  }, [done, items, safeIndex]);
+  }, [done, activeItems, safeIndex]);
 
   // Prefetch matching board words
   useEffect(() => {
@@ -161,14 +218,26 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
       hasInteractedRef.current = true;
       recordVocabReview(current.id, rating);
       setFlipped(false);
-      if (index + 1 >= items.length) {
+      setShowSyllableXRay(false);
+      if (index + 1 >= activeItems.length) {
         setDone(true);
-        onComplete?.();
+        if (!canSplitChunks || chunkMode === "all") {
+          onComplete?.();
+        } else if (chunkMode === "part1") {
+          setCompletedChunks((prev) => {
+            const next = { ...prev, part1: true };
+            if (next.part2) onComplete?.();
+            return next;
+          });
+        } else if (chunkMode === "part2") {
+          setCompletedChunks((prev) => ({ ...prev, part2: true }));
+          onComplete?.();
+        }
       } else {
         setIndex((i) => i + 1);
       }
     },
-    [current, index, items.length, onComplete, recordVocabReview]
+    [activeItems.length, canSplitChunks, chunkMode, current, index, onComplete, recordVocabReview]
   );
 
   useEffect(() => {
@@ -203,14 +272,14 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
   };
 
   const handleNextQuiz = () => {
-    if (quizIdx + 1 >= items.length) {
+    if (quizIdx + 1 >= activeItems.length) {
       setQuizDone(true);
       onComplete?.();
     } else {
       const nextIdx = quizIdx + 1;
       setQuizIdx(nextIdx);
       setQuizSelected(null);
-      const nextItem = items[nextIdx];
+      const nextItem = activeItems[nextIdx];
       if (nextItem) {
         playKoreanAudio(nextItem.korean, { rate: quizRate });
       }
@@ -310,8 +379,8 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
               setQuizSelected(null);
               setQuizCorrectCount(0);
               setQuizDone(false);
-              if (items[0]) {
-                playKoreanAudio(items[0].korean, { rate: quizRate });
+              if (activeItems[0]) {
+                playKoreanAudio(activeItems[0].korean, { rate: quizRate });
               }
             }}
             className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
@@ -322,7 +391,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
           >
             <Headphones className="w-3.5 h-3.5" /> 2. Phản xạ Tai (Nghe chọn nghĩa)
           </button>
-          {items.length >= 3 && (
+          {activeItems.length >= 3 && (
             <button
               type="button"
               onClick={() => {
@@ -362,6 +431,53 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
         )}
       </div>
 
+      {/* Newbie Bite-Sized Chunk Switcher (8 + 8 words so beginners aren't overwhelmed) */}
+      {canSplitChunks && (
+        <div className="rounded-2xl bg-slate-900/60 border border-slate-800 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="text-slate-300">
+            <span className="font-bold text-sky-300">Nhịp học người mới:</span>{" "}
+            Chia {items.length} từ thành 2 hiệp nhỏ để dễ nhớ, không bị ngợp
+          </div>
+          <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-slate-950 border border-slate-800 p-1 text-[11px]">
+            <button
+              type="button"
+              onClick={() => switchChunk("part1")}
+              className={`px-2.5 py-1 rounded-lg font-semibold transition inline-flex items-center gap-1 ${
+                chunkMode === "part1"
+                  ? "bg-indigo-600 text-white"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              Hiệp 1 (1–{splitPoint})
+              {completedChunks.part1 && <CheckCircle2 className="w-3 h-3 text-emerald-300" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => switchChunk("part2")}
+              className={`px-2.5 py-1 rounded-lg font-semibold transition inline-flex items-center gap-1 ${
+                chunkMode === "part2"
+                  ? "bg-indigo-600 text-white"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              Hiệp 2 ({splitPoint + 1}–{items.length})
+              {completedChunks.part2 && <CheckCircle2 className="w-3 h-3 text-emerald-300" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => switchChunk("all")}
+              className={`px-2.5 py-1 rounded-lg font-semibold transition ${
+                chunkMode === "all"
+                  ? "bg-sky-600 text-white"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              Cả {items.length} từ
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* ==================== MODE 1: FLASHCARD FSRS ==================== */}
       {mode === "flashcard" && (
         <>
@@ -369,17 +485,33 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
             <div className="rounded-2xl bg-emerald-950/30 border border-emerald-500/30 p-8 text-center space-y-4">
               <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />
               <div>
-                <h3 className="text-xl font-bold text-white">Hoàn thành {items.length} thẻ từ vựng!</h3>
+                <h3 className="text-xl font-bold text-white">
+                  {canSplitChunks && chunkMode === "part1"
+                    ? `Tuyệt vời! Bạn đã xong Hiệp 1 (${splitPoint}/${items.length} từ)!`
+                    : `Hoàn thành ${activeItems.length} thẻ từ vựng!`}
+                </h3>
                 <p className="text-sm text-emerald-200/80 mt-1">
-                  Thuật toán FSRS đã tự động tính lịch ôn tập tối ưu. Thử chuyển sang <strong>Phản xạ Tai</strong> hoặc <strong>Ghép cặp nhanh</strong> để khắc sâu ngay!
+                  {canSplitChunks && chunkMode === "part1"
+                    ? "Hít thở 30 giây hoặc test Phản xạ Tai 8 từ này, rồi bấm sang Hiệp 2 để hoàn tất trọn bộ ngày hôm nay."
+                    : "Thuật toán FSRS đã tự động tính lịch ôn tập tối ưu. Thử chuyển sang Phản xạ Tai hoặc Ghép cặp nhanh để khắc sâu ngay!"}
                 </p>
               </div>
               <div className="flex flex-wrap justify-center gap-2">
+                {canSplitChunks && chunkMode === "part1" && (
+                  <button
+                    type="button"
+                    onClick={() => switchChunk("part2")}
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm text-white font-bold inline-flex items-center gap-1.5"
+                  >
+                    Tiếp tục Hiệp 2 ({items.length - splitPoint} từ còn lại) →
+                  </button>
+                )}
                 <button
                   onClick={() => {
                     setIndex(0);
                     setFlipped(false);
                     setDone(false);
+                    setShowSyllableXRay(false);
                   }}
                   className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm text-slate-200 font-medium"
                 >
@@ -392,7 +524,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
                     setQuizSelected(null);
                     setQuizCorrectCount(0);
                     setQuizDone(false);
-                    if (items[0]) playKoreanAudio(items[0].korean, { rate: quizRate });
+                    if (activeItems[0]) playKoreanAudio(activeItems[0].korean, { rate: quizRate });
                   }}
                   className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-sm text-white font-semibold inline-flex items-center gap-1.5"
                 >
@@ -403,9 +535,16 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
           ) : (
             <div className="space-y-4">
               <div className="flex items-center justify-between text-xs text-slate-400">
-                <span>{title || "Flashcard từ vựng FSRS"}</span>
                 <span>
-                  Thẻ <strong className="text-white">{safeIndex + 1}</strong> / {items.length}
+                  {title || "Flashcard từ vựng FSRS"}
+                  {canSplitChunks && chunkMode !== "all" && (
+                    <span className="ml-1.5 text-sky-300 font-semibold">
+                      • {chunkMode === "part1" ? "Hiệp 1" : "Hiệp 2"}
+                    </span>
+                  )}
+                </span>
+                <span>
+                  Thẻ <strong className="text-white">{safeIndex + 1}</strong> / {activeItems.length}
                 </span>
               </div>
 
@@ -413,7 +552,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
               <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-indigo-500 to-sky-400 transition-all"
-                  style={{ width: `${((safeIndex + (flipped ? 0.5 : 0)) / items.length) * 100}%` }}
+                  style={{ width: `${((safeIndex + (flipped ? 0.5 : 0)) / activeItems.length) * 100}%` }}
                 />
               </div>
 
@@ -443,17 +582,79 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
                   </div>
                 )}
 
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    hasInteractedRef.current = true;
-                    playKoreanAudio(current.korean, { audioUrl: current.audioUrl });
-                  }}
-                  className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-800 hover:bg-indigo-600 text-slate-200 text-xs font-medium transition"
-                >
-                  <Volume2 className="w-4 h-4" /> Nghe phát âm
-                </button>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      hasInteractedRef.current = true;
+                      playKoreanAudio(current.korean, { audioUrl: current.audioUrl });
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-800 hover:bg-indigo-600 text-slate-200 text-xs font-medium transition"
+                  >
+                    <Volume2 className="w-4 h-4" /> Nghe phát âm
+                  </button>
+                  {syllableBreakdown.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowSyllableXRay((s) => !s);
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+                        showSyllableXRay
+                          ? "bg-sky-500/20 border-sky-400/50 text-sky-200"
+                          : "bg-slate-900/90 border-slate-700 text-slate-300 hover:border-sky-400/60 hover:text-sky-200"
+                      }`}
+                    >
+                      <ScanSearch className="w-3.5 h-3.5" />
+                      {showSyllableXRay ? "Ẩn soi ghép âm" : "Soi ghép âm"}
+                    </button>
+                  )}
+                </div>
+
+                {/* Syllable-by-syllable X-Ray for beginners who forget Hangul combining/patchim */}
+                {showSyllableXRay && syllableBreakdown.length > 0 && (
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="mt-4 w-full max-w-lg rounded-xl bg-slate-900/95 border border-sky-500/35 p-3 text-left space-y-2 cursor-default"
+                  >
+                    <div className="text-[11px] font-bold text-sky-300 flex items-center justify-between">
+                      <span>Mổ xẻ từng chữ (bấm từng ô để nghe âm tiết)</span>
+                      <span className="text-[10px] text-slate-400 font-normal">Đầu + Nguyên âm + Đáy</span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {syllableBreakdown.map((syl, sIdx) => (
+                        <button
+                          key={`${syl.char}-${sIdx}`}
+                          type="button"
+                          onClick={() => playKoreanAudio(syl.char, { rate: 0.8 })}
+                          className="flex-1 min-w-[100px] rounded-lg bg-slate-950/90 hover:bg-slate-800 border border-slate-800 p-2 text-center transition"
+                        >
+                          <div className="korean-text text-xl font-black text-white">{syl.char}</div>
+                          <div className="mt-1 flex items-center justify-center gap-1 text-xs font-bold korean-text">
+                            <span className="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-200">
+                              {syl.initial}
+                            </span>
+                            <span className="text-slate-600">+</span>
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200">
+                              {syl.vowel}
+                            </span>
+                            {syl.patchim && (
+                              <>
+                                <span className="text-slate-600">+</span>
+                                <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200">
+                                  {syl.patchim}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                          <div className="text-[10px] text-slate-400 mt-1">{syl.patchimSoundVi}</div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {!flipped ? (
                   <div className="mt-8 flex items-center gap-1.5 text-xs text-slate-500">
@@ -463,14 +664,30 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
                 ) : (
                   <div className="mt-6 pt-6 border-t border-slate-800 w-full max-w-lg space-y-3">
                     <div className="text-xl font-bold text-emerald-300">{current.vietnamese}</div>
-                    <div className="text-xs text-amber-300/90 space-y-0.5">
-                      <div>
-                        Phát âm / Biến âm:{" "}
-                        <span className="korean-text font-semibold">[{current.pronunciation}]</span>
+                    <div className="text-xs space-y-1.5">
+                      <div className={pronInfo?.hasChange ? "text-amber-300" : "text-slate-300"}>
+                        Cách đọc thực tế:{" "}
+                        <span className="korean-text font-bold text-sm">
+                          [{pronInfo?.cleanPhonetic ?? current.pronunciation}]
+                        </span>
+                        {!pronInfo?.hasChange && (
+                          <span className="ml-1.5 text-[11px] text-emerald-400/90">
+                            (đọc y hệt mặt chữ)
+                          </span>
+                        )}
                       </div>
                       {romanizationMode !== "off" && (
                         <div className="text-sky-300/90 font-medium">
                           Romaja: <span className="tracking-wide">{wordRomaja}</span>
+                        </div>
+                      )}
+                      {pronInfo && pronInfo.ruleExplanations.length > 0 && (
+                        <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-2.5 text-left space-y-1">
+                          {pronInfo.ruleExplanations.map((r) => (
+                            <div key={r.tag} className="text-[11px] text-amber-100 leading-relaxed">
+                              <strong className="text-amber-300">⚡ {r.tag}:</strong> {r.detailVi}
+                            </div>
+                          ))}
                         </div>
                       )}
                     </div>
@@ -530,7 +747,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
               <Sparkles className="w-12 h-12 text-sky-400 mx-auto" />
               <div>
                 <h3 className="text-xl font-bold text-white">
-                  Hoàn thành Phản xạ Tai: {quizCorrectCount}/{items.length} câu đúng!
+                  Hoàn thành Phản xạ Tai: {quizCorrectCount}/{activeItems.length} câu đúng!
                 </h3>
                 <p className="text-xs text-slate-400 mt-1">
                   Các từ bạn nghe đúng đã tự động cộng điểm FSRS; từ nghe nhầm đã được đưa vào diện ôn sớm hơn.
@@ -544,13 +761,13 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
                     setQuizSelected(null);
                     setQuizCorrectCount(0);
                     setQuizDone(false);
-                    if (items[0]) playKoreanAudio(items[0].korean, { rate: quizRate });
+                    if (activeItems[0]) playKoreanAudio(activeItems[0].korean, { rate: quizRate });
                   }}
                   className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold"
                 >
                   Chơi lại lượt này
                 </button>
-                {items.length >= 3 && (
+                {activeItems.length >= 3 && (
                   <button
                     type="button"
                     onClick={() => {
@@ -587,7 +804,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
                     </button>
                   ))}
                   <span className="text-slate-400">
-                    Câu <strong className="text-white">{quizIdx + 1}</strong>/{items.length}
+                    Câu <strong className="text-white">{quizIdx + 1}</strong>/{activeItems.length}
                   </span>
                 </div>
               </div>
@@ -611,7 +828,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
                     <div className="korean-text text-2xl font-extrabold text-white">
                       {quizCurrent.korean}{" "}
                       <span className="text-sm font-semibold text-emerald-300">
-                        [{quizCurrent.pronunciation}]
+                        [{quizPronInfo?.cleanPhonetic ?? quizCurrent.pronunciation}]
                       </span>
                     </div>
                     <div className="text-xs text-sky-300/85">
@@ -668,7 +885,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
                     onClick={handleNextQuiz}
                     className="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition"
                   >
-                    {quizIdx + 1 >= items.length ? "Xem tổng kết →" : "Từ tiếp theo →"}
+                    {quizIdx + 1 >= activeItems.length ? "Xem tổng kết →" : "Từ tiếp theo →"}
                   </button>
                 </div>
               )}

@@ -16,7 +16,7 @@ export interface RawVocabSeed {
 
 const CORE_VOCAB_BANK: RawVocabSeed[] = [
   // === TOPIK 1 (Phase 1: Days 1-60) ===
-  { korean: "안녕하세요", pronunciation: "안녀하세요", vietnamese: "Xin chào (lịch sự)", pos: "phrase", level: "TOPIK_1", topic: "Chào hỏi", exampleKo: "안녕하세요? 저는 민수입니다.", exampleVi: "Xin chào? Tôi là Minsu." },
+  { korean: "안녕하세요", pronunciation: "안녕하세요", vietnamese: "Xin chào (lịch sự)", pos: "phrase", level: "TOPIK_1", topic: "Chào hỏi", exampleKo: "안녕하세요? 저는 민수입니다.", exampleVi: "Xin chào? Tôi là Minsu." },
   { korean: "감사합니다", pronunciation: "감사함니다 (비음화)", vietnamese: "Cảm ơn (trang trọng)", pos: "phrase", level: "TOPIK_1", topic: "Chào hỏi", exampleKo: "도와주셔서 감사합니다.", exampleVi: "Cảm ơn vì đã giúp đỡ tôi." },
   { korean: "죄송합니다", pronunciation: "죄송함니다 (비음화)", vietnamese: "Xin lỗi (trang trọng)", pos: "phrase", level: "TOPIK_1", topic: "Chào hỏi", exampleKo: "늦어서 죄송합니다.", exampleVi: "Xin lỗi vì tôi đến muộn." },
   { korean: "이름", pronunciation: "이름", vietnamese: "Tên", pos: "noun", level: "TOPIK_1", topic: "Giới thiệu", exampleKo: "이름이 무엇입니까?", exampleVi: "Tên của bạn là gì?" },

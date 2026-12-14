@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  BookMarked,
   BookOpen,
   CheckCircle2,
   Circle,
@@ -46,7 +47,7 @@ export default function HomePage() {
   const steps = [
     {
       key: "vocab",
-      label: `1. Từ vựng SRS (${lesson.vocab.length} từ mới)`,
+      label: `1. Từ vựng SRS (${lesson.vocab.length} từ • chia 2 hiệp 8+8)`,
       done: Boolean(dayProg?.vocabDone),
       href: `/day/${currentDay}?tab=vocab`,
       icon: Layers,
@@ -126,6 +127,12 @@ export default function HomePage() {
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-200 text-sm font-medium border border-slate-700 transition"
             >
               Xem lộ trình 180 ngày
+            </Link>
+            <Link
+              href="/hangul"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 text-xs font-semibold border border-sky-500/35 transition"
+            >
+              <BookMarked className="w-3.5 h-3.5" /> Cẩm nang Hangul &amp; 7 Quy tắc
             </Link>
           </div>
         </div>

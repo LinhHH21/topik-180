@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  BookMarked,
   BookOpen,
   CalendarDays,
   FileCheck2,
@@ -16,14 +17,17 @@ import {
   Search,
   Settings,
   AlertTriangle,
+  X,
 } from "lucide-react";
 import { subscribeAudioState } from "@/lib/audio";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { HangulGuidePanel } from "@/components/HangulGuidePanel";
 
 const NAV_ITEMS = [
   { href: "/", label: "Hôm nay", icon: Home },
   { href: "/roadmap", label: "Lộ trình 180 ngày", icon: CalendarDays },
+  { href: "/hangul", label: "Cẩm nang ghép âm", icon: BookMarked },
   { href: "/review", label: "Ôn tập SRS", icon: RotateCcw },
   { href: "/dictionary", label: "Từ điển & Sổ từ", icon: Search },
   { href: "/writing", label: "Viết TOPIK II", icon: PenTool },
@@ -36,6 +40,7 @@ const NAV_ITEMS = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [showAudioLoading, setShowAudioLoading] = useState(false);
+  const [guideDrawerOpen, setGuideDrawerOpen] = useState(false);
 
   useEffect(() => {
     let delayTimer: ReturnType<typeof setTimeout> | null = null;
@@ -146,7 +151,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="p-4 border-t border-slate-800/80 text-xs text-slate-500 space-y-1">
+        <div className="p-4 border-t border-slate-800/80 text-xs text-slate-500 space-y-2">
+          <button
+            type="button"
+            onClick={() => setGuideDrawerOpen(true)}
+            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-200 text-xs font-bold transition"
+          >
+            <BookMarked className="w-3.5 h-3.5" /> Quên quy tắc? Tra nhanh 3s
+          </button>
           <div>
             Ngày hiện tại:{" "}
             <span className="text-indigo-300 font-semibold">
@@ -185,6 +197,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               Đăng nhập
             </Link>
           )}
+          <button
+            type="button"
+            onClick={() => setGuideDrawerOpen(true)}
+            className="p-1.5 rounded-lg bg-sky-500/20 border border-sky-500/35 text-sky-200 hover:bg-sky-500/30"
+            aria-label="Tra nhanh Hangul & 7 quy tắc phát âm"
+            title="Cẩm nang ghép âm & quy tắc"
+          >
+            <BookMarked className="w-4 h-4" />
+          </button>
           <Link
             href="/dictionary"
             className="p-1.5 rounded-lg bg-slate-800 text-sky-300 hover:bg-slate-700"
@@ -237,6 +258,40 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-900/95 border border-sky-500/40 text-xs font-medium text-sky-200 shadow-lg backdrop-blur">
             <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-400" />
             Đang tải phát âm...
+          </div>
+        </div>
+      )}
+
+      {/* Quick-Open Hangul & 7 Pronunciation Rules Drawer (accessible from any screen without losing progress) */}
+      {guideDrawerOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex justify-end"
+          onClick={() => setGuideDrawerOpen(false)}
+        >
+          <div
+            className="w-full max-w-2xl bg-slate-950 border-l border-slate-800 h-full overflow-y-auto p-4 sm:p-6 space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 sticky top-0 bg-slate-950/95 backdrop-blur py-2 border-b border-slate-800 z-10">
+              <div>
+                <h2 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                  <BookMarked className="w-5 h-5 text-sky-400" />
+                  Tra nhanh Hangul & 7 Quy tắc phát âm
+                </h2>
+                <p className="text-[11px] text-slate-400">
+                  Đóng cửa sổ này bạn sẽ quay lại đúng thẻ/câu hỏi đang học.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setGuideDrawerOpen(false)}
+                className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200"
+                aria-label="Đóng cẩm nang"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <HangulGuidePanel compact />
           </div>
         </div>
       )}

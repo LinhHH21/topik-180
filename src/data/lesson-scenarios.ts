@@ -85,7 +85,7 @@ export const LESSON_SCENARIOS: Record<1 | 2 | 3, LessonScenario[]> = {
         { ko: "지금 한국어를 열심히 공부하고 있어요.", vi: "Hiện tôi đang học tiếng Hàn rất chăm chỉ.", tipVi: "Chú ý nối âm '한국어를 → [한구거를]'." },
         { ko: "만나서 정말 반갑습니다.", vi: "Rất vui được gặp bạn.", tipVi: "Biến âm mũi: '반갑습니다 → [반갑씀니다]'." },
       ],
-      writingSentence: { ko: "저는 베트남에서 온 학생입니다.", vi: "Tôi là học sinh đến từ Việt Nam." },
+      writingSentence: { ko: "저는 베트남 학생이에요.", vi: "Tôi là học sinh Việt Nam." },
     },
     {
       id: "p1-s2",

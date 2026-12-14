@@ -266,8 +266,10 @@ export function GrammarLessonSection({ items, onComplete }: Props) {
             </div>
           )}
 
-          {/* 3. Interactive Live Conjugation Sandbox */}
-          <GrammarSandbox item={g} />
+          {/* 3. Interactive Live Conjugation Sandbox (when configured for this pattern) */}
+          {g.sandboxSamples && g.sandboxSamples.length > 0 && (
+            <GrammarSandbox item={g} />
+          )}
 
           {/* 4. Conjugation rules table */}
           <div className="overflow-x-auto rounded-xl border border-slate-800">

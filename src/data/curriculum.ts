@@ -67,10 +67,11 @@ function buildLesson(dayNumber: number): DailyLesson {
       ? `${Math.ceil(dayNumber / 7)}주차 복습 테스트`
       : baseTopic.ko;
 
-  // Select 8 focused vocab items per day from the corresponding phase pool
+  // Select 8 focused vocab items per day from the corresponding phase pool (~200+ unique words per level)
   const levelKey = phase === 1 ? "TOPIK_1" : phase === 2 ? "TOPIK_2" : "TOPIK_3";
   const pool = VOCAB_BANK.filter((v) => v.level === levelKey);
-  const startIdx = ((dayNumber - 1) * 5) % pool.length;
+  const phaseDayOffset = (dayNumber - 1) % 60;
+  const startIdx = (phaseDayOffset * 4) % pool.length;
   const vocab: VocabItem[] = Array.from({ length: 8 }, (_, idx) => {
     const raw = pool[(startIdx + idx) % pool.length];
     return {
@@ -86,9 +87,9 @@ function buildLesson(dayNumber: number): DailyLesson {
     };
   });
 
-  // Select 2 grammar patterns for this day
+  // Select 2 grammar patterns for this day from the expanded 80-pattern bank
   const grammarPool = GRAMMAR_BANK.filter((g) => g.level === levelKey);
-  const gIdx = (dayNumber - 1) % grammarPool.length;
+  const gIdx = (phaseDayOffset * 2) % grammarPool.length;
   const selectedGrammarSeeds = [
     grammarPool[gIdx],
     grammarPool[(gIdx + 1) % grammarPool.length],

@@ -1,4 +1,5 @@
 import type { TopikLevel } from "@/types/curriculum";
+import { EXTENDED_VOCAB_BANK } from "./vocab-bank-extended";
 
 export interface RawVocabSeed {
   korean: string;
@@ -11,7 +12,7 @@ export interface RawVocabSeed {
   exampleVi: string;
 }
 
-export const VOCAB_BANK: RawVocabSeed[] = [
+const CORE_VOCAB_BANK: RawVocabSeed[] = [
   // === TOPIK 1 (Phase 1: Days 1-60) ===
   { korean: "안녕하세요", pronunciation: "안녀하세요", vietnamese: "Xin chào (lịch sự)", pos: "phrase", level: "TOPIK_1", topic: "Chào hỏi", exampleKo: "안녕하세요? 저는 민수입니다.", exampleVi: "Xin chào? Tôi là Minsu." },
   { korean: "감사합니다", pronunciation: "감사함니다 (비음화)", vietnamese: "Cảm ơn (trang trọng)", pos: "phrase", level: "TOPIK_1", topic: "Chào hỏi", exampleKo: "도와주셔서 감사합니다.", exampleVi: "Cảm ơn vì đã giúp đỡ tôi." },
@@ -154,3 +155,10 @@ export const VOCAB_BANK: RawVocabSeed[] = [
   { korean: "표현하다", pronunciation: "표현하다", vietnamese: "Biểu đạt, thể hiện", pos: "verb", level: "TOPIK_3", topic: "Giao tiếp", exampleKo: "자신의 생각을 논리적으로 표현하는 연습을 한다.", exampleVi: "Luyện tập cách biểu đạt suy nghĩ của bản thân một cách logic." },
   { korean: "확인하다", pronunciation: "화긴하다", vietnamese: "Xác nhận, kiểm tra", pos: "verb", level: "TOPIK_3", topic: "Thủ tục", exampleKo: "제출하기 전에 맞춤법을 반드시 확인하십시오.", exampleVi: "Trước khi nộp bài hãy nhất định kiểm tra lỗi chính tả." },
 ];
+
+const seenKorean = new Set<string>();
+export const VOCAB_BANK: RawVocabSeed[] = [...CORE_VOCAB_BANK, ...EXTENDED_VOCAB_BANK].filter((item) => {
+  if (seenKorean.has(item.korean)) return false;
+  seenKorean.add(item.korean);
+  return true;
+});

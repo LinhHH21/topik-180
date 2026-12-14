@@ -5,6 +5,7 @@ import type {
   GrammarExample,
   TopikLevel,
 } from "@/types/curriculum";
+import { EXTENDED_GRAMMAR_BANK } from "./grammar-bank-extended";
 
 export interface RawGrammarSeed {
   id: string;
@@ -21,7 +22,7 @@ export interface RawGrammarSeed {
   drills: GrammarDrill[];
 }
 
-export const GRAMMAR_BANK: RawGrammarSeed[] = [
+const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
   // === TOPIK 1 ===
   {
     id: "g-t1-01",
@@ -1174,4 +1175,9 @@ export const GRAMMAR_BANK: RawGrammarSeed[] = [
       },
     ],
   },
+];
+
+export const GRAMMAR_BANK: RawGrammarSeed[] = [
+  ...CORE_GRAMMAR_BANK,
+  ...EXTENDED_GRAMMAR_BANK,
 ];

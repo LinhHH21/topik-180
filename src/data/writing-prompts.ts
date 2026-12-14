@@ -85,4 +85,87 @@ export const TOPIK2_WRITING_PROMPTS: WritingPrompt[] = [
     targetChars: [200, 300],
     maxScore: 30,
   },
+  {
+    id: "w-q51-03",
+    questionNumber: 51,
+    title: "Câu 51 — Thông báo tìm lại đồ thất lạc tại ký túc xá",
+    instructionVi:
+      "Điền câu phù hợp vào ( ㉠ ) và ( ㉡ ) trong thông báo dán bảng tin ký túc xá (văn phong lịch sự -습니다/ㅂ니다).",
+    contextKo:
+      "[분실물 안내]\n어제 오후 5시경 기숙사 1층 휴게실 소파에서 검은색 지갑을 ( ㉠ ).\n지갑 안에는 학생증과 신용카드가 들어 있었습니다.\n지갑을 잃어버린 학생은 기숙사 관리실로 오셔서 본인 확인 후 ( ㉡ ).\n감사합니다.",
+    referenceKo: "주웠습니다 / 찾아가시기 바랍니다",
+    targetChars: [16, 80],
+    maxScore: 10,
+  },
+  {
+    id: "w-q51-04",
+    questionNumber: 51,
+    title: "Câu 51 — Email hỏi thông tin đăng ký lớp luyện thi TOPIK",
+    instructionVi:
+      "Điền vào ( ㉠ ) và ( ㉡ ) bằng văn phong lịch sự khi gửi email hỏi trung tâm tiếng Hàn.",
+    contextKo:
+      "안녕하세요? 토픽 중급반 수강을 희망하는 호앙입니다.\n홈페이지에서 다음 달 개강 안내를 보고 몇 가지 ( ㉠ ).\n평일 저녁반 수업은 몇 시부터 몇 시까지 진행되는지 알고 싶습니다.\n그리고 수업 교재는 첫날 학원에서 ( ㉡ )?\n답변 기다리겠습니다.",
+    referenceKo: "문의드립니다 / 구매할 수 있습니까",
+    targetChars: [16, 80],
+    maxScore: 10,
+  },
+  {
+    id: "w-q52-03",
+    questionNumber: 52,
+    title: "Câu 52 — Đoạn văn về tác dụng của việc viết tay khi học ngoại ngữ",
+    instructionVi:
+      "Điền vào ( ㉠ ) và ( ㉡ ) bằng văn viết trung lập (-ㄴ/는다, -다). Không dùng -요!",
+    contextKo:
+      "요즘은 스마트폰이나 컴퓨터로 메모하는 사람이 많다.\n하지만 연구 결과에 따르면 키보드로 입력할 때보다 손으로 직접 쓸 때 내용을 훨씬 더 잘 ( ㉠ ).\n손을 움직이는 과정에서 뇌의 기억 영역이 더 활발하게 자극되기 때문이다.\n따라서 중요한 단어를 오래 기억하려면 눈으로만 보기보다 공책에 ( ㉡ ).",
+    referenceKo: "기억한다 / 직접 써 보는 것이 좋다",
+    targetChars: [16, 80],
+    maxScore: 10,
+  },
+  {
+    id: "w-q52-04",
+    questionNumber: 52,
+    title: "Câu 52 — Đoạn văn giải thích lý do cây xanh giúp hạ nhiệt độ đô thị",
+    instructionVi:
+      "Điền vào ( ㉠ ) và ( ㉡ ) bằng văn viết trung lập (-ㄴ/는다, -다).",
+    contextKo:
+      "여름철 도심 지역은 주변 시골보다 기온이 훨씬 높게 나타난다.\n이는 아스팔트 도로와 콘크리트 건물이 태양열을 흡수한 뒤 쉽게 ( ㉠ ).\n반면 도심에 나무를 많이 심으면 그늘을 만들어 줄 뿐만 아니라 수분을 내뿜어 주변 온도를 ( ㉡ ).\n그래서 최근 많은 도시에서 도심 숲 조성 사업을 확대하고 있다.",
+    referenceKo: "식지 않기 때문이다 / 낮추는 효과가 있다",
+    targetChars: [18, 85],
+    maxScore: 10,
+  },
+  {
+    id: "w-q53-03",
+    questionNumber: 53,
+    title: "Câu 53 — Biểu đồ: Mục đích học tiếng Hàn của người nước ngoài (2024)",
+    instructionVi:
+      "Viết đoạn 200–300 ký tự mô tả tỷ lệ mục đích học tiếng Hàn theo khảo sát, dùng thể văn viết trung lập (-다).",
+    chartSummary: [
+      "Cơ quan khảo sát: 국제한국어교육원 (Viện Giáo dục Tiếng Hàn Quốc tế)",
+      "Chủ đề: 외국인의 한국어 학습 목적 (Mục đích học tiếng Hàn của người nước ngoài)",
+      "Số liệu: 한국 기업 취업 42% (cao nhất) > 한국 문화·드라마 관심 31% > 유학·진학 18% > 여행 9%",
+      "Đặc điểm thay đổi: So với 2019, mục đích '한국 기업 취업' tăng mạnh từ 24% lên 42%",
+      "Nguyên nhân: ① 한국 기업의 해외 진출 확대, ② 한국어 능력 우대 채용 증가",
+    ],
+    referenceKo:
+      "국제한국어교육원의 조사 결과에 따르면 외국인이 한국어를 배우는 가장 큰 목적은 '한국 기업 취업'이 42%로 가장 높은 비율을 차지했다. 다음으로 한국 문화와 드라마에 대한 관심이 31%, 유학 및 진학이 18%, 여행이 9% 순으로 나타났다. 특히 취업 목적의 비율은 2019년 24%에서 2024년 42%로 크게 증가하였다. 이는 한국 기업의 해외 진출이 확대되었을 뿐만 아니라 한국어 능력자를 우대하는 채용이 늘었기 때문으로 분석된다.",
+    targetChars: [200, 300],
+    maxScore: 30,
+  },
+  {
+    id: "w-q53-04",
+    questionNumber: 53,
+    title: "Câu 53 — Biểu đồ: Tỷ lệ sử dụng bình cá nhân (텀블러) bảo vệ môi trường (2020–2024)",
+    instructionVi:
+      "Viết đoạn 200–300 ký tự phân tích sự gia tăng sử dụng bình cá nhân thay cho cốc nhựa một lần.",
+    chartSummary: [
+      "Cơ quan khảo sát: 환경생활연구소 (Viện Nghiên cứu Đời sống & Môi trường)",
+      "Số liệu sử dụng 텀블러: 2020년 22% → 2022년 41% → 2024년 63% (tăng gần gấp 3 lần)",
+      "Nguyên nhân: ① 카페 할인 혜택 확대 (nhiều quán cà phê giảm giá khi mang bình), ② 환경 보호에 대한 시민 인식 향상 (ý thức bảo vệ môi trường tăng)",
+      "Triển vọng: 친환경 소비 문화가 일상으로 정착될 전망",
+    ],
+    referenceKo:
+      "환경생활연구소의 조사 결과에 따르면 일회용 컵 대신 개인 텀블러를 사용하는 비율이 최근 4년간 꾸준히 증가한 것으로 나타났다. 2020년 22%에 불과했던 이용률은 2022년 41%로 상승하였으며, 2024년에는 63%에 달해 약 세 배 가까이 늘어났다. 이러한 변화의 원인은 카페의 텀블러 할인 혜택이 확대되었을 뿐만 아니라 환경 보호에 대한 시민들의 인식이 높아졌기 때문이다. 앞으로도 친환경 소비 문화는 일상생활 속에 자연스럽게 정착될 것으로 전망된다.",
+    targetChars: [200, 300],
+    maxScore: 30,
+  },
 ];

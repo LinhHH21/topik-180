@@ -13,6 +13,7 @@ import {
   Loader2,
   PenTool,
   RotateCcw,
+  Search,
   Settings,
   AlertTriangle,
 } from "lucide-react";
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
   { href: "/", label: "Hôm nay", icon: Home },
   { href: "/roadmap", label: "Lộ trình 180 ngày", icon: CalendarDays },
   { href: "/review", label: "Ôn tập SRS", icon: RotateCcw },
+  { href: "/dictionary", label: "Từ điển & Sổ từ", icon: Search },
   { href: "/writing", label: "Viết TOPIK II", icon: PenTool },
   { href: "/mock-exams", label: "Thi thử TOPIK", icon: FileCheck2 },
   { href: "/mistakes", label: "Sổ lỗi sai", icon: AlertTriangle },
@@ -183,6 +185,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               Đăng nhập
             </Link>
           )}
+          <Link
+            href="/dictionary"
+            className="p-1.5 rounded-lg bg-slate-800 text-sky-300 hover:bg-slate-700"
+            aria-label="Từ điển & Sổ từ SRS"
+            title="Từ điển & Sổ từ"
+          >
+            <Search className="w-4 h-4" />
+          </Link>
           <Link
             href="/writing"
             className="p-1.5 rounded-lg bg-slate-800 text-purple-300 hover:bg-slate-700"

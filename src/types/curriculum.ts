@@ -239,4 +239,5 @@ export interface LocalStoreState {
     createdAt: string;
   }[];
   studyDates: Record<string, number>; // YYYY-MM-DD -> minutes/actions count
+  customVocab?: VocabItem[]; // User-added personal SRS vocabulary
 }

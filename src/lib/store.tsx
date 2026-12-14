@@ -15,9 +15,12 @@ import type {
   QuestionItem,
   SkillType,
   TestAttemptRecord,
+  TopikLevel,
   UserSettings,
+  VocabItem,
   WritingGradeResult,
 } from "@/types/curriculum";
+import { toPhoneticHangul } from "@/lib/korean-phonetics";
 import { isCardDue, reviewSrsCard, type ReviewRating } from "@/lib/srs/fsrs-engine";
 import { daysBetween, getTodayHanoi } from "@/lib/utils";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
@@ -45,6 +48,7 @@ function createInitialState(): LocalStoreState {
     mistakes: {},
     writingHistory: [],
     studyDates: {},
+    customVocab: [],
   };
 }
 
@@ -123,6 +127,12 @@ function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): 
   const remoteLast = remoteSettings.lastStudyDate ?? "";
   const latestLast = localLast >= remoteLast ? localLast : remoteLast;
 
+  const customVocabMap = new Map<string, VocabItem>();
+  for (const cv of [...(remote.customVocab ?? []), ...(local.customVocab ?? [])]) {
+    customVocabMap.set(cv.id, cv);
+  }
+  const mergedCustomVocab = Array.from(customVocabMap.values());
+
   return {
     settings: {
       ...local.settings,
@@ -138,6 +148,7 @@ function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): 
     mistakes: mergedMistakes,
     writingHistory: mergedWriting,
     studyDates: mergedStudyDates,
+    customVocab: mergedCustomVocab,
   };
 }
 
@@ -170,6 +181,17 @@ interface StoreContextValue {
     userText: string;
     result: WritingGradeResult;
   }) => void;
+  addCustomVocab: (input: {
+    korean: string;
+    vietnamese: string;
+    pronunciation?: string;
+    pos?: string;
+    level?: TopikLevel;
+    exampleKo?: string;
+    exampleVi?: string;
+  }) => VocabItem;
+  deleteCustomVocab: (vocabId: string) => void;
+  queueVocabForSrs: (vocabId: string) => void;
   dueSrsIds: string[];
   unresolvedMistakesCount: number;
   completedDaysCount: number;
@@ -574,6 +596,97 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  const addCustomVocab = useCallback(
+    (input: {
+      korean: string;
+      vietnamese: string;
+      pronunciation?: string;
+      pos?: string;
+      level?: TopikLevel;
+      exampleKo?: string;
+      exampleVi?: string;
+    }): VocabItem => {
+      const korean = input.korean.trim();
+      const item: VocabItem = {
+        id: `v-custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        dayNumber: 0,
+        korean,
+        pronunciation: (input.pronunciation?.trim() || toPhoneticHangul(korean)),
+        vietnamese: input.vietnamese.trim(),
+        pos: input.pos?.trim() || "custom",
+        level: input.level || "TOPIK_1",
+        exampleKo: input.exampleKo?.trim() || `${korean}.`,
+        exampleVi: input.exampleVi?.trim() || input.vietnamese.trim(),
+      };
+      const nowIso = new Date().toISOString();
+      setState((prev) => ({
+        ...prev,
+        ...touchStudyActivity(prev),
+        customVocab: [item, ...(prev.customVocab ?? [])],
+        srs: {
+          ...prev.srs,
+          [item.id]: {
+            vocabId: item.id,
+            state: 0,
+            stability: 0,
+            difficulty: 5,
+            elapsedDays: 0,
+            scheduledDays: 0,
+            reps: 0,
+            lapses: 0,
+            dueAt: nowIso,
+          },
+        },
+      }));
+      return item;
+    },
+    []
+  );
+
+  const deleteCustomVocab = useCallback((vocabId: string) => {
+    setState((prev) => {
+      const nextSrs = { ...prev.srs };
+      delete nextSrs[vocabId];
+      return {
+        ...prev,
+        customVocab: (prev.customVocab ?? []).filter((v) => v.id !== vocabId),
+        srs: nextSrs,
+      };
+    });
+  }, []);
+
+  const queueVocabForSrs = useCallback((vocabId: string) => {
+    const nowIso = new Date().toISOString();
+    setState((prev) => {
+      if (prev.srs[vocabId]) {
+        return {
+          ...prev,
+          srs: {
+            ...prev.srs,
+            [vocabId]: { ...prev.srs[vocabId], dueAt: nowIso },
+          },
+        };
+      }
+      return {
+        ...prev,
+        srs: {
+          ...prev.srs,
+          [vocabId]: {
+            vocabId,
+            state: 0,
+            stability: 0,
+            difficulty: 5,
+            elapsedDays: 0,
+            scheduledDays: 0,
+            reps: 0,
+            lapses: 0,
+            dueAt: nowIso,
+          },
+        },
+      };
+    });
+  }, []);
+
   const resetProgress = useCallback(() => {
     setState(createInitialState());
   }, []);
@@ -613,6 +726,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         submitQuizAttempt,
         resolveMistakeAnswer,
         saveWritingSubmission,
+        addCustomVocab,
+        deleteCustomVocab,
+        queueVocabForSrs,
         dueSrsIds,
         unresolvedMistakesCount,
         completedDaysCount,

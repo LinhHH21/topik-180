@@ -14,13 +14,14 @@ export default function ReviewPage() {
   const [sessionQueue, setSessionQueue] = useState<VocabItem[] | null>(null);
 
   const dueItems = useMemo(() => {
+    const customMap = new Map((state.customVocab ?? []).map((v) => [v.id, v]));
     const items: VocabItem[] = [];
     for (const id of dueSrsIds) {
-      const v = getVocabById(id);
+      const v = customMap.get(id) ?? getVocabById(id);
       if (v) items.push(v);
     }
     return items;
-  }, [dueSrsIds]);
+  }, [dueSrsIds, state.customVocab]);
 
   useEffect(() => {
     if (!hydrated) return;

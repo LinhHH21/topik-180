@@ -42,8 +42,21 @@ export default function DictionaryPage() {
   const vocabLookup = useMemo(() => getAllVocabLookup(), []);
   const customVocab = useMemo(() => state.customVocab ?? [], [state.customVocab]);
 
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = query.trim().normalize("NFC").toLowerCase();
   const hasHangulInQuery = /[\uac00-\ud7a3]/.test(query);
+  const isAsciiQuery = /^[a-z0-9\s-]+$/i.test(normalizedQuery);
+
+  const levelCounts = useMemo(() => {
+    let t1 = 0;
+    let t2 = 0;
+    let t3 = 0;
+    for (const v of VOCAB_BANK) {
+      if (v.level === "TOPIK_1") t1++;
+      else if (v.level === "TOPIK_2") t2++;
+      else t3++;
+    }
+    return { t1, t2, topikI: t1 + t2, t3, total: t1 + t2 + t3 };
+  }, []);
 
   const livePhonetic = useMemo(() => {
     const trimmed = query.trim();
@@ -61,18 +74,24 @@ export default function DictionaryPage() {
   }, [query, hasHangulInQuery]);
 
   const filteredVocab = useMemo(() => {
-    return VOCAB_BANK.filter((v) => {
-      if (levelFilter !== "ALL" && v.level !== levelFilter) return false;
-      if (!normalizedQuery) return true;
-      const romaja = romanizeHangul(v.korean).toLowerCase();
-      return (
-        v.korean.toLowerCase().includes(normalizedQuery) ||
-        v.vietnamese.toLowerCase().includes(normalizedQuery) ||
-        v.topic.toLowerCase().includes(normalizedQuery) ||
-        romaja.includes(normalizedQuery)
-      );
-    }).slice(0, 80);
-  }, [levelFilter, normalizedQuery]);
+    const matches: typeof VOCAB_BANK = [];
+    for (const v of VOCAB_BANK) {
+      if (levelFilter !== "ALL" && v.level !== levelFilter) continue;
+      if (normalizedQuery) {
+        const directMatch =
+          v.korean.toLowerCase().includes(normalizedQuery) ||
+          v.vietnamese.toLowerCase().includes(normalizedQuery) ||
+          v.topic.toLowerCase().includes(normalizedQuery);
+        if (!directMatch) {
+          if (!isAsciiQuery) continue;
+          if (!romanizeHangul(v.korean).toLowerCase().includes(normalizedQuery)) continue;
+        }
+      }
+      matches.push(v);
+      if (matches.length >= 80) break;
+    }
+    return matches;
+  }, [isAsciiQuery, levelFilter, normalizedQuery]);
 
   const filteredGrammar = useMemo(() => {
     return GRAMMAR_BANK.filter((g) => {
@@ -159,6 +178,39 @@ export default function DictionaryPage() {
             <RotateCcw className="w-3.5 h-3.5" /> Ôn tập SRS →
           </Link>
         </div>
+      </div>
+
+      {/* TOPIK Vocabulary Coverage Stats & Official NIKL Attribution */}
+      <div className="rounded-2xl bg-slate-900/70 border border-emerald-500/25 p-4 space-y-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          <div className="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2">
+            <div className="text-slate-400">TOPIK 1 (Sơ cấp 1)</div>
+            <div className="text-base font-extrabold text-white mt-0.5">
+              {levelCounts.t1.toLocaleString("vi-VN")} từ
+            </div>
+          </div>
+          <div className="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2">
+            <div className="text-slate-400">TOPIK 2 (Sơ cấp 2)</div>
+            <div className="text-base font-extrabold text-sky-300 mt-0.5">
+              {levelCounts.t2.toLocaleString("vi-VN")} từ
+            </div>
+          </div>
+          <div className="rounded-xl bg-emerald-950/30 border border-emerald-500/30 px-3 py-2">
+            <div className="text-emerald-300">Tổng TOPIK I (1+2)</div>
+            <div className="text-base font-extrabold text-emerald-200 mt-0.5">
+              {levelCounts.topikI.toLocaleString("vi-VN")} từ ✓
+            </div>
+          </div>
+          <div className="rounded-xl bg-indigo-950/35 border border-indigo-500/30 px-3 py-2">
+            <div className="text-indigo-300">Tổng dồn TOPIK 1–3</div>
+            <div className="text-base font-extrabold text-white mt-0.5">
+              {levelCounts.total.toLocaleString("vi-VN")} từ ✓
+            </div>
+          </div>
+        </div>
+        <p className="text-[11px] text-slate-400">
+          Nguồn từ điển chuẩn: <strong>Viện Quốc ngữ Quốc gia Hàn Quốc (국립국어원 한국어기초사전 — KRDICT)</strong>, giấy phép mở CC BY-SA 2.0 KR, đối chiếu tần suất TOPIK I &amp; II.
+        </p>
       </div>
 
       {addedToast && (

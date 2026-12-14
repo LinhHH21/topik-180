@@ -1,5 +1,7 @@
 import type { TopikLevel } from "@/types/curriculum";
+import { toPhoneticHangul } from "@/lib/korean-phonetics";
 import { EXTENDED_VOCAB_BANK } from "./vocab-bank-extended";
+import niklTopikRaw from "./vocab-nikl-topik.json";
 
 export interface RawVocabSeed {
   korean: string;
@@ -156,8 +158,25 @@ const CORE_VOCAB_BANK: RawVocabSeed[] = [
   { korean: "확인하다", pronunciation: "화긴하다", vietnamese: "Xác nhận, kiểm tra", pos: "verb", level: "TOPIK_3", topic: "Thủ tục", exampleKo: "제출하기 전에 맞춤법을 반드시 확인하십시오.", exampleVi: "Trước khi nộp bài hãy nhất định kiểm tra lỗi chính tả." },
 ];
 
+const NIKL_TOPIK_VOCAB: RawVocabSeed[] = (
+  niklTopikRaw as [string, string, string, string, TopikLevel, string, string, string][]
+).map(([korean, pronunciation, vietnamese, pos, level, topic, exampleKo, exampleVi]) => ({
+  korean,
+  pronunciation: pronunciation || toPhoneticHangul(korean),
+  vietnamese,
+  pos,
+  level,
+  topic,
+  exampleKo,
+  exampleVi,
+}));
+
 const seenKorean = new Set<string>();
-export const VOCAB_BANK: RawVocabSeed[] = [...CORE_VOCAB_BANK, ...EXTENDED_VOCAB_BANK].filter((item) => {
+export const VOCAB_BANK: RawVocabSeed[] = [
+  ...CORE_VOCAB_BANK,
+  ...EXTENDED_VOCAB_BANK,
+  ...NIKL_TOPIK_VOCAB,
+].filter((item) => {
   if (seenKorean.has(item.korean)) return false;
   seenKorean.add(item.korean);
   return true;

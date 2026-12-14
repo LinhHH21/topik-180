@@ -67,12 +67,13 @@ function buildLesson(dayNumber: number): DailyLesson {
       ? `${Math.ceil(dayNumber / 7)}주차 복습 테스트`
       : baseTopic.ko;
 
-  // Select 8 focused vocab items per day from the corresponding phase pool (~200+ unique words per level)
+  // Select 16 unique vocab items per day from the corresponding NIKL-expanded phase pool (~1,000+ words/phase)
+  // 60 days × 16 words = 960 unique words per phase (~2,880+ unique words across 180 days with zero early repeats!)
   const levelKey = phase === 1 ? "TOPIK_1" : phase === 2 ? "TOPIK_2" : "TOPIK_3";
   const pool = VOCAB_BANK.filter((v) => v.level === levelKey);
   const phaseDayOffset = (dayNumber - 1) % 60;
-  const startIdx = (phaseDayOffset * 4) % pool.length;
-  const vocab: VocabItem[] = Array.from({ length: 8 }, (_, idx) => {
+  const startIdx = (phaseDayOffset * 16) % pool.length;
+  const vocab: VocabItem[] = Array.from({ length: 16 }, (_, idx) => {
     const raw = pool[(startIdx + idx) % pool.length];
     return {
       id: `v-d${String(dayNumber).padStart(3, "0")}-${idx + 1}`,

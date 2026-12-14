@@ -61,6 +61,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       unsubscribe();
     };
   }, []);
+  // Lock background scroll and allow Escape key to close Quick Drawer
+  useEffect(() => {
+    if (!guideDrawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setGuideDrawerOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [guideDrawerOpen]);
+
   const {
     state,
     dueSrsIds,
@@ -262,36 +277,41 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* Quick-Open Hangul & 7 Pronunciation Rules Drawer (accessible from any screen without losing progress) */}
+      {/* Quick-Open Hangul & 7 Pronunciation Rules Drawer (iOS PWA safe-area aware, accessible without losing progress) */}
       {guideDrawerOpen && (
         <div
           className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex justify-end"
           onClick={() => setGuideDrawerOpen(false)}
         >
           <div
-            className="w-full max-w-2xl bg-slate-950 border-l border-slate-800 h-full overflow-y-auto p-4 sm:p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-2xl bg-slate-950 border-l border-slate-800 h-[100dvh] flex flex-col shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-3 sticky top-0 bg-slate-950/95 backdrop-blur py-2 border-b border-slate-800 z-10">
-              <div>
-                <h2 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-                  <BookMarked className="w-5 h-5 text-sky-400" />
-                  Tra nhanh Hangul & 7 Quy tắc phát âm
+            {/* Dedicated Safe-Area Header (never overlaps iPhone Dynamic Island / status bar) */}
+            <div className="shrink-0 bg-slate-900 border-b border-slate-800 px-4 sm:px-6 pb-3.5 pwa-safe-top flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-sm sm:text-lg font-extrabold text-white flex items-center gap-2 truncate">
+                  <BookMarked className="w-4 h-4 sm:w-5 sm:h-5 text-sky-400 shrink-0" />
+                  <span className="truncate">Cẩm nang Hangul &amp; 7 Quy tắc</span>
                 </h2>
-                <p className="text-[11px] text-slate-400">
-                  Đóng cửa sổ này bạn sẽ quay lại đúng thẻ/câu hỏi đang học.
+                <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                  Đóng lại để quay về đúng thẻ/câu hỏi đang học.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setGuideDrawerOpen(false)}
-                className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white shrink-0 transition"
                 aria-label="Đóng cẩm nang"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" /> Đóng
               </button>
             </div>
-            <HangulGuidePanel compact />
+
+            {/* Independent Scrollable Body */}
+            <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 pb-10 pwa-safe-bottom">
+              <HangulGuidePanel compact />
+            </div>
           </div>
         </div>
       )}

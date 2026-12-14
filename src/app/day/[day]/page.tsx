@@ -15,7 +15,9 @@ import {
   Trophy,
 } from "lucide-react";
 import { getLessonByDay, getWeeklyReviewQuestions } from "@/data/curriculum";
+import { getTextbookMappingForDay, TEXTBOOK_TRACKS } from "@/data/textbook-syllabus";
 import { useStore } from "@/lib/store";
+import type { TextbookTrack } from "@/types/curriculum";
 import { VocabFlashcardPlayer } from "@/components/VocabFlashcardPlayer";
 import { GrammarLessonSection } from "@/components/GrammarLessonSection";
 import { ListeningSection } from "@/components/ListeningSection";
@@ -46,8 +48,13 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
     [dayNumber, lesson]
   );
 
-  const { state, markDayStep } = useStore();
+  const { state, markDayStep, updateSettings } = useStore();
   const prog = state.progress[dayNumber];
+  const activeTrack: TextbookTrack = state.settings.textbookTrack ?? "thth";
+  const textbookPlan = useMemo(
+    () => getTextbookMappingForDay(dayNumber, activeTrack),
+    [dayNumber, activeTrack]
+  );
 
   const tabs: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }>; done?: boolean }[] = [
     { id: "vocab", label: "Từ vựng SRS", icon: Layers, done: prog?.vocabDone },
@@ -94,6 +101,61 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
               Ngày {dayNumber + 1} <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           )}
+        </div>
+      </div>
+
+      {/* Textbook Companion Syllabus Card */}
+      <div className="rounded-2xl bg-slate-900/70 border border-sky-500/25 p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              <BookOpen className="w-3 h-3" /> Giáo trình đồng hành
+            </span>
+            <span className="text-xs font-bold text-white">
+              {textbookPlan.unit.bookTitle} • {textbookPlan.unit.unitLabel}: {textbookPlan.unit.titleVi}
+            </span>
+            <span className="korean-text text-xs text-sky-300/90">
+              ({textbookPlan.unit.titleKo})
+            </span>
+            <span className="text-[11px] px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 font-semibold">
+              Ngày {textbookPlan.dayInUnit}/{textbookPlan.totalDaysInUnit} của bài
+            </span>
+          </div>
+
+          <div className="inline-flex items-center gap-1 rounded-lg bg-slate-950 border border-slate-800 p-0.5 text-[11px]">
+            {(["thth", "yonsei"] as TextbookTrack[]).map((tr) => (
+              <button
+                key={tr}
+                type="button"
+                onClick={() => updateSettings({ textbookTrack: tr })}
+                className={`px-2.5 py-1 rounded-md font-semibold transition ${
+                  activeTrack === tr
+                    ? "bg-sky-600 text-white"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                {TEXTBOOK_TRACKS[tr].id === "thth" ? "Tổng Hợp 1–3" : "Yonsei 1–3"}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+          <div className="rounded-xl bg-slate-950/70 border border-slate-800/80 px-3 py-2 text-slate-300">
+            <strong className="text-amber-300">📖 Trong sách (15p):</strong> {textbookPlan.bookStepVi}
+          </div>
+          <div className="rounded-xl bg-slate-950/70 border border-slate-800/80 px-3 py-2 text-slate-300">
+            <strong className="text-emerald-300">💻 Trên TOPIK 180 (30p):</strong> {textbookPlan.webStepVi}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+          <span>
+            Trọng tâm bài sách: <span className="text-sky-200 font-medium">{textbookPlan.unit.grammarFocus}</span>
+          </span>
+          <Link href="/roadmap?view=syllabus" className="text-sky-400 hover:underline font-medium">
+            Xem toàn bộ mục lục giáo trình →
+          </Link>
         </div>
       </div>
 

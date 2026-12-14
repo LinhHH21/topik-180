@@ -23,7 +23,7 @@ import {
   getActivePushSubscription,
   sendTestPushToThisDevice,
 } from "@/lib/push-client";
-import type { RomanizationMode, TargetLevel } from "@/types/curriculum";
+import type { RomanizationMode, TargetLevel, TextbookTrack } from "@/types/curriculum";
 
 export default function SettingsPage() {
   const {
@@ -45,6 +45,9 @@ export default function SettingsPage() {
   const [reminderTime, setReminderTime] = useState(state.settings.reminderTime);
   const [romanizationMode, setRomanizationMode] = useState<RomanizationMode>(
     state.settings.romanizationMode ?? "back"
+  );
+  const [textbookTrack, setTextbookTrack] = useState<TextbookTrack>(
+    state.settings.textbookTrack ?? "thth"
   );
   const [saved, setSaved] = useState(false);
 
@@ -76,6 +79,7 @@ export default function SettingsPage() {
     setDailyNewVocab(state.settings.dailyNewVocab);
     setReminderTime(state.settings.reminderTime);
     setRomanizationMode(state.settings.romanizationMode ?? "back");
+    setTextbookTrack(state.settings.textbookTrack ?? "thth");
   }, [
     hydrated,
     state.settings.displayName,
@@ -84,6 +88,7 @@ export default function SettingsPage() {
     state.settings.dailyNewVocab,
     state.settings.reminderTime,
     state.settings.romanizationMode,
+    state.settings.textbookTrack,
   ]);
 
   const handleSave = async (e: React.FormEvent) => {
@@ -95,6 +100,7 @@ export default function SettingsPage() {
       dailyNewVocab,
       reminderTime,
       romanizationMode,
+      textbookTrack,
     });
     // Also update saved reminder_time on active push subscription in Supabase
     if (pushActive && userId) {
@@ -274,6 +280,24 @@ export default function SettingsPage() {
               <option value="back">Chỉ hiện ở mặt sau (Khuyên dùng)</option>
               <option value="both">Hiện cả 2 mặt (Cho người mới tuần 1–4)</option>
               <option value="off">Tắt hẳn (Luyện đọc thuần Hangul)</option>
+            </select>
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-medium text-slate-400 mb-1.5">
+              Giáo trình đồng hành 180 ngày (ghép song song sách giấy/PDF)
+            </label>
+            <select
+              value={textbookTrack}
+              onChange={(e) => setTextbookTrack(e.target.value as TextbookTrack)}
+              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
+            >
+              <option value="thth">
+                Tiếng Hàn Tổng Hợp dành cho người Việt Nam 1–3 (45 bài • Hàn–Việt • Khuyên dùng cho người mới)
+              </option>
+              <option value="yonsei">
+                Giáo trình Đại học Yonsei 1-1 → 3-2 (6 cuốn / 30 chương • Hàn–Anh • Mạnh học thuật TOPIK II)
+              </option>
             </select>
           </div>
         </div>

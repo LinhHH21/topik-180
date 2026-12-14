@@ -201,6 +201,7 @@ export interface WritingGradeResult {
 }
 
 export type RomanizationMode = "off" | "back" | "both";
+export type TextbookTrack = "thth" | "yonsei";
 
 export interface UserSettings {
   displayName: string;
@@ -213,6 +214,7 @@ export interface UserSettings {
   lastStudyDate?: string;
   reminderTime: string;
   romanizationMode?: RomanizationMode;
+  textbookTrack?: TextbookTrack;
 }
 
 export interface MistakeEntry {

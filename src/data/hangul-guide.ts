@@ -512,16 +512,17 @@ export interface VietnamesePronunciationExplanation {
   cleanPhonetic: string;
   hasChange: boolean;
   ruleExplanations: { tag: string; detailVi: string }[];
+  casualTipVi?: string;
 }
 
 const RULE_TAG_TO_VI: Record<string, { tag: string; detailVi: string }> = {
   비음화: {
     tag: "Mũi hóa (비음화)",
-    detailVi: "Patchim ㅂ/ㄱ/ㄷ gặp ㄴ/ㅁ phía sau biến thành âm mũi ㅁ/ㅇ/ㄴ cho mượt miệng (vd: ㅂ+ㄴ → ㅁ+ㄴ).",
+    detailVi: "Patchim ㅂ/ㄱ/ㄷ gặp ㄴ/ㅁ hoặc âm ㄹ đứng sau ㅁ/ㅇ/ㄱ/ㅂ biến thành âm mũi (ㅁ/ㅇ/ㄴ) cho mượt miệng (vd: ㅂ+ㄴ → ㅁ+ㄴ, ㅇ+ㄹ → ㅇ+ㄴ).",
   },
   경음화: {
     tag: "Căng hóa (경음화)",
-    detailVi: "Sau patchim ㄱ/ㄷ/ㅂ, phụ âm kế tiếp đọc mạnh và căng hơn (ㄱ→ㄲ, ㄷ→ㄸ, ㅂ→ㅃ, ㅅ→ㅆ, ㅈ→ㅉ).",
+    detailVi: "Phụ âm kế tiếp đọc mạnh và căng hơn (ㄱ→ㄲ, ㄷ→ㄸ, ㅂ→ㅃ, ㅅ→ㅆ, ㅈ→ㅉ) sau patchim cứng hoặc trong từ Hán-Hàn.",
   },
   연음: {
     tag: "Nối âm (연음)",
@@ -529,11 +530,11 @@ const RULE_TAG_TO_VI: Record<string, { tag: string; detailVi: string }> = {
   },
   유음화: {
     tag: "Lưu âm hóa (유음화)",
-    detailVi: "ㄴ và ㄹ đứng cạnh nhau đều biến thành cặp ㄹ + ㄹ cong lưỡi mượt.",
+    detailVi: "ㄴ và ㄹ đứng cạnh nhau đều biến thành cặp ㄹ + ㄹ cong lưỡi mượt (l-l).",
   },
   격음화: {
     tag: "Bật hơi hóa (격음화)",
-    detailVi: "ㅎ gặp ㄱ/ㄷ/ㅂ/ㅈ gộp lại thành phụ âm bật hơi mạnh ㅋ/ㅌ/ㅍ/ㅊ.",
+    detailVi: "ㅎ gặp ㄱ/ㄷ/ㅂ/ㅈ (trước hay sau đều vậy) gộp lại thành phụ âm bật hơi mạnh ㅋ/ㅌ/ㅍ/ㅊ.",
   },
   구개음화: {
     tag: "Vòm hóa (구개음화)",
@@ -541,9 +542,48 @@ const RULE_TAG_TO_VI: Record<string, { tag: string; detailVi: string }> = {
   },
   겹받침: {
     tag: "Patchim đôi (겹받침)",
-    detailVi: "Tầng đáy có 2 phụ âm: trước nguyên âm thì tách đôi, trước phụ âm thì chỉ giữ lại 1 âm.",
+    detailVi: "Tầng đáy có 2 phụ âm: trước nguyên âm thì tách đôi, trước phụ âm/cuối từ thì chỉ giữ lại 1 âm.",
+  },
+  "ㅎ 탈락": {
+    tag: "ㅎ câm & đọc lướt (ㅎ 탈락)",
+    detailVi: "Âm ㅎ đứng trước nguyên âm (ㅇ) hoặc xen giữa hai âm hữu thanh bị câm/đọc lướt nhẹ và nối âm trước sang.",
+  },
+  "끝소리 규칙": {
+    tag: "7 âm đại diện Patchim (끝소리 규칙)",
+    detailVi: "Mọi patchim đứng cuối từ hoặc trước phụ âm đều rút về 7 âm đáy (ㄱ, ㄴ, ㄷ, ㄹ, ㅁ, ㅂ, ㅇ — vd: ㅅ/ㅈ/ㅊ/ㅌ → ㄷ [-t], ㅋ → ㄱ [-c], ㅍ → ㅂ [-p]).",
   },
 };
+
+function detectCasualHWeakeningTip(korean: string, cleanPhonetic: string): string | undefined {
+  const syls = decomposeKoreanWordToSyllables(cleanPhonetic);
+  for (let i = 0; i < syls.length - 1; i++) {
+    const prev = syls[i];
+    const next = syls[i + 1];
+    // Sonorant coda (ㄴ, ㄹ, ㅁ, ㅇ) or open vowel followed by ㅎ onset (e.g. 일하다, 전화하다, 결혼하다, 은행)
+    if (
+      next.initial === "ㅎ" &&
+      (prev.patchim === "" || ["ㄴ", "ㄹ", "ㅁ", "ㅇ"].includes(prev.patchim))
+    ) {
+      if (prev.patchim === "ㄹ") {
+        const casualChar = composeSyllableByIndices(
+          BUILDER_INITIALS.indexOf(prev.initial as (typeof BUILDER_INITIALS)[number]),
+          BUILDER_VOWELS.indexOf(prev.vowel as (typeof BUILDER_VOWELS)[number]),
+          0
+        );
+        const movedChar = composeSyllableByIndices(
+          5, // ㄹ
+          BUILDER_VOWELS.indexOf(next.vowel as (typeof BUILDER_VOWELS)[number]),
+          BUILDER_FINALS.indexOf(next.patchim as (typeof BUILDER_FINALS)[number])
+        );
+        const casualSample =
+          cleanPhonetic.slice(0, i) + casualChar + movedChar + cleanPhonetic.slice(i + 2);
+        return `Mẹo nghe thực tế: Chuẩn từ điển là [${cleanPhonetic}], nhưng khi người Hàn nói nhanh chữ ㅎ sau ㄹ thường đọc lướt nhẹ nghe gần giống [${casualSample}].`;
+      }
+      return `Mẹo nghe thực tế: Chuẩn từ điển là [${cleanPhonetic}], nhưng khi người Hàn nói nhanh chữ ㅎ đứng sau nguyên âm / ㄴ·ㅁ·ㅇ thường phát âm rất nhẹ (hơi lướt).`;
+    }
+  }
+  return undefined;
+}
 
 /**
  * Translates Korean phonological tags like "(비음화)" or engine-detected rules into
@@ -555,10 +595,11 @@ export function explainPronunciationRulesVi(
 ): VietnamesePronunciationExplanation {
   const rawStored = (storedPronunciation ?? "").trim();
   const cleanStored = rawStored.replace(/\s*\([^)]*\)/g, "").trim();
-  const auto = analyzeKoreanWordPhonetics(korean);
+  const koreanBase = korean.replace(/\s*\([^)]*\)/g, "").trim();
+  const auto = analyzeKoreanWordPhonetics(koreanBase);
 
-  const cleanPhonetic = cleanStored || auto.phonetic || korean;
-  const hasChange = cleanPhonetic !== korean;
+  const cleanPhonetic = cleanStored || auto.phonetic || koreanBase;
+  const hasChange = cleanPhonetic !== koreanBase;
 
   const seen = new Set<string>();
   const ruleExplanations: { tag: string; detailVi: string }[] = [];
@@ -580,35 +621,54 @@ export function explainPronunciationRulesVi(
 
   // 2. Check rules detected automatically by korean-phonetics engine
   for (const ruleLabel of auto.rules) {
-    if (ruleLabel.includes("연음")) pushRule("연음");
-    else if (ruleLabel.includes("비음화")) pushRule("비음화");
-    else if (ruleLabel.includes("경음화")) pushRule("경음화");
-    else if (ruleLabel.includes("유음화")) pushRule("유음화");
-    else if (ruleLabel.includes("격음화")) pushRule("격음화");
-    else if (ruleLabel.includes("구개음화")) pushRule("구개음화");
-    else if (ruleLabel.includes("겹받침")) pushRule("겹받침");
-    else if (ruleLabel.includes("ㅎ 탈락")) {
-      const tag = "ㅎ câm (ㅎ 탈락)";
-      if (!seen.has(tag)) {
-        seen.add(tag);
-        ruleExplanations.push({
-          tag,
-          detailVi: "Patchim ㅎ đứng trước nguyên âm (ㅇ) nên câm hoàn toàn, chỉ nối phần còn lại.",
-        });
-      }
+    if (ruleLabel.includes("연음") || ruleLabel.includes("Nối âm")) pushRule("연음");
+    if (ruleLabel.includes("비음화") || ruleLabel.includes("Mũi hóa") || ruleLabel.includes("mũi")) pushRule("비음화");
+    if (ruleLabel.includes("경음화") || ruleLabel.includes("Căng hóa") || ruleLabel.includes("căng")) pushRule("경음화");
+    if (ruleLabel.includes("유음화") || ruleLabel.includes("Lưu âm") || ruleLabel.includes("Nhũ hóa")) pushRule("유음화");
+    if (ruleLabel.includes("격음화") || ruleLabel.includes("Bật hơi")) pushRule("격음화");
+    if (ruleLabel.includes("구개음화") || ruleLabel.includes("Vòm hóa")) pushRule("구개음화");
+    if (ruleLabel.includes("겹받침") || ruleLabel.includes("patchim đôi") || ruleLabel.includes("patchim kép")) pushRule("겹받침");
+    if (ruleLabel.includes("ㅎ 탈락") || ruleLabel.includes("Nuốt âm ㅎ")) pushRule("ㅎ 탈락");
+    if (ruleLabel.includes("끝소리 규칙") || ruleLabel.includes("7 âm đại diện")) pushRule("끝소리 규칙");
+  }
+
+  // 3. Heuristic fallback for Sino-Korean irregular tensification / ㅎ weakening overrides (e.g. 결정하다 -> 결쩡하다, 해결하다 -> 해겨라다, 계획 -> 계훽)
+  if (hasChange && ruleExplanations.length === 0) {
+    const origSyls = decomposeKoreanWordToSyllables(korean);
+    const phonSyls = decomposeKoreanWordToSyllables(cleanPhonetic);
+    const TENSE_SET = new Set(["ㄲ", "ㄸ", "ㅃ", "ㅆ", "ㅉ"]);
+    if (
+      origSyls.length === phonSyls.length &&
+      phonSyls.some((ps, idx) => TENSE_SET.has(ps.initial) && !TENSE_SET.has(origSyls[idx].initial))
+    ) {
+      pushRule("경음화");
+    } else if (
+      origSyls.filter((os) => os.initial === "ㅎ" || os.patchim === "ㅎ").length >
+      phonSyls.filter((ps) => ps.initial === "ㅎ" || ps.patchim === "ㅎ").length
+    ) {
+      pushRule("ㅎ 탈락");
+    } else if (
+      origSyls.length === phonSyls.length &&
+      origSyls.some((os, idx) => os.vowel !== phonSyls[idx].vowel)
+    ) {
+      ruleExplanations.push({
+        tag: "Đọc gọn nguyên âm ghép",
+        detailVi: `Nguyên âm ghép trong từ [${korean}] được người Hàn đọc gọn thành [${cleanPhonetic}] cho tự nhiên.`,
+      });
+    } else {
+      ruleExplanations.push({
+        tag: "Biến âm thực tế",
+        detailVi: `Người Hàn đọc lướt tự nhiên thành [${cleanPhonetic}] thay vì đọc cứng từng chữ.`,
+      });
     }
   }
 
-  if (hasChange && ruleExplanations.length === 0) {
-    ruleExplanations.push({
-      tag: "Biến âm thực tế",
-      detailVi: `Người Hàn đọc lướt tự nhiên thành [${cleanPhonetic}] thay vì đọc cứng từng chữ.`,
-    });
-  }
+  const casualTipVi = detectCasualHWeakeningTip(korean, cleanPhonetic);
 
   return {
     cleanPhonetic,
     hasChange,
     ruleExplanations,
+    casualTipVi,
   };
 }

@@ -61,6 +61,29 @@ const DOUBLE_JONG_REDUCE: Record<number, number> = {
   18: 17, // ㅄ -> ㅂ (없다 -> 업따)
 };
 
+// Single non-7-sound coda neutralization (음절의 끝소리 규칙: 27 patchim -> 7 sounds ㄱ,ㄴ,ㄷ,ㄹ,ㅁ,ㅂ,ㅇ)
+const SINGLE_JONG_NEUTRALIZE: Record<number, number> = {
+  2: 1, // ㄲ -> ㄱ (밖 -> 박)
+  24: 1, // ㅋ -> ㄱ (부엌 -> 부억)
+  19: 7, // ㅅ -> ㄷ (옷 -> 옫, 씻다 -> 씯따)
+  20: 7, // ㅆ -> ㄷ (있다 -> 읻따)
+  22: 7, // ㅈ -> ㄷ (낮 -> 낟, 찾다 -> 찯따)
+  23: 7, // ㅊ -> ㄷ (꽃 -> 꼳)
+  25: 7, // ㅌ -> ㄷ (밭 -> 받)
+  27: 7, // ㅎ -> ㄷ
+  26: 17, // ㅍ -> ㅂ (앞 -> 압, 높다 -> 놉따)
+};
+
+function reduceCodaTo7Sounds(jong: number): { jong: number; wasDouble: boolean; wasNeutralized: boolean } {
+  if (DOUBLE_JONG_REDUCE[jong] !== undefined) {
+    return { jong: DOUBLE_JONG_REDUCE[jong], wasDouble: true, wasNeutralized: false };
+  }
+  if (SINGLE_JONG_NEUTRALIZE[jong] !== undefined) {
+    return { jong: SINGLE_JONG_NEUTRALIZE[jong], wasDouble: false, wasNeutralized: true };
+  }
+  return { jong, wasDouble: false, wasNeutralized: false };
+}
+
 const TENSIFY_CHO: Record<number, number> = {
   0: 1, // ㄱ -> ㄲ
   3: 4, // ㄷ -> ㄸ
@@ -130,7 +153,7 @@ export function analyzeKoreanWordPhonetics(word: string): PhoneticWordAnalysis {
     if (b.cho === 11 && b.jung === 20 && (a.jong === 7 || a.jong === 25)) {
       b.cho = a.jong === 7 ? 12 : 14;
       a.jong = 0;
-      rules.add("Vòm hóa (ㄷ/ㅌ + 이 → 지/치)");
+      rules.add("Vòm hóa (구개음화)");
       continue;
     }
 
@@ -145,7 +168,7 @@ export function analyzeKoreanWordPhonetics(word: string): PhoneticWordAnalysis {
       } else {
         a.jong = 0;
       }
-      rules.add("Nuốt âm ㅎ & nối âm");
+      rules.add("ㅎ câm & nối âm (ㅎ 탈락)");
       continue;
     }
 
@@ -155,7 +178,7 @@ export function analyzeKoreanWordPhonetics(word: string): PhoneticWordAnalysis {
         const [remain, move] = DOUBLE_JONG_SPLIT[a.jong];
         a.jong = remain;
         b.cho = move;
-        rules.add("Tách patchim kép nối âm");
+        rules.add("Tách patchim đôi nối âm (겹받침)");
         continue;
       }
       if (SINGLE_JONG_TO_CHO[a.jong] !== undefined) {
@@ -170,7 +193,15 @@ export function analyzeKoreanWordPhonetics(word: string): PhoneticWordAnalysis {
     if ((a.jong === 27 || a.jong === 6 || a.jong === 15) && ASPIRATE_CHO[b.cho] !== undefined) {
       b.cho = ASPIRATE_CHO[b.cho];
       a.jong = a.jong === 6 ? 4 : a.jong === 15 ? 8 : 0;
-      rules.add("Bật hơi hóa (ㅎ → ㅋ/ㅌ/ㅍ/ㅊ)");
+      rules.add("Bật hơi hóa (격음화)");
+      continue;
+    }
+
+    // 4a-2. ㅎ/ㄶ/ㅀ + ㅅ -> ㅆ (좋습니다 -> 조씀니다, 많습니다 -> 만씀니다, 싫습니다 -> 실씀니다)
+    if ((a.jong === 27 || a.jong === 6 || a.jong === 15) && b.cho === 9) {
+      b.cho = 10; // ㅆ
+      a.jong = a.jong === 6 ? 4 : a.jong === 15 ? 8 : 0;
+      rules.add("Căng hóa (경음화)");
       continue;
     }
 
@@ -179,50 +210,79 @@ export function analyzeKoreanWordPhonetics(word: string): PhoneticWordAnalysis {
       if (a.jong === 9) {
         a.jong = 8;
         b.cho = 15;
-        rules.add("Bật hơi hóa (ㄺ + ㅎ → ㄹㅋ)");
+        rules.add("Bật hơi hóa (격음화)");
         continue;
       }
       if (K_CODAS.has(a.jong)) {
         a.jong = 0;
         b.cho = 15;
-        rules.add("Bật hơi hóa (ㄱ + ㅎ → ㅋ)");
+        rules.add("Bật hơi hóa (격음화)");
         continue;
       }
       if (a.jong === 22 || a.jong === 23) {
         a.jong = 0;
         b.cho = 14;
-        rules.add("Bật hơi hóa (ㅈ + ㅎ → ㅊ)");
+        rules.add("Bật hơi hóa (격음화)");
         continue;
       }
       if (T_CODAS.has(a.jong)) {
         a.jong = 0;
         b.cho = 16;
-        rules.add("Bật hơi hóa (ㄷ/ㅅ + ㅎ → ㅌ)");
+        rules.add("Bật hơi hóa (격음화)");
         continue;
       }
       if (P_CODAS.has(a.jong)) {
         a.jong = 0;
         b.cho = 17;
-        rules.add("Bật hơi hóa (ㅂ + ㅎ → ㅍ)");
+        rules.add("Bật hơi hóa (격음화)");
         continue;
       }
     }
 
-    // 5. Nasalization (비음화): before ㄴ(2) or ㅁ(6)
+    // 5a. Nasalization (비음화): obstruent before ㄴ(2) or ㅁ(6)
     if (b.cho === 2 || b.cho === 6) {
       if (P_CODAS.has(a.jong)) {
         a.jong = 16; // ㅁ
-        rules.add("Biến âm mũi (ㅂ → ㅁ trước ㄴ/ㅁ)");
+        rules.add("Mũi hóa (비음화)");
         continue;
       }
       if (K_CODAS.has(a.jong)) {
         a.jong = 21; // ㅇ
-        rules.add("Biến âm mũi (ㄱ → ㅇ trước ㄴ/ㅁ)");
+        rules.add("Mũi hóa (비음화)");
         continue;
       }
       if (T_CODAS.has(a.jong) || a.jong === 27) {
         a.jong = 4; // ㄴ
-        rules.add("Biến âm mũi (ㄷ/ㅅ/ㅆ → ㄴ trước ㄴ/ㅁ)");
+        rules.add("Mũi hóa (비음화)");
+        continue;
+      }
+    }
+
+    // 5b. Nasalization of ㄹ (비음화 — 표준발음법 제19항):
+    // ㅁ/ㅇ + ㄹ -> ㅁ/ㅇ + ㄴ (심리 -> 심니, 정류장 -> 정뉴장, 정리 -> 정니, 동료 -> 동뇨)
+    // ㄱ/ㅂ/ㄷ + ㄹ -> ㅇ/ㅁ/ㄴ + ㄴ (독립 -> 동닙, 협력 -> 혐녁, 합리적 -> 함니적)
+    if (b.cho === 5) {
+      if (a.jong === 16 || a.jong === 21) {
+        b.cho = 2; // ㄴ
+        rules.add("Mũi hóa (비음화)");
+        continue;
+      }
+      if (K_CODAS.has(a.jong)) {
+        a.jong = 21; // ㅇ
+        b.cho = 2; // ㄴ
+        rules.add("Mũi hóa (비음화)");
+        continue;
+      }
+      if (P_CODAS.has(a.jong)) {
+        a.jong = 16; // ㅁ
+        b.cho = 2; // ㄴ
+        rules.add("Mũi hóa (비음화)");
+        continue;
+      }
+      if (T_CODAS.has(a.jong)) {
+        a.jong = 4; // ㄴ
+        b.cho = 2; // ㄴ
+        rules.add("Mũi hóa (비음화)");
         continue;
       }
     }
@@ -230,12 +290,12 @@ export function analyzeKoreanWordPhonetics(word: string): PhoneticWordAnalysis {
     // 6. Liquidization (유음화): ㄴ+ㄹ or ㄹ+ㄴ -> ㄹ+ㄹ
     if (a.jong === 4 && b.cho === 5) {
       a.jong = 8;
-      rules.add("Nhũ hóa (ㄴ + ㄹ → ㄹ + ㄹ)");
+      rules.add("Lưu âm hóa (유음화)");
       continue;
     }
     if (a.jong === 8 && b.cho === 2) {
       b.cho = 5;
-      rules.add("Nhũ hóa (ㄹ + ㄴ → ㄹ + ㄹ)");
+      rules.add("Lưu âm hóa (유음화)");
       continue;
     }
 
@@ -243,30 +303,39 @@ export function analyzeKoreanWordPhonetics(word: string): PhoneticWordAnalysis {
     if (a.jong === 9 && b.cho === 0) {
       a.jong = 8;
       b.cho = 1;
-      rules.add("Âm căng hóa (ㄺ + ㄱ → ㄹㄲ)");
+      rules.add("Căng hóa (경음화)");
       continue;
     }
 
-    // 8. Tensification (경음화): obstruent coda + lenis onset -> tense
+    // 8. Tensification (경음화): obstruent coda + lenis onset -> tense + neutralize coda to 7 sounds
     if (OBSTRUENT_CODAS.has(a.jong) && TENSIFY_CHO[b.cho] !== undefined) {
-      if (DOUBLE_JONG_REDUCE[a.jong] !== undefined) {
-        a.jong = DOUBLE_JONG_REDUCE[a.jong];
-      }
+      const reduced = reduceCodaTo7Sounds(a.jong);
+      a.jong = reduced.jong;
       b.cho = TENSIFY_CHO[b.cho];
-      rules.add("Âm căng hóa (경음화)");
+      if (reduced.wasDouble) rules.add("Patchim đôi (겹받침)");
+      if (reduced.wasNeutralized) rules.add("7 âm đại diện Patchim (끝소리 규칙)");
+      rules.add("Căng hóa (경음화)");
       continue;
     }
 
-    // 9. Double coda reduction before other consonants
-    if (DOUBLE_JONG_REDUCE[a.jong] !== undefined) {
-      a.jong = DOUBLE_JONG_REDUCE[a.jong];
+    // 9. Coda neutralization before other consonants (double + single non-7 codas)
+    const reducedMid = reduceCodaTo7Sounds(a.jong);
+    if (reducedMid.wasDouble || reducedMid.wasNeutralized) {
+      a.jong = reducedMid.jong;
+      if (reducedMid.wasDouble) rules.add("Patchim đôi (겹받침)");
+      if (reducedMid.wasNeutralized) rules.add("7 âm đại diện Patchim (끝소리 규칙)");
     }
   }
 
-  // Final syllable double coda reduction
+  // Final syllable coda neutralization (옷 -> 옫, 부엌 -> 부억, 앞 -> 압, 꽃 -> 꼳)
   const last = syls[syls.length - 1];
-  if (last?.isHangul && DOUBLE_JONG_REDUCE[last.jong] !== undefined) {
-    last.jong = DOUBLE_JONG_REDUCE[last.jong];
+  if (last?.isHangul && last.jong !== 0) {
+    const reducedEnd = reduceCodaTo7Sounds(last.jong);
+    if (reducedEnd.wasDouble || reducedEnd.wasNeutralized) {
+      last.jong = reducedEnd.jong;
+      if (reducedEnd.wasDouble) rules.add("Patchim đôi (겹받침)");
+      if (reducedEnd.wasNeutralized) rules.add("7 âm đại diện Patchim (끝소리 규칙)");
+    }
   }
 
   return {

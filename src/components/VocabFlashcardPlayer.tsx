@@ -714,6 +714,11 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
                           ))}
                         </div>
                       )}
+                      {pronInfo?.casualTipVi && (
+                        <div className="rounded-xl bg-sky-500/10 border border-sky-500/30 p-2.5 text-left text-[11px] text-sky-100 leading-relaxed">
+                          🎧 {pronInfo.casualTipVi}
+                        </div>
+                      )}
                     </div>
                     <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5 text-left space-y-1">
                       <div className="flex items-center justify-between gap-2">

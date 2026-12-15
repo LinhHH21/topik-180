@@ -22,12 +22,17 @@ const JONGSEONG = [
   "k", "t", "p", "t",
 ];
 
-function romanizeSyllable(code: number): string {
+function romanizeSyllable(code: number, prevJong: number): { text: string; jong: number } {
   const idx = code - 0xac00;
   const cho = Math.floor(idx / 588);
   const jung = Math.floor((idx % 588) / 28);
   const jong = idx % 28;
-  return `${CHOSEONG[cho]}${JUNGSEONG[jung]}${JONGSEONG[jong]}`;
+  // Revised Romanization rule: ㄹ(coda 8) + ㄹ(onset 5) is ALWAYS "l-l" (never "l-r")
+  const onset = prevJong === 8 && cho === 5 ? "l" : CHOSEONG[cho];
+  return {
+    text: `${onset}${JUNGSEONG[jung]}${JONGSEONG[jong]}`,
+    jong,
+  };
 }
 
 export function extractPhoneticHangul(pronunciation?: string, fallbackKorean = ""): string {
@@ -45,19 +50,22 @@ export function romanizeHangul(
   const source = options?.raw ? text : toPhoneticHangul(text);
   let result = "";
   let prevWasHangul = false;
+  let prevJong = 0;
 
   for (let i = 0; i < source.length; i++) {
     const code = source.charCodeAt(i);
     if (code >= 0xac00 && code <= 0xd7a3) {
-      const syl = romanizeSyllable(code);
+      const { text: syl, jong } = romanizeSyllable(code, prevWasHangul ? prevJong : 0);
       if (prevWasHangul && hyphenate) {
         result += "-";
       }
       result += syl;
       prevWasHangul = true;
+      prevJong = jong;
     } else {
       result += source[i];
       prevWasHangul = false;
+      prevJong = 0;
     }
   }
 
@@ -66,5 +74,6 @@ export function romanizeHangul(
 
 export function romanizeVocab(korean: string, pronunciation?: string): string {
   const phonetic = extractPhoneticHangul(pronunciation, korean);
-  return romanizeHangul(phonetic, { hyphenate: true });
+  // Apply toPhoneticHangul once cleanly so even un-neutralized seeds romanize accurately
+  return romanizeHangul(toPhoneticHangul(phonetic), { hyphenate: true, raw: true });
 }

@@ -171,13 +171,27 @@ const NIKL_TOPIK_VOCAB: RawVocabSeed[] = (
   exampleVi,
 }));
 
+function normalizeVocabPronunciation(korean: string, rawPron?: string): string {
+  const cleaned = (rawPron ?? "").replace(/\s*\([^)]*\)/g, "").trim();
+  const base = cleaned || korean;
+  // Pass through toPhoneticHangul so hand-typed seeds also inherit 7-sound coda neutralization
+  // and ㄹ-nasalization (e.g. 옷->옫, 씻따->씯따, 정류장->정뉴장, 협력->혐녁) while preserving
+  // special Sino-Korean overrides (e.g. 장쩜, 결쩡하다, 계훽).
+  return toPhoneticHangul(base);
+}
+
 const seenKorean = new Set<string>();
 export const VOCAB_BANK: RawVocabSeed[] = [
   ...CORE_VOCAB_BANK,
   ...EXTENDED_VOCAB_BANK,
   ...NIKL_TOPIK_VOCAB,
-].filter((item) => {
-  if (seenKorean.has(item.korean)) return false;
-  seenKorean.add(item.korean);
-  return true;
-});
+]
+  .filter((item) => {
+    if (seenKorean.has(item.korean)) return false;
+    seenKorean.add(item.korean);
+    return true;
+  })
+  .map((item) => ({
+    ...item,
+    pronunciation: normalizeVocabPronunciation(item.korean, item.pronunciation),
+  }));

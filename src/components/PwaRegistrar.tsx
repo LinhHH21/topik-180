@@ -71,9 +71,13 @@ export function PwaRegistrar() {
     <div className="fixed bottom-16 md:bottom-5 right-4 left-4 md:left-auto md:w-96 z-40 rounded-2xl bg-slate-900/95 backdrop-blur-lg border border-indigo-500/40 shadow-2xl p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center shrink-0">
-            <span className="korean-text font-black text-white text-lg">한</span>
-          </div>
+          <img
+            src="/icons/icon-192.png?v=3d"
+            alt="TOPIK 180 Logo"
+            width={40}
+            height={40}
+            className="w-10 h-10 rounded-xl object-cover shrink-0 border border-sky-400/30 shadow-md shadow-sky-500/20"
+          />
           <div className="space-y-1">
             <div className="text-sm font-bold text-white">
               Cài app TOPIK 180 lên điện thoại

@@ -16,10 +16,12 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: "/icons/icon-64.png?v=3d", sizes: "64x64", type: "image/png" },
+      { url: "/icons/icon-192.png?v=3d", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png?v=3d", sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    shortcut: "/icons/icon-64.png?v=3d",
+    apple: [{ url: "/icons/apple-touch-icon.png?v=3d", sizes: "180x180", type: "image/png" }],
   },
 };
 

@@ -92,9 +92,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 border-r border-slate-800/80 bg-slate-900/70 backdrop-blur-xl">
         <div className="p-5 border-b border-slate-800/80">
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-              <span className="korean-text text-xl font-black text-white">한</span>
-            </div>
+            <img
+              src="/icons/icon-192.png?v=3d"
+              alt="TOPIK 180 Logo"
+              width={40}
+              height={40}
+              className="w-10 h-10 rounded-xl object-cover shadow-lg shadow-sky-500/20 border border-sky-400/30 shrink-0"
+            />
             <div>
               <div className="font-bold text-base tracking-tight text-white group-hover:text-indigo-300 transition">
                 TOPIK 180
@@ -195,9 +199,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Top Header (with iOS PWA safe-area-inset-top padding) */}
       <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 pb-3 pwa-safe-top bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
         <Link href="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center">
-            <span className="korean-text font-black text-white">한</span>
-          </div>
+          <img
+            src="/icons/icon-192.png?v=3d"
+            alt="TOPIK 180 Logo"
+            width={32}
+            height={32}
+            className="w-8 h-8 rounded-lg object-cover shadow shadow-sky-500/20 border border-sky-400/30 shrink-0"
+          />
           <span className="font-bold text-white">TOPIK 180</span>
         </Link>
         <div className="flex items-center gap-1.5 text-xs">

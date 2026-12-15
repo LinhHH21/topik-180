@@ -1,6 +1,7 @@
-const CACHE_NAME = "topik180-pwa-v5";
+const CACHE_NAME = "topik180-pwa-v6";
 const PRECACHE_URLS = [
   "/manifest.json",
+  "/icons/icon-64.png",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",

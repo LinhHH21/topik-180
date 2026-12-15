@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Headphones,
   Layers,
   RotateCw,
@@ -240,12 +242,34 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
     [activeItems.length, canSplitChunks, chunkMode, current, index, onComplete, recordVocabReview]
   );
 
+  const handlePrevCard = useCallback(() => {
+    if (safeIndex <= 0) return;
+    hasInteractedRef.current = true;
+    setFlipped(false);
+    setShowSyllableXRay(false);
+    setIndex(safeIndex - 1);
+  }, [safeIndex]);
+
+  const handleNextCard = useCallback(() => {
+    if (safeIndex + 1 >= activeItems.length) return;
+    hasInteractedRef.current = true;
+    setFlipped(false);
+    setShowSyllableXRay(false);
+    setIndex(safeIndex + 1);
+  }, [activeItems.length, safeIndex]);
+
   useEffect(() => {
     if (mode !== "flashcard") return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (done || !current) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (e.code === "Space") {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        handlePrevCard();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        handleNextCard();
+      } else if (e.code === "Space") {
         e.preventDefault();
         setFlipped((f) => !f);
       } else if (flipped) {
@@ -257,7 +281,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [current, done, flipped, handleGrade, mode]);
+  }, [current, done, flipped, handleGrade, handleNextCard, handlePrevCard, mode]);
 
   const handleSelectQuizOption = (option: string) => {
     if (!quizCurrent || quizSelected !== null) return;
@@ -714,6 +738,49 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
                     </div>
                   </div>
                 )}
+              </div>
+
+              {/* Back / Next Navigation Bar (bound to ArrowLeft / ArrowRight) */}
+              <div className="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={handlePrevCard}
+                  disabled={safeIndex <= 0}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 hover:border-indigo-400/60 text-xs sm:text-sm font-semibold text-slate-200 disabled:opacity-35 disabled:cursor-not-allowed transition"
+                  aria-label="Thẻ trước (Phím mũi tên trái)"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>Thẻ trước</span>
+                  <kbd className="hidden sm:inline-block ml-1 px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-400 border border-slate-700">
+                    ←
+                  </kbd>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setFlipped((f) => !f)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900/70 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300 transition"
+                >
+                  <RotateCw className="w-3.5 h-3.5 text-sky-400" />
+                  <span>{flipped ? "Úp thẻ" : "Lật thẻ"}</span>
+                  <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-400 border border-slate-700">
+                    Space
+                  </kbd>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleNextCard}
+                  disabled={safeIndex + 1 >= activeItems.length}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 hover:border-indigo-400/60 text-xs sm:text-sm font-semibold text-slate-200 disabled:opacity-35 disabled:cursor-not-allowed transition"
+                  aria-label="Thẻ sau (Phím mũi tên phải)"
+                >
+                  <kbd className="hidden sm:inline-block mr-1 px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-400 border border-slate-700">
+                    →
+                  </kbd>
+                  <span>Thẻ sau</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
 
               {/* FSRS Rating Buttons */}

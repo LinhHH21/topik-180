@@ -99,13 +99,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               height={40}
               className="w-10 h-10 rounded-xl object-cover shadow-lg shadow-sky-500/20 border border-sky-400/30 shrink-0"
             />
-            <div>
-              <div className="font-bold text-base tracking-tight text-white group-hover:text-indigo-300 transition">
-                TOPIK 180
-              </div>
-              <div className="text-xs text-slate-400">
-                Mục tiêu {state.settings.targetLevel.replace("_", " ")} • 6 tháng
-              </div>
+            <div className="font-extrabold text-lg tracking-tight text-white group-hover:text-indigo-300 transition">
+              TOPIK 180
             </div>
           </Link>
         </div>

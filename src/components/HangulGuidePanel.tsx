@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   BookMarked,
   CheckCircle2,
+  Hash,
   HelpCircle,
   Layers,
   RotateCcw,
@@ -28,10 +29,20 @@ import {
   decomposeKoreanWordToSyllables,
   getPatchimSoundLabel,
 } from "@/data/hangul-guide";
+import {
+  COMMON_COUNTERS,
+  NATIVE_BASIC,
+  NATIVE_TENS,
+  PRACTICAL_NUMBER_EXAMPLES,
+  SINO_BASIC,
+  SINO_UNITS,
+  numberToNativeKorean,
+  numberToSinoKorean,
+} from "@/data/hangul-numbers";
 import { playKoreanAudio } from "@/lib/audio";
 import { romanizeHangul } from "@/lib/romanize";
 
-type GuideTab = "alphabet" | "builder" | "rules" | "quiz";
+type GuideTab = "rules" | "numbers" | "builder" | "alphabet" | "quiz";
 
 export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
   const [tab, setTab] = useState<GuideTab>("rules");
@@ -50,6 +61,18 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
     tipVi: string;
     sampleSyllable: string;
   } | null>(null);
+
+  // Live Korean number reader state
+  const [numberInput, setNumberInput] = useState("24");
+  const parsedNumber = (() => {
+    const cleaned = numberInput.replace(/[^0-9]/g, "");
+    if (!cleaned) return null;
+    const val = parseInt(cleaned, 10);
+    if (Number.isNaN(val)) return null;
+    return Math.max(0, Math.min(999999, val));
+  })();
+  const liveSino = parsedNumber !== null ? numberToSinoKorean(parsedNumber) : "";
+  const liveNative = parsedNumber !== null ? numberToNativeKorean(parsedNumber) : null;
 
   // Mini-test state
   const [quizIdx, setQuizIdx] = useState(0);
@@ -92,12 +115,13 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
   return (
     <div className="space-y-4">
       {/* Tab Navigation */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-2xl bg-slate-900/90 border border-slate-800 p-1.5">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 rounded-2xl bg-slate-900/90 border border-slate-800 p-1.5">
         {[
-          { id: "rules" as const, label: "7 Quy tắc biến âm", icon: Sparkles },
-          { id: "builder" as const, label: "Ghép chữ & 7 Patchim", icon: Layers },
-          { id: "alphabet" as const, label: "40 Chữ cái Hangul", icon: BookMarked },
-          { id: "quiz" as const, label: "Mini-test 1 phút", icon: HelpCircle },
+          { id: "rules" as const, label: "7 Quy tắc âm", icon: Sparkles },
+          { id: "numbers" as const, label: "Bảng số Hàn", icon: Hash },
+          { id: "builder" as const, label: "Ghép chữ & Patchim", icon: Layers },
+          { id: "alphabet" as const, label: "40 Chữ cái", icon: BookMarked },
+          { id: "quiz" as const, label: "Mini-test 1p", icon: HelpCircle },
         ].map((t) => {
           const Icon = t.icon;
           const active = tab === t.id;
@@ -106,7 +130,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition ${
+              className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold transition ${
                 active
                   ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20"
                   : "text-slate-300 hover:bg-slate-800 hover:text-white"
@@ -118,6 +142,362 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
           );
         })}
       </div>
+
+      {/* ==================== TAB NEW: KOREAN NUMBERS (SINO + NATIVE) ==================== */}
+      {tab === "numbers" && (
+        <div className="space-y-5">
+          {/* Quick 10s rule */}
+          <div className="rounded-2xl bg-indigo-950/35 border border-indigo-500/35 p-4 space-y-2 text-xs">
+            <div className="font-bold text-indigo-200">
+              Tiếng Hàn có 2 bảng số — Nhớ nhanh trong 10 giây:
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="rounded-xl bg-slate-950/80 border border-sky-500/30 p-3">
+                <div className="font-bold text-sky-300">1. Số Hán-Hàn (일, 이, 삼...)</div>
+                <p className="text-slate-300 mt-0.5">
+                  Đọc gần giống Hán-Việt (nhất, nhị, tam...). Dùng cho: <strong>Tiền (원), Ngày–Tháng–Năm, Phút–Giây, SĐT, Số tầng, Số ≥ 100</strong>.
+                </p>
+              </div>
+              <div className="rounded-xl bg-slate-950/80 border border-emerald-500/30 p-3">
+                <div className="font-bold text-emerald-300">2. Số Thuần Hàn (하나, 둘, 셋...)</div>
+                <p className="text-slate-300 mt-0.5">
+                  Chỉ dùng từ <strong>1 đến 99</strong>. Dùng cho: <strong>Giờ (시), Tuổi (살), Đếm đồ vật / người / ly (개, 명, 잔...)</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive Live Number Reader */}
+          <div className="rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-sky-500/35 p-4 sm:p-5 space-y-3.5">
+            <div>
+              <h3 className="text-sm sm:text-base font-bold text-white">
+                Máy đọc số tiếng Hàn trực tiếp (0 – 999.999)
+              </h3>
+              <p className="text-xs text-slate-400">
+                Gõ bất kỳ số nào (hoặc bấm nút mẫu) để xem cách đọc cả 2 hệ + giá tiền &amp; bấm nghe ngay!
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                inputMode="numeric"
+                value={numberInput}
+                onChange={(e) => setNumberInput(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))}
+                placeholder="Nhập số (vd: 24, 15000)..."
+                className="w-40 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-400 px-3.5 py-2 text-base font-extrabold text-white focus:outline-none"
+              />
+              <div className="flex flex-wrap gap-1.5">
+                {[3, 8, 15, 24, 38, 1500, 10000, 25000].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setNumberInput(String(preset))}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${
+                      parsedNumber === preset
+                        ? "bg-sky-600 border-sky-400 text-white"
+                        : "bg-slate-900 border-slate-800 text-slate-300 hover:border-sky-400"
+                    }`}
+                  >
+                    {preset.toLocaleString("vi-VN")}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {parsedNumber !== null && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Sino-Korean Output */}
+                <div className="rounded-xl bg-slate-900/90 border border-sky-500/30 p-3.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+                      Hệ Hán-Hàn (Tiền • Phút • Ngày)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => playKoreanAudio(liveSino, { rate: 0.8 })}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-[11px] font-bold text-white"
+                    >
+                      <Volume2 className="w-3.5 h-3.5" /> Nghe
+                    </button>
+                  </div>
+                  <div className="korean-text text-xl font-black text-white">{liveSino}</div>
+                  <div className="text-xs text-sky-300/85 italic">
+                    /{romanizeHangul(liveSino, { hyphenate: true })}/
+                  </div>
+                  {parsedNumber > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => playKoreanAudio(`${liveSino} 원`, { rate: 0.85 })}
+                      className="w-full flex items-center justify-between gap-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 px-2.5 py-1.5 text-xs text-slate-300 transition"
+                    >
+                      <span>
+                        Đọc tiền ({parsedNumber.toLocaleString("vi-VN")}₩):{" "}
+                        <strong className="korean-text text-amber-300">{liveSino} 원</strong>
+                      </span>
+                      <Volume2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Native Korean Output */}
+                <div className="rounded-xl bg-slate-900/90 border border-emerald-500/30 p-3.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                      Hệ Thuần Hàn (Giờ • Tuổi • Đếm)
+                    </span>
+                    {liveNative && (
+                      <button
+                        type="button"
+                        onClick={() => playKoreanAudio(liveNative.standalone, { rate: 0.8 })}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white"
+                      >
+                        <Volume2 className="w-3.5 h-3.5" /> Nghe
+                      </button>
+                    )}
+                  </div>
+                  {liveNative ? (
+                    <>
+                      <div className="korean-text text-xl font-black text-white">
+                        {liveNative.standalone}
+                      </div>
+                      <div className="text-xs text-emerald-300/85 italic">
+                        /{romanizeHangul(liveNative.standalone, { hyphenate: true })}/
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => playKoreanAudio(`${liveNative.withCounter} 개`, { rate: 0.85 })}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 px-2.5 py-1.5 text-xs text-slate-200 transition"
+                        >
+                          <span>
+                            Ghép đơn vị:{" "}
+                            <strong className="korean-text text-amber-300">
+                              {liveNative.withCounter} 개
+                            </strong>
+                          </span>
+                          <Volume2 className="w-3 h-3 text-emerald-400" />
+                        </button>
+                        {parsedNumber <= 12 && (
+                          <button
+                            type="button"
+                            onClick={() => playKoreanAudio(`${liveNative.withCounter} 시`, { rate: 0.85 })}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 px-2.5 py-1.5 text-xs text-slate-200 transition"
+                          >
+                            <span>
+                              Giờ:{" "}
+                              <strong className="korean-text text-sky-300">
+                                {liveNative.withCounter} 시
+                              </strong>
+                            </span>
+                            <Volume2 className="w-3 h-3 text-sky-400" />
+                          </button>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <p className="text-xs text-slate-400 pt-1">
+                      Số Thuần Hàn chỉ dùng từ <strong>1 đến 99</strong>. Từ 100 trở lên (hoặc số 0) người Hàn luôn dùng hệ <strong>Hán-Hàn</strong> bên cạnh!
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Table 1: Sino-Korean */}
+          <div className="space-y-2.5">
+            <h3 className="text-sm font-bold text-sky-300">
+              Bảng 1 • Số Hán-Hàn (한자어 수) — Bấm từng ô để nghe chuẩn
+            </h3>
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              {SINO_BASIC.map((n) => (
+                <button
+                  key={String(n.value)}
+                  type="button"
+                  onClick={() =>
+                    playKoreanAudio(n.value === 0 ? "영" : n.korean, { rate: 0.8 })
+                  }
+                  className="rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-sky-400/60 p-2.5 text-center transition"
+                >
+                  <div className="text-[11px] font-bold text-slate-400">{n.value}</div>
+                  <div className="korean-text text-xl font-black text-white mt-0.5">{n.korean}</div>
+                  <div className="text-[11px] text-sky-300 font-medium">{n.romaja}</div>
+                  {n.hanVietCue && (
+                    <div className="text-[10px] text-slate-400 mt-0.5">({n.hanVietCue})</div>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {SINO_UNITS.map((u) => (
+                <button
+                  key={String(u.value)}
+                  type="button"
+                  onClick={() => playKoreanAudio(u.korean, { rate: 0.8 })}
+                  className="flex items-center justify-between gap-2 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-sky-400/50 px-3 py-2 text-left transition"
+                >
+                  <div>
+                    <div className="text-[11px] font-bold text-amber-300">{u.value}</div>
+                    <div className="korean-text text-base font-black text-white">{u.korean}</div>
+                    <div className="text-[10px] text-sky-300/85">
+                      {u.romaja} • {u.hanVietCue}
+                    </div>
+                  </div>
+                  <Volume2 className="w-4 h-4 text-sky-400 shrink-0" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Table 2: Native Korean */}
+          <div className="space-y-2.5">
+            <h3 className="text-sm font-bold text-emerald-300">
+              Bảng 2 • Số Thuần Hàn (고유어 수) — Bấm từng ô để nghe chuẩn
+            </h3>
+
+            {/* 5 Shortening Trap Alert */}
+            <div className="rounded-xl bg-amber-500/10 border border-amber-500/35 p-3 text-xs text-amber-100">
+              <strong>⚠️ 5 số bắt buộc rút gọn khi đứng trước đơn vị (개, 명, 시, 살...):</strong>{" "}
+              <span className="korean-text font-bold text-amber-300">
+                하나→한 • 둘→두 • 셋→세 • 넷→네 • 스물→스무
+              </span>{" "}
+              (vd: 1 giờ = <span className="korean-text font-bold">한 시</span>, 2 người ={" "}
+              <span className="korean-text font-bold">두 명</span>, 20 tuổi ={" "}
+              <span className="korean-text font-bold">스무 살</span>).
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              {NATIVE_BASIC.map((n) => (
+                <button
+                  key={String(n.value)}
+                  type="button"
+                  onClick={() => playKoreanAudio(n.korean, { rate: 0.8 })}
+                  className="rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-emerald-400/60 p-2.5 text-center transition"
+                >
+                  <div className="flex items-center justify-center gap-1.5 text-[11px] font-bold text-slate-400">
+                    <span>{n.value}</span>
+                    {n.shortForm && (
+                      <span className="korean-text px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px]">
+                        → {n.shortForm}
+                      </span>
+                    )}
+                  </div>
+                  <div className="korean-text text-xl font-black text-white mt-0.5">{n.korean}</div>
+                  <div className="text-[11px] text-emerald-300 font-medium">{n.romaja}</div>
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {NATIVE_TENS.map((t) => (
+                <button
+                  key={String(t.value)}
+                  type="button"
+                  onClick={() => playKoreanAudio(t.korean, { rate: 0.8 })}
+                  className="flex items-center justify-between gap-2 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-emerald-400/50 px-3 py-2 text-left transition"
+                >
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-emerald-300">{t.value}</span>
+                      {t.shortForm && (
+                        <span className="korean-text text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">
+                          → {t.shortForm}
+                        </span>
+                      )}
+                    </div>
+                    <div className="korean-text text-base font-black text-white">{t.korean}</div>
+                    <div className="text-[10px] text-slate-400">{t.romaja}</div>
+                  </div>
+                  <Volume2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Practical TOPIK I Usage: Time, Money, Dates */}
+          <div className="space-y-3 pt-2 border-t border-slate-800">
+            <h3 className="text-sm font-bold text-white">
+              Ứng dụng hay thi TOPIK I nhất (Giờ • Tiền • Ngày tháng)
+            </h3>
+            <div className="space-y-3">
+              {PRACTICAL_NUMBER_EXAMPLES.map((block) => (
+                <div
+                  key={block.category}
+                  className="rounded-2xl bg-slate-900/75 border border-slate-800 p-4 space-y-2.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-xs sm:text-sm font-bold text-white">{block.category}</div>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-semibold">
+                      {block.badge}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-300">💡 {block.tipVi}</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {block.items.map((it) => (
+                      <button
+                        key={it.label}
+                        type="button"
+                        onClick={() => playKoreanAudio(it.ko, { rate: 0.8 })}
+                        className="flex items-center justify-between gap-2 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-sky-500/40 px-3 py-2 text-left transition"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] font-bold text-amber-300">{it.label}</span>
+                            <span className="korean-text text-sm font-bold text-white">{it.ko}</span>
+                          </div>
+                          <div className="text-[11px] text-sky-300/80 italic">/{it.romaja}/</div>
+                          <div className="text-[11px] text-slate-400 truncate">{it.vi}</div>
+                        </div>
+                        <Volume2 className="w-4 h-4 text-sky-400 shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 10 Common Counters */}
+          <div className="space-y-2.5">
+            <h3 className="text-sm font-bold text-white">
+              10 Đơn vị đếm (Danh từ lượng từ) dùng hằng ngày
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {COMMON_COUNTERS.map((c) => (
+                <button
+                  key={c.counter}
+                  type="button"
+                  onClick={() => playKoreanAudio(c.exampleKo, { rate: 0.85 })}
+                  className="flex items-center justify-between gap-2 rounded-xl bg-slate-900/75 hover:bg-slate-800 border border-slate-800 px-3 py-2.5 text-left transition"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="korean-text text-sm font-black text-white">{c.counter}</span>
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
+                          c.system === "native"
+                            ? "bg-emerald-500/15 text-emerald-300"
+                            : "bg-sky-500/15 text-sky-300"
+                        }`}
+                      >
+                        {c.system === "native" ? "Thuần Hàn" : "Hán-Hàn"}
+                      </span>
+                      <span className="text-xs text-slate-300">{c.meaningVi}</span>
+                    </div>
+                    <div className="text-[11px] text-slate-400 mt-0.5">
+                      VD: <strong className="korean-text text-sky-200">{c.exampleKo}</strong> (
+                      {c.exampleVi})
+                    </div>
+                  </div>
+                  <Volume2 className="w-4 h-4 text-sky-400 shrink-0" />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ==================== TAB 1: 7 PRONUNCIATION RULES ==================== */}
       {tab === "rules" && (

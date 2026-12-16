@@ -27,7 +27,7 @@ import { HangulGuidePanel } from "@/components/HangulGuidePanel";
 const NAV_ITEMS = [
   { href: "/", label: "Hôm nay", icon: Home },
   { href: "/roadmap", label: "Lộ trình 180 ngày", icon: CalendarDays },
-  { href: "/hangul", label: "Cẩm nang ghép âm", icon: BookMarked },
+  { href: "/hangul", label: "Cẩm nang & Số đếm", icon: BookMarked },
   { href: "/review", label: "Ôn tập SRS", icon: RotateCcw },
   { href: "/dictionary", label: "Từ điển & Sổ từ", icon: Search },
   { href: "/writing", label: "Viết TOPIK II", icon: PenTool },
@@ -171,7 +171,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onClick={() => setGuideDrawerOpen(true)}
             className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-200 text-xs font-bold transition"
           >
-            <BookMarked className="w-3.5 h-3.5" /> Quên quy tắc? Tra nhanh 3s
+            <BookMarked className="w-3.5 h-3.5" /> Tra nhanh: Quy tắc &amp; Số đếm
           </button>
           <div>
             Ngày hiện tại:{" "}
@@ -295,7 +295,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="min-w-0">
                 <h2 className="text-sm sm:text-lg font-extrabold text-white flex items-center gap-2 truncate">
                   <BookMarked className="w-4 h-4 sm:w-5 sm:h-5 text-sky-400 shrink-0" />
-                  <span className="truncate">Cẩm nang Hangul &amp; 7 Quy tắc</span>
+                  <span className="truncate">Cẩm nang Hangul, Số đếm &amp; Quy tắc</span>
                 </h2>
                 <p className="text-[11px] text-slate-400 truncate mt-0.5">
                   Đóng lại để quay về đúng thẻ/câu hỏi đang học.

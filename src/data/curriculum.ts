@@ -318,6 +318,25 @@ function allocatePhaseVocab(phase: 1 | 2 | 3): RawVocabSeed[][] {
   return result;
 }
 
+// Start with a related recording when the lesson topic overlaps Seoul 1A.
+const SEOUL_BY_SCENARIO: Record<string, number[]> = {
+  "p1-s1": [12, 15, 16, 17, 10, 19],
+  "p1-s2": [36, 51, 54, 57, 77, 87],
+  "p1-s3": [22, 24, 26, 27, 32, 35],
+  "p1-s4": [50, 52, 56, 58, 59, 37],
+  "p1-s5": [62, 61, 63, 66, 67, 60],
+  "p1-s6": [65, 64, 66, 25, 27, 79],
+  "p1-s7": [44, 45, 46, 47, 49, 89],
+  "p1-s8": [70, 71, 72, 74, 76, 77],
+  "p1-s10": [82, 85, 86, 87, 80, 89],
+  "p2-s1": [52, 86, 87],
+  "p2-s2": [77, 75, 45],
+  "p2-s4": [65, 66, 27],
+  "p2-s5": [89, 82, 45],
+  "p2-s6": [44, 45, 46],
+  "p2-s10": [86, 87, 52],
+};
+
 function buildLesson(
   dayNumber: number,
   dailyVocabSeeds: RawVocabSeed[]
@@ -329,6 +348,8 @@ function buildLesson(
 
   const scenarioPool = LESSON_SCENARIOS[phase];
   const scenario: LessonScenario = scenarioPool[(dayNumber - 1) % scenarioPool.length];
+  const relatedTracks = SEOUL_BY_SCENARIO[scenario.id];
+  const cycle = Math.floor((dayNumber - 1) / scenarioPool.length);
 
   const topicVi = isMockExamDay
     ? `Thi thử tổng kết Tháng ${monthNumber} (${phase === 3 ? "TOPIK II" : "TOPIK I"})`
@@ -504,6 +525,7 @@ function buildLesson(
       questions: readingQuestions,
     },
     listening: {
+      seoulTrack: relatedTracks ? relatedTracks[cycle % relatedTracks.length] : 2 + (dayNumber - 1) % 88,
       wordWarmup,
       dialogue,
       dictationSentences: scenario.dictationSentences,

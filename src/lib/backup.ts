@@ -3,6 +3,7 @@ import type { LocalStoreState } from "@/types/curriculum";
 
 const count = z.int().nonnegative();
 const day = z.int().min(1).max(180);
+const seoulTrack = z.int().min(2).max(89);
 const id = z.string().min(1);
 const timestamp = z.iso.datetime({ offset: true });
 const skill = z.enum(["vocab", "grammar", "listening", "reading", "writing"]);
@@ -16,7 +17,9 @@ const question = z.object({
 
 // Validate the entire export before replacing any local or synced progress.
 export const backupSchema: z.ZodType<LocalStoreState> = z.object({
+  seoulCorrect: z.array(seoulTrack).optional(),
   positions: z.record(z.string(), z.object({
+    seoulTrack: seoulTrack.optional(),
     tab: z.enum(["vocab", "grammar", "listening", "reading", "speaking", "writing", "quiz"]),
     chunk: z.enum(["part1", "part2", "all"]).optional(),
     index: count.optional(),

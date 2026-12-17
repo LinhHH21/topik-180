@@ -203,6 +203,9 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
 
         {activeTab === "listening" && (
           <ListeningSection
+            key={dayNumber}
+            dayNumber={dayNumber}
+            seoulTrack={lesson.listening.seoulTrack}
             wordWarmup={lesson.listening.wordWarmup}
             dialogue={lesson.listening.dialogue}
             dictationSentences={lesson.listening.dictationSentences}

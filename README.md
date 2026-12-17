@@ -11,6 +11,12 @@ pnpm dev
 
 Open http://localhost:3000 in your browser. All progress, FSRS flashcards, mistake bank, and exam history persist automatically in Local-First mode — no external API keys required to start Day 1!
 
+### Seoul 1A listening
+
+Open [Day 1 → Nghe](http://localhost:3000/day/1?tab=listening) or the listening tab of any day. Select a chapter and track, or use **Nghe 1** and **Nghe 2** for the two listening exercises in each numbered chapter. The app remembers the track for each day and counts each correctly answered recording once across the course. These extra questions leave the daily completion rules unchanged.
+
+The player streams the Student’s Book tracks from `public/audio/seoul-1a/02.mp3` through `89.mp3`. The questions and page references are in `src/data/seoul-1a.ts`. The supplied Student’s Book PDF has one extra page before the printed numbering. Workbook references point to related practice because the Workbook uses its own recordings. Neither PDF is served by the app.
+
 ### End-to-end checks
 
 Run the Chromium tests against a fresh production build.

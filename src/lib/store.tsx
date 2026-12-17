@@ -142,6 +142,7 @@ function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): 
 
   return {
     positions,
+    seoulCorrect: Array.from(new Set([...(local.seoulCorrect ?? []), ...(remote.seoulCorrect ?? [])])),
     settings: {
       ...local.settings,
       ...remoteSettings,
@@ -176,6 +177,7 @@ interface StoreContextValue {
   syncNow: () => Promise<void>;
   updateSettings: (partial: Partial<UserSettings>) => void;
   rememberPosition: (day: number, position: Omit<StudyPosition, "updatedAt">) => void;
+  markSeoulCorrect: (track: number) => void;
   recordVocabReview: (vocabId: string, rating: ReviewRating) => void;
   markDayStep: (
     dayNumber: number,
@@ -452,8 +454,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     void setState((prev) => {
       const last = prev.positions?.[day];
       const next = { ...last, ...position, updatedAt: Date.now() };
-      if (last && last.tab === next.tab && last.chunk === next.chunk && last.index === next.index) return prev;
+      if (last && last.tab === next.tab && last.chunk === next.chunk &&
+          last.index === next.index && last.seoulTrack === next.seoulTrack) return prev;
       return { ...prev, positions: { ...prev.positions, [day]: next } };
+    });
+  }, [setState]);
+
+  const markSeoulCorrect = useCallback((track: number) => {
+    void setState((prev) => {
+      const correct = prev.seoulCorrect ?? [];
+      return correct.includes(track) ? prev : { ...prev, seoulCorrect: [...correct, track] };
     });
   }, [setState]);
 
@@ -801,6 +811,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         syncNow,
         updateSettings,
         rememberPosition,
+        markSeoulCorrect,
         recordVocabReview,
         markDayStep,
         submitQuizAttempt,

@@ -130,6 +130,7 @@ export interface DailyLesson {
     questions: QuestionItem[];
   };
   listening: {
+    seoulTrack: number;
     wordWarmup: ListeningWordWarmup[];
     dialogue: DialogueLine[];
     dictationSentences: { ko: string; vi: string }[];
@@ -231,12 +232,14 @@ export type StudyTab = "vocab" | "grammar" | "listening" | "reading" | "speaking
 
 export interface StudyPosition {
   tab: StudyTab;
+  seoulTrack?: number;
   chunk?: "part1" | "part2" | "all";
   index?: number;
   updatedAt: number;
 }
 
 export interface LocalStoreState {
+  seoulCorrect?: number[];
   positions?: Record<number, StudyPosition>;
   settings: UserSettings;
   srs: Record<string, SrsCardRecord>;

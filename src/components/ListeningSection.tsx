@@ -25,8 +25,11 @@ import { appendHangulJamo, backspaceHangul } from "@/lib/hangul-composer";
 import { romanizeHangul, romanizeVocab } from "@/lib/romanize";
 import { computeCharSimilarity } from "@/lib/utils";
 import { VirtualKoreanKeyboard } from "@/components/VirtualKoreanKeyboard";
+import { SeoulListening } from "@/components/SeoulListening";
 
 interface Props {
+  dayNumber: number;
+  seoulTrack: number;
   wordWarmup?: ListeningWordWarmup[];
   dialogue: DialogueLine[];
   dictationSentences: { ko: string; vi: string }[];
@@ -101,6 +104,8 @@ function HighlightKeywords({ text, keywords }: { text: string; keywords: string[
 }
 
 export function ListeningSection({
+  dayNumber,
+  seoulTrack,
   wordWarmup = [],
   dialogue,
   dictationSentences,
@@ -328,6 +333,8 @@ export function ListeningSection({
 
   return (
     <div className="space-y-6">
+      <SeoulListening dayNumber={dayNumber} initialTrack={seoulTrack} onPlay={stopAllAudioModes} />
+
       {/* Beginner vs Challenge Mode Switcher */}
       <div className="rounded-2xl bg-sky-950/35 border border-sky-500/35 p-4 flex flex-wrap items-center justify-between gap-3">
         <div>

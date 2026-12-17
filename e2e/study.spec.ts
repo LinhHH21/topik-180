@@ -157,6 +157,11 @@ test("all TOPIK II papers score listening and reading out of 200", async ({ page
 });
 
 test("backup rejects invalid data and restores an exported snapshot after confirmation", async ({ page }) => {
+  await visit(page, "/day/1?tab=listening");
+  const seoul = page.getByRole("region", { name: "Luyện nghe Seoul 1A" });
+  await seoul.getByLabel("Chọn track Seoul 1A").selectOption("17");
+  await seoul.getByRole("button", { name: /Tiếng Anh/ }).click();
+  await expect.poll(async () => (await snapshot(page)).seoulCorrect).toEqual([17]);
   await visit(page, "/day/1");
   await page.keyboard.press("Space");
   await page.keyboard.press("3");
@@ -177,11 +182,14 @@ test("backup rejects invalid data and restores an exported snapshot after confir
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Reset tiến độ" }).click();
   await expect.poll(async () => (await snapshot(page)).settings.currentDay).toBe(1);
-  page.once("dialog", (dialog) => dialog.dismiss());
+  // File.text() resolves after setInputFiles, so wait for dismissal before importing again.
+  const dismissed = page.waitForEvent("dialog").then((dialog) => dialog.dismiss());
   await input.setInputFiles(path);
+  await dismissed;
   expect((await snapshot(page)).settings.currentDay).toBe(1);
-  page.once("dialog", (dialog) => dialog.accept());
+  const accepted = page.waitForEvent("dialog").then((dialog) => dialog.accept());
   await input.setInputFiles(path);
+  await accepted;
   await expect(page.getByText(/Đã khôi phục tiến độ/)).toBeVisible();
   await page.reload();
   expect(await snapshot(page)).toEqual(before);

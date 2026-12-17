@@ -37,6 +37,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // Let the browser handle byte ranges for the seekable textbook recordings.
+  if (url.pathname.startsWith("/audio/seoul-1a/")) return;
+
   // Cache-first for /api/tts MP3 audio (full non-Range GETs only so Safari/Chrome media Range 206 never stalls)
   if (url.pathname === "/api/tts") {
     if (req.headers.has("range")) {

@@ -17,7 +17,7 @@ import {
   Sparkles,
   Trophy,
 } from "lucide-react";
-import { getTodayHanoi } from "@/lib/utils";
+import { studyPlan } from "@/lib/study-plan";
 import { useStore } from "@/lib/store";
 import { getLessonByDay } from "@/data/curriculum";
 
@@ -30,16 +30,34 @@ export default function HomePage() {
     dueSrsIds,
     unresolvedMistakesCount,
     completedDaysCount,
+    currentStreak,
+    today,
   } = useStore();
 
   const currentDay = state.settings.currentDay;
   const lesson = getLessonByDay(currentDay);
   const dayProg = state.progress[currentDay];
+  const position = state.positions?.[currentDay];
+  const studied = lesson.vocab.filter((item) => state.srs[item.id]?.reps > 0).length;
+  const skills = [
+    ["listening", dayProg?.listeningDone],
+    ["reading", dayProg?.readingDone],
+    ["speaking", dayProg?.speakingDone],
+    ["writing", dayProg?.writingDone],
+  ] as const;
+  const nextSkill = skills.find(([, done]) => !done)?.[0];
+  const sections = [
+    ["vocab", studied === lesson.vocab.length],
+    ["grammar", dayProg?.grammarDone],
+    ...skills,
+    ["quiz", dayProg?.completedAt],
+  ] as const;
+  const resume = sections.find(([tab, done]) => tab === position?.tab && !done)
+    ?? sections.find(([, done]) => !done);
   const cards = Object.values(state.srs);
   const learnedVocabCount = cards.filter((card) => card.reps > 0).length;
-  const today = getTodayHanoi();
   const newWordsToday = cards.filter((card) => card.firstReviewedOn === today).length;
-  const daysRemaining = Math.max(0, 180 - completedDaysCount);
+  const plan = studyPlan(state.settings.startDate, today, completedDaysCount);
 
   const phaseLabel =
     lesson.phase === 1
@@ -51,8 +69,8 @@ export default function HomePage() {
   const steps = [
     {
       key: "vocab",
-      label: `1. Từ vựng SRS (${lesson.vocab.length} từ • chia 2 hiệp 8+8)`,
-      done: Boolean(dayProg?.vocabDone),
+      label: `1. Từ vựng SRS (${studied}/${lesson.vocab.length} thẻ)`,
+      done: studied === lesson.vocab.length,
       href: `/day/${currentDay}?tab=vocab`,
       icon: Layers,
     },
@@ -66,10 +84,8 @@ export default function HomePage() {
     {
       key: "skills",
       label: "3. Luyện 4 kỹ năng (Nghe • Đọc • Nói • Viết)",
-      done: Boolean(
-        dayProg?.readingDone && dayProg.listeningDone && dayProg.speakingDone && dayProg.writingDone
-      ),
-      href: `/day/${currentDay}?tab=listening`,
+      done: !nextSkill,
+      href: `/day/${currentDay}?tab=${nextSkill ?? "listening"}`,
       icon: Headphones,
     },
     {
@@ -122,10 +138,10 @@ export default function HomePage() {
 
           <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
             <Link
-              href={`/day/${currentDay}`}
+              href={`/day/${currentDay}?tab=${resume?.[0] ?? "vocab"}`}
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow-lg shadow-indigo-600/25 transition"
             >
-              {completedStepsCount > 0 ? "Tiếp tục bài hôm nay" : "Bắt đầu học Ngày " + currentDay}
+              {position || studied || completedStepsCount ? "Tiếp tục bài hôm nay" : "Bắt đầu học Ngày " + currentDay}
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
@@ -191,7 +207,7 @@ export default function HomePage() {
             <Flame className="w-4 h-4" /> Chuỗi học liên tiếp
           </div>
           <div className="mt-2 text-2xl font-bold text-white">
-            {state.settings.streakCount}{" "}
+            {currentStreak}{" "}
             <span className="text-sm font-normal text-slate-400">ngày</span>
           </div>
           <div className="text-xs text-slate-500 mt-1">
@@ -217,15 +233,16 @@ export default function HomePage() {
 
         <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-4">
           <div className="flex items-center gap-2 text-xs text-emerald-400 font-medium">
-            <Clock className="w-4 h-4" /> Đếm ngược 6 tháng
+            <Clock className="w-4 h-4" /> Lịch 180 ngày
           </div>
           <div className="mt-2 text-2xl font-bold text-white">
-            {daysRemaining}{" "}
-            <span className="text-sm font-normal text-slate-400">ngày nữa</span>
+            {plan?.days ?? "—"}{" "}
+            <span className="text-sm font-normal text-slate-400">ngày · {180 - completedDaysCount} bài còn lại</span>
           </div>
           <div className="text-xs text-slate-500 mt-1">
-            Mục tiêu: {state.settings.targetLevel.replace("_", " ")}
+            {plan ? `Đích ${plan.deadline} · ${state.settings.targetLevel.replace("_", " ")}` : "Kiểm tra ngày bắt đầu trong Cài đặt."}
           </div>
+          <p className="mt-2 text-xs text-slate-300">{plan?.guidance}</p>
         </div>
 
         <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-4">

@@ -16,6 +16,12 @@ const question = z.object({
 
 // Validate the entire export before replacing any local or synced progress.
 export const backupSchema: z.ZodType<LocalStoreState> = z.object({
+  positions: z.record(z.string(), z.object({
+    tab: z.enum(["vocab", "grammar", "listening", "reading", "speaking", "writing", "quiz"]),
+    chunk: z.enum(["part1", "part2", "all"]).optional(),
+    index: count.optional(),
+    updatedAt: count,
+  })).optional(),
   settings: z.object({
     displayName: z.string(), targetLevel: z.enum(["TOPIK_2", "TOPIK_3"]),
     startDate: z.iso.date(), dailyNewVocab: z.int().min(8).max(30),

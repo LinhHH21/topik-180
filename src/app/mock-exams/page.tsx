@@ -14,6 +14,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { MOCK_EXAMS } from "@/data/mock-exams";
+import { questionKind } from "@/data/long-papers";
 import type { MockExam } from "@/types/curriculum";
 import { playKoreanAudio, prefetchKoreanAudio, stopKoreanAudio } from "@/lib/audio";
 import { formatDuration } from "@/lib/utils";
@@ -131,12 +132,16 @@ export default function MockExamsPage() {
           <p className="text-sm text-slate-400 mt-1">
             Luyện Nghe và Đọc trên thang 200 điểm. Phần Viết TOPIK II được luyện riêng. Bài đang làm được lưu trong tab này, thời gian vẫn chạy khi tải lại.
           </p>
+          <a href="#long-papers" className="inline-block mt-3 text-sm font-semibold text-sky-300 hover:underline">
+            Chuyển tới đề dài 70 hoặc 100 câu ↓
+          </a>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {MOCK_EXAMS.map((exam) => (
             <div
               key={exam.id}
+              id={exam.id === "topik-1-long-1" ? "long-papers" : undefined}
               className="rounded-2xl bg-slate-900/70 border border-slate-800 p-6 flex flex-col justify-between space-y-5"
             >
               <div className="space-y-2">
@@ -144,6 +149,11 @@ export default function MockExamsPage() {
                   {exam.examType.replace("_", " ")} • Thang {exam.totalScore} điểm
                 </span>
                 <h2 className="text-lg font-bold text-white">{exam.title}</h2>
+                {exam.questions.length >= 70 && (
+                  <p className="text-xs text-sky-300">
+                    Đề luyện theo số câu PBT, gồm câu mới và câu ôn từ bài học, đề ngắn. Hai phần dùng chung đồng hồ.
+                  </p>
+                )}
                 <div className="text-xs text-slate-400 space-y-1">
                   <div>• Thời gian làm bài: {exam.durationMinutes} phút</div>
                   <div>• Số câu trắc nghiệm Nghe + Đọc: {exam.questions.length} câu</div>
@@ -183,6 +193,18 @@ export default function MockExamsPage() {
   const achievedThreshold = [...activeExam.passThresholds]
     .reverse()
     .find((t) => earnedScore >= t.minScore);
+
+  const breakdown = new Map<string, { correct: number; total: number; missed: number[] }>();
+  if (submitted) {
+    activeExam.questions.forEach((q, index) => {
+      const kind = questionKind(q);
+      const group = breakdown.get(kind) ?? { correct: 0, total: 0, missed: [] };
+      group.total++;
+      if (answers[q.id] === q.answer) group.correct++;
+      else group.missed.push(index);
+      breakdown.set(kind, group);
+    });
+  }
 
   return (
     <div className="space-y-6">
@@ -247,6 +269,29 @@ export default function MockExamsPage() {
               </span>
             )}
           </div>
+          <h2 className="pt-2 text-white font-semibold">Kết quả theo dạng bài</h2>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {[...breakdown].sort(([, a], [, b]) => a.correct / a.total - b.correct / b.total)
+              .map(([kind, group]) => (
+                <div key={kind} className="rounded-xl bg-slate-950/50 p-3 text-xs text-slate-300">
+                  <div className="flex justify-between gap-3">
+                    <span>{kind}</span>
+                    <strong className="text-white">{group.correct}/{group.total}</strong>
+                  </div>
+                  {!!group.missed.length && (
+                    <div className="flex flex-wrap gap-2 items-center mt-2 text-amber-300">
+                      Xem lại
+                      {group.missed.map((i) => (
+                        <a key={i} href={`#q-${activeExam.questions[i].id}`}
+                          className="px-2 py-1 rounded-md bg-amber-500/10 hover:underline">
+                          Câu {i + 1}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+          </div>
         </div>
       )}
 
@@ -286,7 +331,7 @@ export default function MockExamsPage() {
             <div
               id={`q-${q.id}`}
               key={q.id}
-              className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-3 scroll-mt-24"
+              className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-3 scroll-mt-64 md:scroll-mt-40"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>

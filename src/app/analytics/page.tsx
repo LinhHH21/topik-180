@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo } from "react";
 import { BarChart3, Flame, Sparkles, Target, TrendingUp } from "lucide-react";
 import { useStore } from "@/lib/store";
@@ -14,7 +15,7 @@ const SKILL_META: { key: SkillType; label: string; color: string }[] = [
 ];
 
 export default function AnalyticsPage() {
-  const { state, completedDaysCount, dueSrsIds } = useStore();
+  const { state, completedDaysCount, dueSrsIds, currentStreak } = useStore();
 
   const skillStats = useMemo(() => {
     const totals: Record<SkillType, { correct: number; total: number }> = {
@@ -96,12 +97,25 @@ export default function AnalyticsPage() {
       : 0;
   const dayFactor = Math.min(100, Math.round((completedDaysCount / 120) * 100));
   const readinessTopik2 = Math.min(100, Math.round(dayFactor * 0.55 + avgQuiz * 0.45));
+  const writing = skillStats.writing;
+  const writingPct = writing.total ? Math.round(100 * writing.correct / writing.total) : null;
+  const priorities = SKILL_META.flatMap(({ key, label }) => {
+    const stat = skillStats[key];
+    const mistakes = Object.values(state.mistakes).filter((m) => !m.resolved && m.question.skill === key);
+    const accuracy = stat.total ? Math.round(100 * stat.correct / stat.total) : null;
+    if (!mistakes.length && (accuracy === null || accuracy >= 80)) return [];
+    return [{
+      key, label, accuracy, errors: mistakes.length,
+      href: mistakes.length ? "/mistakes?skill=" + key
+        : key === "writing" ? "/writing" : "/day/" + state.settings.currentDay + "?tab=" + key,
+    }];
+  }).sort((a, b) => (a.accuracy ?? 100) - (b.accuracy ?? 100) || b.errors - a.errors);
   const readinessTopik3 = Math.min(
     100,
     Math.round(
       Math.min(100, (completedDaysCount / 180) * 100) * 0.5 +
         avgQuiz * 0.35 +
-        Math.min(100, state.writingHistory.length * 10) * 0.15
+        (writingPct ?? 0) * 0.15
     )
   );
 
@@ -109,12 +123,41 @@ export default function AnalyticsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-white flex items-center gap-2">
-          <BarChart3 className="w-6 h-6 text-indigo-400" /> Phân tích tiến độ & Dự đoán điểm TOPIK
+          <BarChart3 className="w-6 h-6 text-indigo-400" /> Tiến độ học & gợi ý ôn tập
         </h1>
         <p className="text-sm text-slate-400 mt-1">
           Theo dõi độ chính xác từng kỹ năng, tỷ lệ ghi nhớ SRS và mức độ sẵn sàng cho kỳ thi TOPIK 2–3.
         </p>
       </div>
+
+      <section className="rounded-2xl border border-sky-500/30 bg-sky-950/20 p-5 space-y-3">
+        <h2 className="font-bold text-white">Nên ôn gì hôm nay?</h2>
+        <div className="flex flex-wrap gap-3">
+          {dueSrsIds.length > 0 && (
+            <Link href="/review" className="rounded-xl bg-sky-700 px-4 py-3 text-sm font-semibold text-white hover:bg-sky-600">
+              Ôn {dueSrsIds.length} thẻ đến hạn →
+            </Link>
+          )}
+          {priorities.slice(0, 3).map(({ key, label, accuracy, errors, href }) => (
+            <Link key={key} href={href}
+              className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-white hover:border-sky-400">
+              <strong>{label}</strong>{accuracy !== null && " · " + accuracy + "%"}
+              <span className="block text-xs mt-1 text-sky-300">
+                {errors ? "Ôn " + errors + " lỗi chưa sửa" : "Luyện thêm"} →
+              </span>
+            </Link>
+          ))}
+          {!priorities.length && !dueSrsIds.length && (
+            <Link href={state.attempts.length ? "/mock-exams" : "/day/" + state.settings.currentDay + "?tab=quiz"}
+              className="text-sm text-sky-300">
+              {state.attempts.length ? "Không còn bài ôn ưu tiên. Thử một đề bấm giờ →" : "Làm quiz ngày để xác định kỹ năng cần ôn →"}
+            </Link>
+          )}
+        </div>
+        {priorities.length > 0 && <p className="text-xs text-slate-400">
+          Ưu tiên kỹ năng dưới 80% hoặc còn lỗi, xếp theo độ chính xác từ thấp đến cao.
+        </p>}
+      </section>
 
       {/* Readiness Predictor Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -128,11 +171,11 @@ export default function AnalyticsPage() {
           <div className="h-2.5 rounded-full bg-slate-800 overflow-hidden">
             <div
               className="h-full bg-emerald-500 transition-all"
-              style={{ width: `${Math.max(4, readinessTopik2)}%` }}
+              style={{ width: `${readinessTopik2}%` }}
             />
           </div>
           <p className="text-xs text-slate-400">
-            Tính từ tiến độ 120 ngày sơ cấp ({completedDaysCount}/120) và điểm trung bình bài kiểm tra ({avgQuiz}%).
+            Tính từ tiến độ 120 ngày sơ cấp ({Math.min(120, completedDaysCount)}/120) và điểm trung bình bài kiểm tra ({avgQuiz}%).
           </p>
         </div>
 
@@ -141,16 +184,19 @@ export default function AnalyticsPage() {
             <span className="text-xs font-bold uppercase text-indigo-300 flex items-center gap-1.5">
               <Sparkles className="w-4 h-4" /> Mức sẵn sàng TOPIK 3
             </span>
-            <span className="text-2xl font-black text-white">{readinessTopik3}%</span>
+            <span className="text-2xl font-black text-white">{writingPct === null || !state.attempts.length ? "—" : readinessTopik3 + "%"}</span>
           </div>
           <div className="h-2.5 rounded-full bg-slate-800 overflow-hidden">
             <div
               className="h-full bg-indigo-500 transition-all"
-              style={{ width: `${Math.max(4, readinessTopik3)}%` }}
+              style={{ width: `${writingPct === null || !state.attempts.length ? 0 : readinessTopik3}%` }}
             />
           </div>
           <p className="text-xs text-slate-400">
-            Tính từ trọn lộ trình 180 ngày, điểm trung bình ({avgQuiz}%) và số bài luyện Viết Q51–53 ({state.writingHistory.length} bài).
+            Tiến độ 180 ngày chiếm 50%, điểm kiểm tra 35%, chất lượng bài viết 15%.{" "}
+            {writingPct === null ? "Chưa có bài viết đã chấm." : "Điểm Viết " + writingPct + "%."}
+            {!state.attempts.length && " Cần ít nhất một bài kiểm tra."}
+            <Link className="text-sky-300" href="/writing"> Luyện Viết →</Link>
           </p>
         </div>
       </div>
@@ -238,7 +284,7 @@ export default function AnalyticsPage() {
             <Flame className="w-4 h-4 text-amber-400" /> Biểu đồ chuyên cần 90 ngày gần nhất
           </h2>
           <span className="text-xs text-slate-400">
-            Streak hiện tại: <strong className="text-amber-300">{state.settings.streakCount} ngày</strong>
+            Streak hiện tại: <strong className="text-amber-300">{currentStreak} ngày</strong>
           </span>
         </div>
         <div className="grid grid-cols-[repeat(15,minmax(0,1fr))] sm:grid-cols-[repeat(30,minmax(0,1fr))] gap-1.5">

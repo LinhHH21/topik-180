@@ -227,7 +227,17 @@ export interface MistakeEntry {
   lastWrongAt: string;
 }
 
+export type StudyTab = "vocab" | "grammar" | "listening" | "reading" | "speaking" | "writing" | "quiz";
+
+export interface StudyPosition {
+  tab: StudyTab;
+  chunk?: "part1" | "part2" | "all";
+  index?: number;
+  updatedAt: number;
+}
+
 export interface LocalStoreState {
+  positions?: Record<number, StudyPosition>;
   settings: UserSettings;
   srs: Record<string, SrsCardRecord>;
   progress: Record<number, DayProgressRecord>;

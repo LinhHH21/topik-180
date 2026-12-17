@@ -1,7 +1,8 @@
 import type { MockExam } from "@/types/curriculum";
 import { TOPIK2_WRITING_PROMPTS } from "./writing-prompts";
+import { longPaper } from "./long-papers";
 
-export const MOCK_EXAMS: MockExam[] = [
+const shortPapers: MockExam[] = [
   {
     id: "topik-1-mock-1",
     title: "TOPIK I — Đề thi thử số 1 (Mục tiêu Cấp 1–2)",
@@ -932,4 +933,10 @@ export const MOCK_EXAMS: MockExam[] = [
       TOPIK2_WRITING_PROMPTS[10],
     ],
   },
+];
+
+export const MOCK_EXAMS = [
+  ...shortPapers,
+  longPaper(shortPapers, "TOPIK_I"),
+  longPaper(shortPapers, "TOPIK_II"),
 ];

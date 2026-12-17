@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { AlertTriangle, CheckCircle2, RotateCcw, Volume2, XCircle } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useStore } from "@/lib/store";
 import type { SkillType } from "@/types/curriculum";
 import { playKoreanAudio } from "@/lib/audio";
@@ -15,13 +16,24 @@ const SKILL_FILTERS: { id: "all" | SkillType; label: string }[] = [
 ];
 
 export default function MistakesPage() {
+  return <Suspense><MistakeList /></Suspense>;
+}
+
+function MistakeList() {
+  const params = useSearchParams();
+  const filter = SKILL_FILTERS.find((f) => f.id === params.get("skill"))?.id ?? "all";
+  const setFilter = (skill: string) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("skill", skill);
+    window.history.replaceState(null, "", url);
+  };
   const { state, resolveMistakeAnswer } = useStore();
-  const [filter, setFilter] = useState<"all" | SkillType>("all");
   const [picked, setPicked] = useState<Record<string, string>>({});
 
   const unresolved = Object.values(state.mistakes).filter(
     (m) => !m.resolved && (filter === "all" || m.question.skill === filter)
   );
+  unresolved.sort((a, b) => b.wrongCount - a.wrongCount);
   const resolvedCount = Object.values(state.mistakes).filter((m) => m.resolved).length;
 
   const handlePracticeAnswer = (qId: string, opt: string, correctAnswer: string) => {
@@ -74,9 +86,9 @@ export default function MistakesPage() {
       {unresolved.length === 0 ? (
         <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-10 text-center space-y-2">
           <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
-          <h2 className="text-lg font-bold text-white">Sổ lỗi sai đang trống!</h2>
+          <h2 className="text-lg font-bold text-white">{filter === "all" ? "Sổ lỗi sai đang trống!" : "Đã xử lý hết lỗi của kỹ năng này!"}</h2>
           <p className="text-sm text-slate-400">
-            Tuyệt vời! Khi bạn làm Daily Quiz hoặc Thi thử, các câu sai sẽ xuất hiện tại đây để ôn lại có trọng tâm.
+            {filter === "all" ? "Các câu sai từ quiz hoặc thi thử sẽ xuất hiện ở đây." : "Chọn Tất cả để kiểm tra các kỹ năng khác."}
           </p>
         </div>
       ) : (
@@ -108,6 +120,7 @@ export default function MistakesPage() {
                   )}
                 </div>
 
+                {q.contextKo && <p className="korean-text whitespace-pre-line text-sm text-slate-300">{q.contextKo}</p>}
                 <p className="korean-text text-sm sm:text-base font-semibold text-white">
                   {q.prompt}
                 </p>

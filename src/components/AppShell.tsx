@@ -82,6 +82,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     dueSrsIds,
     unresolvedMistakesCount,
     completedDaysCount,
+    currentStreak,
     syncStatus,
     userEmail,
     supabaseEnabled,
@@ -113,7 +114,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Flame className="w-3.5 h-3.5" /> Streak
             </div>
             <div className="text-lg font-bold text-white mt-0.5">
-              {state.settings.streakCount} ngày
+              {currentStreak} ngày
             </div>
           </div>
           <div className="rounded-lg bg-slate-950/70 border border-slate-800 px-3 py-2">
@@ -206,7 +207,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Link>
         <div className="flex items-center gap-1 min-[375px]:gap-1.5 text-xs">
           <span className="flex items-center gap-1 text-amber-400 font-semibold">
-            <Flame className="w-3.5 h-3.5" /> {state.settings.streakCount}
+            <Flame className="w-3.5 h-3.5" /> {currentStreak}
           </span>
           {supabaseEnabled && !userEmail && (
             <Link

@@ -74,9 +74,6 @@ export default function ReviewPage() {
         <VocabFlashcardPlayer
           items={activeDueDeck}
           title={`Hàng đợi ôn tập SRS hôm nay (${activeDueDeck.length} thẻ)`}
-          onComplete={() => {
-            // Allow reloading any newly due cards if user wants another round
-          }}
         />
       ) : practiceStarterDeck ? (
         <VocabFlashcardPlayer

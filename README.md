@@ -21,7 +21,11 @@ pnpm build
 pnpm test:e2e
 ```
 
-Playwright starts a local server on port 35180. Tests use isolated browser profiles and block external HTTPS requests and TTS. They cover local progress, daily quizzes, weekly reviews, timed exams, backups and narrow layouts.
+Playwright starts a local server on port 35180. Tests use isolated browser profiles and block external HTTPS requests and TTS. They cover local progress, resuming flashcards, daily quizzes, weekly reviews, Vietnam calendar boundaries, recommendations, timed exams, backups and narrow layouts.
+
+### Long practice papers
+
+The two long papers use the listening and reading question counts from the [NIIED TOPIK PBT format](https://www.niied.go.kr/web/niied/contents/niied_topik). TOPIK I has 30 listening and 40 reading questions over 100 minutes. TOPIK II practice has 50 listening and 50 reading questions over 130 minutes. Each paper uses one shared timer and awards up to 100 points per skill. These practice sets mix new exercises with review material. They omit the TOPIK II writing section and do not predict an official exam grade.
 
 ### Optional Cloud Sync & Gemini AI Writing Grader
 Copy `.env.example` to `.env.local` and optionally fill in:

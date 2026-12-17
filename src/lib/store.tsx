@@ -14,6 +14,7 @@ import type {
   LocalStoreState,
   QuestionItem,
   SkillType,
+  StudyPosition,
   TestAttemptRecord,
   TopikLevel,
   UserSettings,
@@ -23,6 +24,7 @@ import type {
 import { toPhoneticHangul } from "@/lib/korean-phonetics";
 import { isCardDue, reviewSrsCard, type ReviewRating } from "@/lib/srs/fsrs-engine";
 import { daysBetween, getTodayHanoi } from "@/lib/utils";
+import { activeStreak } from "@/lib/study-plan";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 const STORAGE_KEY = "topik180_state_v1";
@@ -133,13 +135,21 @@ function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): 
     customVocabMap.set(cv.id, cv);
   }
   const mergedCustomVocab = Array.from(customVocabMap.values());
+  const positions = { ...local.positions };
+  for (const [key, position] of Object.entries(remote.positions ?? {})) {
+    if (!positions[+key] || position.updatedAt > positions[+key].updatedAt) positions[+key] = position;
+  }
 
   return {
+    positions,
     settings: {
       ...local.settings,
       ...remoteSettings,
       currentDay: Math.max(local.settings.currentDay, remoteSettings.currentDay ?? 1),
-      streakCount: Math.max(local.settings.streakCount, remoteSettings.streakCount ?? 0),
+      streakCount: Math.max(
+        localLast === latestLast ? local.settings.streakCount : 0,
+        remoteLast === latestLast ? remoteSettings.streakCount ?? 0 : 0
+      ),
       longestStreak: Math.max(local.settings.longestStreak, remoteSettings.longestStreak ?? 0),
       lastStudyDate: latestLast || undefined,
     },
@@ -154,6 +164,8 @@ function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): 
 }
 
 interface StoreContextValue {
+  today: string;
+  currentStreak: number;
   state: LocalStoreState;
   hydrated: boolean;
   supabaseEnabled: boolean;
@@ -163,6 +175,7 @@ interface StoreContextValue {
   lastSyncedAt: string | null;
   syncNow: () => Promise<void>;
   updateSettings: (partial: Partial<UserSettings>) => void;
+  rememberPosition: (day: number, position: Omit<StudyPosition, "updatedAt">) => void;
   recordVocabReview: (vocabId: string, rating: ReviewRating) => void;
   markDayStep: (
     dayNumber: number,
@@ -203,6 +216,16 @@ interface StoreContextValue {
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const [today, setToday] = useState(getTodayHanoi);
+  useEffect(() => {
+    const refresh = () => setToday(getTodayHanoi());
+    const interval = setInterval(refresh, 30_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
   const [state, renderState] = useState<LocalStoreState>(createInitialState);
   const [hydrated, setHydrated] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
@@ -239,6 +262,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         // Continue in memory if browser storage is unavailable.
       }
       const next = update(current);
+      if (next === current && next === stateRef.current && lastRaw.current !== null) return current;
       try {
         const raw = JSON.stringify(next);
         localStorage.setItem(STORAGE_KEY, raw);
@@ -422,6 +446,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       ...prev,
       settings: { ...prev.settings, ...partial },
     }));
+  }, [setState]);
+
+  const rememberPosition = useCallback((day: number, position: Omit<StudyPosition, "updatedAt">) => {
+    void setState((prev) => {
+      const last = prev.positions?.[day];
+      const next = { ...last, ...position, updatedAt: Date.now() };
+      if (last && last.tab === next.tab && last.chunk === next.chunk && last.index === next.index) return prev;
+      return { ...prev, positions: { ...prev.positions, [day]: next } };
+    });
   }, [setState]);
 
   const recordVocabReview = useCallback((vocabId: string, rating: ReviewRating) => {
@@ -756,6 +789,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   return (
     <StoreContext.Provider
       value={{
+        today,
+        currentStreak: activeStreak(state.settings.lastStudyDate, state.settings.streakCount, today),
         state,
         hydrated,
         supabaseEnabled,
@@ -765,6 +800,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         lastSyncedAt,
         syncNow,
         updateSettings,
+        rememberPosition,
         recordVocabReview,
         markDayStep,
         submitQuizAttempt,

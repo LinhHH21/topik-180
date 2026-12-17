@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, use, useMemo } from "react";
+import { Suspense, use, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -17,7 +17,7 @@ import {
 import { getLessonByDay, getWeeklyReviewQuestions } from "@/data/curriculum";
 import { getTextbookMappingForDay, TEXTBOOK_TRACKS } from "@/data/textbook-syllabus";
 import { useStore } from "@/lib/store";
-import type { TextbookTrack } from "@/types/curriculum";
+import type { TextbookTrack, StudyTab as TabId } from "@/types/curriculum";
 import { VocabFlashcardPlayer } from "@/components/VocabFlashcardPlayer";
 import { GrammarLessonSection } from "@/components/GrammarLessonSection";
 import { ListeningSection } from "@/components/ListeningSection";
@@ -26,7 +26,6 @@ import { SpeakingSection } from "@/components/SpeakingSection";
 import { WritingSection } from "@/components/WritingSection";
 import { DailyQuizSection } from "@/components/DailyQuizSection";
 
-type TabId = "vocab" | "grammar" | "listening" | "reading" | "speaking" | "writing" | "quiz";
 
 function DayStudyContent({ dayNumber }: { dayNumber: number }) {
   const searchParams = useSearchParams();
@@ -45,7 +44,7 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
     [dayNumber, lesson]
   );
 
-  const { state, markDayStep, updateSettings } = useStore();
+  const { state, hydrated, rememberPosition, markDayStep, updateSettings } = useStore();
   const prog = state.progress[dayNumber];
   const activeTrack: TextbookTrack = state.settings.textbookTrack ?? "thth";
   const textbookPlan = useMemo(
@@ -54,7 +53,7 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
   );
 
   const tabs: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }>; done?: boolean }[] = [
-    { id: "vocab", label: "Từ vựng SRS", icon: Layers, done: prog?.vocabDone },
+    { id: "vocab", label: "Từ vựng SRS", icon: Layers, done: lesson.vocab.every((v) => state.srs[v.id]?.reps > 0) },
     { id: "grammar", label: "Ngữ pháp", icon: BookOpen, done: prog?.grammarDone },
     { id: "listening", label: "Nghe (듣기)", icon: Headphones, done: prog?.listeningDone },
     { id: "reading", label: "Đọc (읽기)", icon: BookOpen, done: prog?.readingDone },
@@ -64,6 +63,10 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
   ];
 
   const activeTab = tabs.find((tab) => tab.id === searchParams.get("tab"))?.id ?? "vocab";
+
+  useEffect(() => {
+    if (hydrated && activeTab !== "vocab") rememberPosition(dayNumber, { tab: activeTab });
+  }, [activeTab, dayNumber, hydrated, rememberPosition]);
 
   return (
     <div className="space-y-6">
@@ -183,11 +186,11 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
 
       {/* Tab Content */}
       <div>
-        {activeTab === "vocab" && (
+        {activeTab === "vocab" && hydrated && (
           <VocabFlashcardPlayer
             items={lesson.vocab}
             title={`Từ vựng Ngày ${dayNumber} (${lesson.vocab.length} từ)`}
-            onComplete={() => markDayStep(dayNumber, "vocabDone")}
+            lessonDay={dayNumber}
           />
         )}
 

@@ -28,7 +28,7 @@ import { useStore } from "@/lib/store";
 
 interface Props {
   items: VocabItem[];
-  onComplete?: () => void;
+  lessonDay?: number;
   title?: string;
 }
 
@@ -64,18 +64,29 @@ function deterministicShuffle<T>(arr: T[], seed: number): T[] {
   return copy;
 }
 
-export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
-  const { state, recordVocabReview, updateSettings } = useStore();
+export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
+  const { state, recordVocabReview, updateSettings, markDayStep, rememberPosition } = useStore();
+  const saved = lessonDay ? state.positions?.[lessonDay] : undefined;
+  const [sessionCards, setSessionCards] = useState<Set<string>>(() => new Set());
+  const reviewed = useMemo(() => lessonDay
+    ? new Set(items.filter((item) => state.srs[item.id]?.reps > 0).map((item) => item.id))
+    : sessionCards, [items, lessonDay, state.srs, sessionCards]);
+  const vocabDone = lessonDay && state.progress[lessonDay]?.vocabDone;
+  useEffect(() => {
+    if (lessonDay && !vocabDone && items.length && reviewed.size === items.length) {
+      markDayStep(lessonDay, "vocabDone");
+    }
+  }, [lessonDay, items.length, reviewed.size, vocabDone, markDayStep]);
   const [mode, setMode] = useState<StudyMode>("flashcard");
 
   // --- Newbie bite-sized chunk pacing (Hiệp 1: 8 từ / Hiệp 2: 8 từ / Cả 16 từ) ---
   const canSplitChunks = items.length > 8;
   const splitPoint = Math.ceil(items.length / 2);
-  const [chunkMode, setChunkMode] = useState<ChunkMode>(canSplitChunks ? "part1" : "all");
-  const [completedChunks, setCompletedChunks] = useState<{ part1: boolean; part2: boolean }>({
-    part1: false,
-    part2: false,
-  });
+  const [chunkMode, setChunkMode] = useState<ChunkMode>(canSplitChunks ? saved?.chunk ?? "part1" : "all");
+  const completedChunks = {
+    part1: items.slice(0, splitPoint).every((v) => reviewed.has(v.id)),
+    part2: items.slice(splitPoint).every((v) => reviewed.has(v.id)),
+  };
 
   const activeItems = useMemo(() => {
     if (!canSplitChunks || chunkMode === "all") return items;
@@ -83,7 +94,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
   }, [canSplitChunks, chunkMode, items, splitPoint]);
 
   // --- Mode 1: Flashcard state ---
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(saved?.index ?? 0);
   const [flipped, setFlipped] = useState(false);
   const [done, setDone] = useState(false);
   const [showSyllableXRay, setShowSyllableXRay] = useState(false);
@@ -109,6 +120,19 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
   const romanizationMode: RomanizationMode = state.settings.romanizationMode ?? "back";
   const safeIndex = activeItems.length > 0 ? Math.min(index, activeItems.length - 1) : 0;
   const current = activeItems[safeIndex];
+  const pendingIndex = done ? items.findIndex((item) => !reviewed.has(item.id)) : -1;
+  useEffect(() => {
+    if (!lessonDay) return;
+    if (pendingIndex >= 0 && canSplitChunks) {
+      rememberPosition(lessonDay, {
+        tab: "vocab",
+        chunk: pendingIndex < splitPoint ? "part1" : "part2",
+        index: pendingIndex < splitPoint ? pendingIndex : pendingIndex - splitPoint,
+      });
+    } else {
+      rememberPosition(lessonDay, { tab: "vocab", chunk: chunkMode, index: safeIndex });
+    }
+  }, [lessonDay, chunkMode, safeIndex, pendingIndex, canSplitChunks, splitPoint, rememberPosition]);
   const intervals = current ? previewIntervals(state.srs[current.id]) : null;
   const wordRomaja = current ? romanizeVocab(current.korean, current.pronunciation) : "";
   const exampleRomaja = current ? romanizeHangul(current.exampleKo) : "";
@@ -221,25 +245,13 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
       recordVocabReview(current.id, rating);
       setFlipped(false);
       setShowSyllableXRay(false);
-      if (index + 1 >= activeItems.length) {
-        setDone(true);
-        if (!canSplitChunks || chunkMode === "all") {
-          onComplete?.();
-        } else if (chunkMode === "part1") {
-          setCompletedChunks((prev) => {
-            const next = { ...prev, part1: true };
-            if (next.part2) onComplete?.();
-            return next;
-          });
-        } else if (chunkMode === "part2") {
-          setCompletedChunks((prev) => ({ ...prev, part2: true }));
-          onComplete?.();
-        }
-      } else {
-        setIndex((i) => i + 1);
-      }
+      if (!lessonDay) setSessionCards((prev) => new Set(prev).add(current.id));
+      const pending = activeItems.findIndex((item) => item.id !== current.id && !reviewed.has(item.id));
+      if (safeIndex + 1 < activeItems.length) setIndex(safeIndex + 1);
+      else if (pending >= 0) setIndex(pending);
+      else setDone(true);
     },
-    [activeItems.length, canSplitChunks, chunkMode, current, index, onComplete, recordVocabReview]
+    [activeItems, current, safeIndex, lessonDay, reviewed, recordVocabReview]
   );
 
   const handlePrevCard = useCallback(() => {
@@ -298,7 +310,6 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
   const handleNextQuiz = () => {
     if (quizIdx + 1 >= activeItems.length) {
       setQuizDone(true);
-      onComplete?.();
     } else {
       const nextIdx = quizIdx + 1;
       setQuizIdx(nextIdx);
@@ -330,9 +341,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
       setSelectedViId(null);
       setWrongPair(null);
       recordVocabReview(koId, "good");
-      if (next.size >= matchItems.length) {
-        onComplete?.();
-      }
+
     } else {
       setWrongPair([koId, viId]);
       setMatchMistakes((m) => m + 1);
@@ -460,7 +469,7 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
         <div className="rounded-2xl bg-slate-900/60 border border-slate-800 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="text-slate-300">
             <span className="font-bold text-sky-300">Nhịp học người mới:</span>{" "}
-            Chia {items.length} từ thành 2 hiệp nhỏ để dễ nhớ, không bị ngợp
+            Đã chấm {reviewed.size}/{items.length} thẻ
           </div>
           <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-slate-950 border border-slate-800 p-1 text-[11px]">
             <button
@@ -510,24 +519,26 @@ export function VocabFlashcardPlayer({ items, onComplete, title }: Props) {
               <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />
               <div>
                 <h3 className="text-xl font-bold text-white">
-                  {canSplitChunks && chunkMode === "part1"
-                    ? `Tuyệt vời! Bạn đã xong Hiệp 1 (${splitPoint}/${items.length} từ)!`
-                    : `Hoàn thành ${activeItems.length} thẻ từ vựng!`}
+                  Đã chấm {reviewed.size}/{items.length} thẻ
                 </h3>
                 <p className="text-sm text-emerald-200/80 mt-1">
-                  {canSplitChunks && chunkMode === "part1"
-                    ? "Hít thở 30 giây hoặc test Phản xạ Tai 8 từ này, rồi bấm sang Hiệp 2 để hoàn tất trọn bộ ngày hôm nay."
-                    : "Thuật toán FSRS đã tự động tính lịch ôn tập tối ưu. Thử chuyển sang Phản xạ Tai hoặc Ghép cặp nhanh để khắc sâu ngay!"}
+                  {reviewed.size === items.length
+                    ? "Bạn đã hoàn thành bộ thẻ. Lịch ôn tiếp theo đã được cập nhật."
+                    : "Tiếp tục với những thẻ bạn chưa chấm."}
                 </p>
               </div>
               <div className="flex flex-wrap justify-center gap-2">
-                {canSplitChunks && chunkMode === "part1" && (
+                {canSplitChunks && reviewed.size < items.length && (
                   <button
                     type="button"
-                    onClick={() => switchChunk("part2")}
-                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm text-white font-bold inline-flex items-center gap-1.5"
+                    onClick={() => {
+                      const pending = items.findIndex((item) => !reviewed.has(item.id));
+                      switchChunk(pending < splitPoint ? "part1" : "part2");
+                      setIndex(pending < splitPoint ? pending : pending - splitPoint);
+                    }}
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm text-white font-bold"
                   >
-                    Tiếp tục Hiệp 2 ({items.length - splitPoint} từ còn lại) →
+                    Tiếp tục Hiệp {completedChunks.part1 ? 2 : 1} ({items.length - reviewed.size} từ còn lại) →
                   </button>
                 )}
                 <button

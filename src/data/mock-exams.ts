@@ -175,11 +175,11 @@ export const MOCK_EXAMS: MockExam[] = [
   },
   {
     id: "topik-2-mock-1",
-    title: "TOPIK II — Đề thi thử chuẩn mục tiêu Cấp 3 (Nghe + Đọc + Viết)",
+    title: "TOPIK II — Đề thi thử chuẩn mục tiêu Cấp 3 (Nghe + Đọc)",
     examType: "TOPIK_II",
     durationMinutes: 45,
     unlockDay: 1,
-    totalScore: 300,
+    totalScore: 200,
     passThresholds: [
       { label: "TOPIK Cấp 3", minScore: 120 },
       { label: "TOPIK Cấp 4", minScore: 150 },
@@ -638,7 +638,7 @@ export const MOCK_EXAMS: MockExam[] = [
   // ==================== MOCK EXAM 5: TOPIK II (Chinh phục TOPIK 3 — Đề số 2) ====================
   {
     id: "topik-2-mock-2",
-    title: "Đề Thi Thử TOPIK II — Đề số 2 (Ngữ pháp đồng nghĩa, Đọc báo & Viết)",
+    title: "Đề Thi Thử TOPIK II — Đề số 2 (Nghe, ngữ pháp đồng nghĩa và đọc báo)",
     examType: "TOPIK_II",
     durationMinutes: 50,
     unlockDay: 1,

@@ -163,6 +163,7 @@ export interface SrsCardRecord {
   lapses: number;
   dueAt: string;
   lastReviewAt?: string;
+  firstReviewedOn?: string;
 }
 
 export interface DayProgressRecord {

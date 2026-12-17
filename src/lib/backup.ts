@@ -1,0 +1,62 @@
+import { z } from "zod";
+import type { LocalStoreState } from "@/types/curriculum";
+
+const count = z.int().nonnegative();
+const day = z.int().min(1).max(180);
+const id = z.string().min(1);
+const timestamp = z.iso.datetime({ offset: true });
+const skill = z.enum(["vocab", "grammar", "listening", "reading", "writing"]);
+const question = z.object({
+  id, dayNumber: day.optional(), examId: id.optional(), skill,
+  questionType: z.enum(["mcq", "fill_blank", "order", "dictation", "essay"]),
+  prompt: z.string(), contextKo: z.string().optional(), options: z.array(z.string()).optional(),
+  answer: z.string(), explanationVi: z.string(), audioText: z.string().optional(),
+  audioUrl: z.string().optional(), points: count.optional(),
+});
+
+// Validate the entire export before replacing any local or synced progress.
+export const backupSchema: z.ZodType<LocalStoreState> = z.object({
+  settings: z.object({
+    displayName: z.string(), targetLevel: z.enum(["TOPIK_2", "TOPIK_3"]),
+    startDate: z.iso.date(), dailyNewVocab: z.int().min(8).max(30),
+    currentDay: day, streakCount: count, longestStreak: count,
+    lastStudyDate: z.iso.date().optional(), reminderTime: z.iso.time({ precision: -1 }),
+    romanizationMode: z.enum(["off", "back", "both"]).optional(),
+    textbookTrack: z.enum(["thth", "yonsei"]).optional(),
+  }),
+  srs: z.record(id, z.object({
+    vocabId: id, state: count.max(3), stability: z.number(), difficulty: z.number(),
+    elapsedDays: z.number(), scheduledDays: z.number(), reps: count, lapses: count,
+    dueAt: timestamp, lastReviewAt: timestamp.optional(), firstReviewedOn: z.iso.date().optional(),
+  })).refine((cards) => Object.entries(cards).every(([key, card]) => key === card.vocabId)),
+  progress: z.record(z.string(), z.object({
+    dayNumber: day, vocabDone: z.boolean(), grammarDone: z.boolean(), readingDone: z.boolean(),
+    listeningDone: z.boolean(), speakingDone: z.boolean(), writingDone: z.boolean(),
+    quizScore: count.max(100).optional(), completedAt: timestamp.optional(),
+  })).refine((days) => Object.entries(days).every(([key, item]) => key === String(item.dayNumber))),
+  attempts: z.array(z.object({
+    id, dayNumber: day.optional(), examId: id.optional(), score: count,
+    totalQuestions: z.int().positive(), percentage: count.max(100), wrongQuestionIds: z.array(id),
+    skillAccuracy: z.partialRecord(skill, z.object({ correct: count, total: count })),
+    durationSec: count, createdAt: timestamp,
+  })),
+  mistakes: z.record(id, z.object({
+    questionId: id, question, wrongCount: count, consecutiveCorrect: count,
+    resolved: z.boolean(), lastWrongAt: timestamp,
+  })),
+  writingHistory: z.array(z.object({
+    id, promptId: id, questionNumber: count, userText: z.string(), createdAt: timestamp,
+    result: z.object({
+      estimatedScore: z.number(), maxScore: z.number().positive(), levelAssessment: z.string(),
+      corrections: z.array(z.object({ original: z.string(), corrected: z.string(), reasonVi: z.string() })),
+      improvedVersionKo: z.string(), overallFeedbackVi: z.string(),
+      gradedBy: z.enum(["gemini", "rubric-local"]),
+    }),
+  })),
+  studyDates: z.record(z.iso.date(), count),
+  customVocab: z.array(z.object({
+    id, dayNumber: count.max(180), korean: z.string(), pronunciation: z.string(),
+    vietnamese: z.string(), pos: z.string(), level: z.enum(["TOPIK_1", "TOPIK_2", "TOPIK_3"]),
+    exampleKo: z.string(), exampleVi: z.string(), audioUrl: z.string().optional(),
+  })).optional(),
+});

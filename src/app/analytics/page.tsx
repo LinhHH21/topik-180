@@ -45,7 +45,7 @@ export default function AnalyticsPage() {
   }, [state.attempts, state.writingHistory]);
 
   const srsCards = Object.values(state.srs);
-  const totalVocabLearned = srsCards.length;
+  const totalVocabLearned = srsCards.filter((card) => card.reps > 0).length;
   const matureCards = srsCards.filter((c) => c.scheduledDays >= 7).length;
   const retentionRate =
     srsCards.length > 0

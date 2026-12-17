@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { z } from "zod";
 import {
   CheckCircle2,
   Clock,
@@ -18,6 +19,18 @@ import { playKoreanAudio, prefetchKoreanAudio, stopKoreanAudio } from "@/lib/aud
 import { formatDuration } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 
+const DRAFT_KEY = "topik180_exam_v1";
+const draftSchema = z.object({
+  examId: z.string(),
+  deadline: z.number().positive(),
+  answers: z.record(z.string(), z.string()),
+  flagged: z.record(z.string(), z.boolean()),
+});
+
+function timeLeft(deadline: number) {
+  return Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+}
+
 export default function MockExamsPage() {
   const { submitQuizAttempt } = useStore();
   const [activeExam, setActiveExam] = useState<MockExam | null>(null);
@@ -26,36 +39,71 @@ export default function MockExamsPage() {
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [submitted, setSubmitted] = useState(false);
 
+  const [deadline, setDeadline] = useState(0);
+  const submittedRef = useRef(false);
+
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const draft = draftSchema.parse(JSON.parse(raw));
+      const exam = MOCK_EXAMS.find((item) => item.id === draft.examId);
+      if (!exam) return;
+      setActiveExam(exam);
+      setAnswers(draft.answers);
+      setFlagged(draft.flagged);
+      setDeadline(draft.deadline);
+      setSecondsLeft(timeLeft(draft.deadline));
+    } catch {
+      // The exam list remains available if the tab has no usable draft.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!activeExam) return;
+    try {
+      if (submitted) sessionStorage.removeItem(DRAFT_KEY);
+      else sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
+        examId: activeExam.id, deadline, answers, flagged,
+      }));
+    } catch {
+      // Browsers with storage disabled can still run the timed exam.
+    }
+  }, [activeExam, answers, deadline, flagged, submitted]);
+
   const handleSubmit = useCallback(() => {
-    if (!activeExam || submitted) return;
+    if (!activeExam || submittedRef.current) return;
+    const remaining = timeLeft(deadline);
+    const missing = activeExam.questions.filter((q) => !answers[q.id]).length;
+    if (remaining > 0 && missing && !window.confirm(
+      "Còn " + missing + " câu chưa trả lời. Bạn vẫn muốn nộp bài?"
+    )) return;
+    submittedRef.current = true;
+    setSecondsLeft(remaining);
     setSubmitted(true);
-    const totalSec = activeExam.durationMinutes * 60;
+    stopKoreanAudio();
     submitQuizAttempt({
       examId: activeExam.id,
       questions: activeExam.questions,
       answers,
-      durationSec: Math.max(1, totalSec - secondsLeft),
+      durationSec: Math.max(1, activeExam.durationMinutes * 60 - remaining),
     });
-  }, [activeExam, answers, secondsLeft, submitQuizAttempt, submitted]);
+    window.scrollTo({ top: 0 });
+  }, [activeExam, answers, deadline, submitQuizAttempt]);
 
   useEffect(() => {
     if (!activeExam || submitted) return;
-    const timer = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [activeExam, submitted]);
+    const tick = () => setSecondsLeft(timeLeft(deadline));
+    const timer = setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [activeExam, deadline, submitted]);
 
   useEffect(() => {
-    if (activeExam && !submitted && secondsLeft === 0) {
-      handleSubmit();
-    }
+    if (activeExam && !submitted && secondsLeft === 0) handleSubmit();
   }, [activeExam, handleSubmit, secondsLeft, submitted]);
 
   useEffect(() => {
@@ -66,6 +114,8 @@ export default function MockExamsPage() {
     setActiveExam(exam);
     setAnswers({});
     setFlagged({});
+    submittedRef.current = false;
+    setDeadline(Date.now() + exam.durationMinutes * 60_000);
     setSecondsLeft(exam.durationMinutes * 60);
     setSubmitted(false);
     prefetchKoreanAudio(exam.questions.map((q) => q.audioText).filter(Boolean));
@@ -79,7 +129,7 @@ export default function MockExamsPage() {
             <FileCheck2 className="w-6 h-6 text-emerald-400" /> Phòng Thi Thử TOPIK (Bấm giờ)
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            Mô phỏng áp lực thời gian, bảng đánh dấu câu phân vân và quy đổi điểm chuẩn TOPIK I (200đ) & TOPIK II (300đ).
+            Luyện Nghe và Đọc trên thang 200 điểm. Phần Viết TOPIK II được luyện riêng. Bài đang làm được lưu trong tab này, thời gian vẫn chạy khi tải lại.
           </p>
         </div>
 
@@ -98,7 +148,7 @@ export default function MockExamsPage() {
                   <div>• Thời gian làm bài: {exam.durationMinutes} phút</div>
                   <div>• Số câu trắc nghiệm Nghe + Đọc: {exam.questions.length} câu</div>
                   <div>
-                    • Mốc đạt:{" "}
+                    {exam.examType === "TOPIK_II" ? "• Mốc tham khảo khi tính cả Viết (300đ) " : "• Mốc đạt "}
                     {exam.passThresholds.map((t) => `${t.label} (≥ ${t.minScore}đ)`).join(" • ")}
                   </div>
                 </div>
@@ -183,7 +233,9 @@ export default function MockExamsPage() {
           <div className="text-3xl font-black text-white">
             {earnedScore} / {activeExam.totalScore} điểm{" "}
             <span className="text-lg font-bold text-emerald-300">
-              — {achievedThreshold ? `ĐẠT ${achievedThreshold.label}` : "Chưa đạt cấp — Cần ôn thêm"}
+              {activeExam.examType === "TOPIK_II"
+                ? "— Nghe + Đọc"
+                : achievedThreshold ? "— ĐẠT " + achievedThreshold.label : "— Chưa đạt cấp"}
             </span>
           </div>
           <div className="flex flex-wrap gap-4 text-xs text-slate-300">
@@ -191,7 +243,7 @@ export default function MockExamsPage() {
             <span>Đọc (읽기): <strong>{readingScore}/100</strong></span>
             {activeExam.examType === "TOPIK_II" && (
               <span className="text-purple-300">
-                Mẹo TOPIK 3: Cộng thêm điểm Viết (쓰기) trong mục Phòng luyện Viết để vượt mốc 120/300!
+                Chưa tính phần Viết (100 điểm). Cần đủ ba kỹ năng để đánh giá cấp độ TOPIK II trên thang 300 điểm.
               </span>
             )}
           </div>
@@ -295,7 +347,10 @@ export default function MockExamsPage() {
                     <button
                       key={opt}
                       disabled={submitted}
-                      onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: opt }))}
+                      onClick={() => {
+                        if (!timeLeft(deadline)) return handleSubmit();
+                        setAnswers((prev) => ({ ...prev, [q.id]: opt }));
+                      }}
                       className={`korean-text text-left px-4 py-3 rounded-xl border text-sm transition ${cls}`}
                     >
                       <span className="font-bold mr-2 opacity-60">{"①②③④"[optIdx]}</span>

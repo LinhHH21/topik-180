@@ -12,6 +12,7 @@ import {
   Flame,
   Home,
   Loader2,
+  LogIn,
   PenTool,
   RotateCcw,
   Search,
@@ -192,7 +193,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Mobile Top Header (with iOS PWA safe-area-inset-top padding) */}
-      <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 pb-3 pwa-safe-top bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
+      <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-2 min-[420px]:px-4 pb-3 pwa-safe-top bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
         <Link href="/" className="flex items-center gap-2">
           <img
             src="/icons/icon-192.png?v=3d"
@@ -201,18 +202,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             height={32}
             className="w-8 h-8 rounded-lg object-cover shadow shadow-sky-500/20 border border-sky-400/30 shrink-0"
           />
-          <span className="font-bold text-white">TOPIK 180</span>
+          <span className="hidden min-[480px]:inline font-bold text-white">TOPIK 180</span>
         </Link>
-        <div className="flex items-center gap-1.5 text-xs">
-          <span className="flex items-center gap-1 text-amber-400 font-semibold mr-1">
+        <div className="flex items-center gap-1 min-[375px]:gap-1.5 text-xs">
+          <span className="flex items-center gap-1 text-amber-400 font-semibold">
             <Flame className="w-3.5 h-3.5" /> {state.settings.streakCount}
           </span>
           {supabaseEnabled && !userEmail && (
             <Link
               href="/settings#cloud-sync"
-              className="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold"
+              aria-label="Đăng nhập"
+              className="px-1.5 min-[375px]:px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold"
             >
-              Đăng nhập
+              <LogIn className="w-4 h-4 min-[360px]:hidden" />
+              <span className="hidden min-[360px]:inline">Đăng nhập</span>
             </Link>
           )}
           <button

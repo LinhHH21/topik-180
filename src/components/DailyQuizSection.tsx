@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, RotateCcw, Trophy, Volume2, XCircle } from "lucide-react";
 import type { QuestionItem, TestAttemptRecord } from "@/types/curriculum";
@@ -14,10 +14,21 @@ interface Props {
 }
 
 export function DailyQuizSection({ dayNumber, questions, isReviewDay }: Props) {
-  const { submitQuizAttempt } = useStore();
+  const { submitQuizAttempt, state } = useStore();
+  const isPreview = dayNumber > state.settings.currentDay;
+  const isReview = dayNumber < state.settings.currentDay;
+  const [practiceOnly, setPracticeOnly] = useState(false);
+  const resultRef = useRef<HTMLDivElement>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<TestAttemptRecord | null>(null);
-  const [startedAt] = useState<number>(() => Date.now());
+  const [startedAt, setStartedAt] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (result) {
+      resultRef.current?.focus({ preventScroll: true });
+      resultRef.current?.scrollIntoView({ block: "center" });
+    }
+  }, [result]);
 
   useEffect(() => {
     prefetchKoreanAudio(questions.map((q) => q.audioText).filter(Boolean));
@@ -26,6 +37,7 @@ export function DailyQuizSection({ dayNumber, questions, isReviewDay }: Props) {
   const answeredCount = Object.keys(answers).length;
 
   const handleSubmit = () => {
+    setPracticeOnly(isPreview || isReview);
     const durationSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
     const attempt = submitQuizAttempt({
       dayNumber,
@@ -37,6 +49,7 @@ export function DailyQuizSection({ dayNumber, questions, isReviewDay }: Props) {
   };
 
   const handleRetry = () => {
+    setStartedAt(Date.now());
     setAnswers({});
     setResult(null);
   };
@@ -52,7 +65,13 @@ export function DailyQuizSection({ dayNumber, questions, isReviewDay }: Props) {
               : `Kiểm tra cuối Ngày ${dayNumber}`}
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Đạt từ <strong>80% trở lên</strong> để tick xanh hoàn thành ngày học, tăng Streak và mở khóa Ngày {Math.min(180, dayNumber + 1)}.
+            {isPreview
+              ? "Bạn đang xem trước. Kết quả được lưu để luyện tập và không mở khóa ngày mới."
+              : isReview
+                ? "Bạn đang ôn lại bài đã học."
+                : dayNumber === 180
+                  ? "Đạt từ 80% để hoàn thành lộ trình 180 ngày."
+                  : `Đạt từ 80% để hoàn thành ngày học và mở khóa Ngày ${dayNumber + 1}.`}
           </p>
         </div>
         <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
@@ -62,6 +81,10 @@ export function DailyQuizSection({ dayNumber, questions, isReviewDay }: Props) {
 
       {result && (
         <div
+          ref={resultRef}
+          tabIndex={-1}
+          role="region"
+          aria-label="Kết quả kiểm tra"
           className={`rounded-2xl border p-6 space-y-4 ${
             result.percentage >= 80
               ? "bg-emerald-950/40 border-emerald-500/40"
@@ -78,7 +101,11 @@ export function DailyQuizSection({ dayNumber, questions, isReviewDay }: Props) {
               </div>
               <p className="text-sm text-slate-300 mt-1">
                 {result.percentage >= 80
-                  ? `Xuất sắc! Bạn đã hoàn thành Ngày ${dayNumber} và mở khóa Ngày ${Math.min(180, dayNumber + 1)}.`
+                  ? practiceOnly
+                    ? "Bạn đã hoàn thành lượt luyện tập. Lộ trình hiện tại được giữ nguyên."
+                    : dayNumber === 180
+                      ? "Chúc mừng bạn đã hoàn thành lộ trình 180 ngày!"
+                      : `Xuất sắc! Bạn đã hoàn thành Ngày ${dayNumber} và mở khóa Ngày ${dayNumber + 1}.`
                   : "Chưa đạt mốc 80%. Các câu sai đã được tự động lưu vào Sổ lỗi sai — hãy xem giải thích rồi làm lại nhé!"}
               </p>
             </div>
@@ -89,7 +116,7 @@ export function DailyQuizSection({ dayNumber, questions, isReviewDay }: Props) {
               >
                 <RotateCcw className="w-4 h-4" /> Làm lại
               </button>
-              {result.percentage >= 80 && dayNumber < 180 && (
+              {result.percentage >= 80 && !practiceOnly && dayNumber < 180 && (
                 <Link
                   href={`/day/${dayNumber + 1}`}
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold"

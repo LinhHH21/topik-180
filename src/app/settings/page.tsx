@@ -13,7 +13,9 @@ import {
   Save,
   Send,
   ShieldCheck,
+  Upload,
 } from "lucide-react";
+import { backupSchema } from "@/lib/backup";
 import { useStore } from "@/lib/store";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -37,7 +39,9 @@ export default function SettingsPage() {
     lastSyncedAt,
     syncNow,
     resetProgress,
+    restoreBackup,
   } = useStore();
+  const [backupMessage, setBackupMessage] = useState("");
   const [displayName, setDisplayName] = useState(state.settings.displayName);
   const [targetLevel, setTargetLevel] = useState<TargetLevel>(state.settings.targetLevel);
   const [startDate, setStartDate] = useState(state.settings.startDate);
@@ -163,6 +167,27 @@ export default function SettingsPage() {
     URL.revokeObjectURL(url);
   };
 
+  const handleImport = async (file: File) => {
+    setBackupMessage("");
+    let backup;
+    try {
+      backup = backupSchema.parse(JSON.parse(await file.text()));
+    } catch {
+      setBackupMessage("Tệp sao lưu không hợp lệ. Dữ liệu hiện tại vẫn được giữ nguyên.");
+      return;
+    }
+    const scope = userId ? "trên máy và tài khoản đang đồng bộ" : "trên máy";
+    if (!window.confirm(
+      `Khôi phục Ngày ${backup.settings.currentDay} với ${Object.keys(backup.srs).length} thẻ SRS? Thao tác này thay thế toàn bộ tiến độ và cài đặt ${scope}.`
+    )) return;
+    try {
+      await restoreBackup(backup);
+      setBackupMessage("Đã khôi phục tiến độ và cài đặt.");
+    } catch {
+      setBackupMessage("Không thể lưu bản sao lưu. Hãy kiểm tra dung lượng trình duyệt.");
+    }
+  };
+
   const handleSupabaseLogin = async (mode: "signin" | "signup") => {
     const sb = createClient();
     if (!sb) return;
@@ -236,6 +261,7 @@ export default function SettingsPage() {
             </label>
             <input
               type="date"
+              required
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
               className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
@@ -248,12 +274,16 @@ export default function SettingsPage() {
             </label>
             <input
               type="range"
+              aria-label="Mục tiêu từ mới mỗi ngày"
               min={8}
               max={30}
               value={dailyNewVocab}
               onChange={(e) => setDailyNewVocab(Number(e.target.value))}
               className="w-full accent-indigo-500 mt-2"
             />
+            <p className="mt-1 text-xs text-slate-400">
+              Trang chủ đếm thẻ SRS học lần đầu trong ngày. Số từ trong mỗi bài vẫn theo giáo trình.
+            </p>
           </div>
 
           <div>
@@ -262,6 +292,7 @@ export default function SettingsPage() {
             </label>
             <input
               type="time"
+              required
               value={reminderTime}
               onChange={(e) => setReminderTime(e.target.value)}
               className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
@@ -527,10 +558,10 @@ export default function SettingsPage() {
         <div>
           <h3 className="font-semibold text-white text-sm">Sao lưu & Khôi phục dữ liệu</h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Tải file JSON tiến độ học của bạn về máy bất cứ lúc nào.
+            Xuất JSON để giữ một bản sao trước khi khôi phục hoặc đặt lại tiến độ.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={handleExportBackup}
@@ -538,6 +569,19 @@ export default function SettingsPage() {
           >
             <Download className="w-3.5 h-3.5" /> Xuất JSON
           </button>
+          <label className="inline-flex cursor-pointer items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium focus-within:ring-2">
+            <Upload className="w-3.5 h-3.5" /> Nhập JSON
+            <input
+              className="sr-only"
+              type="file"
+              accept=".json,application/json"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (file) void handleImport(file);
+              }}
+            />
+          </label>
           <button
             type="button"
             onClick={() => {
@@ -550,6 +594,7 @@ export default function SettingsPage() {
             <RotateCcw className="w-3.5 h-3.5" /> Reset tiến độ
           </button>
         </div>
+        {backupMessage && <p role="status" className="w-full text-sm text-sky-200">{backupMessage}</p>}
       </div>
     </div>
   );

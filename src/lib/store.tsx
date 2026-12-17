@@ -197,12 +197,13 @@ interface StoreContextValue {
   unresolvedMistakesCount: number;
   completedDaysCount: number;
   resetProgress: () => void;
+  restoreBackup: (backup: LocalStoreState) => Promise<void>;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<LocalStoreState>(createInitialState);
+  const [state, renderState] = useState<LocalStoreState>(createInitialState);
   const [hydrated, setHydrated] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -211,36 +212,74 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const supabaseEnabled = isSupabaseConfigured();
 
   const stateRef = useRef(state);
-  stateRef.current = state;
   const skipNextPushRef = useRef(false);
+  const lastRaw = useRef<string | null>(null);
 
-  // Hydrate from localStorage
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<LocalStoreState>;
-        setState((prev) => ({
-          ...prev,
-          ...parsed,
-          settings: { ...prev.settings, ...(parsed.settings ?? {}) },
-        }));
-      }
-    } catch {
-      // ignore corrupted local storage
-    }
-    setHydrated(true);
+  // Read the current snapshot even if the browser delayed a background tab's storage event.
+  const readLatest = useCallback((raw: string | null) => {
+    if (raw === lastRaw.current) return stateRef.current;
+    const parsed: Partial<LocalStoreState> = raw ? JSON.parse(raw) : {};
+    const defaults = createInitialState();
+    return {
+      ...defaults,
+      ...parsed,
+      settings: { ...defaults.settings, ...parsed.settings },
+    };
   }, []);
 
-  // Persist to localStorage
+  const setState = useCallback(async (
+    update: (current: LocalStoreState) => LocalStoreState,
+    requirePersistence = false
+  ) => {
+    const commit = () => {
+      let current = stateRef.current;
+      try {
+        current = readLatest(localStorage.getItem(STORAGE_KEY));
+      } catch {
+        // Continue in memory if browser storage is unavailable.
+      }
+      const next = update(current);
+      try {
+        const raw = JSON.stringify(next);
+        localStorage.setItem(STORAGE_KEY, raw);
+        lastRaw.current = raw;
+      } catch (error) {
+        if (requirePersistence) throw error;
+      }
+      stateRef.current = next;
+      renderState(next);
+      return next;
+    };
+    // Serialize read-modify-write across tabs, including simultaneous edits.
+    return navigator.locks ? navigator.locks.request(STORAGE_KEY, commit) : commit();
+  }, [readLatest]);
+
   useEffect(() => {
-    if (!hydrated) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // ignore quota
-    }
-  }, [state, hydrated]);
+    const refresh = () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const next = readLatest(raw);
+        if (next === stateRef.current) return;
+        lastRaw.current = raw;
+        stateRef.current = next;
+        renderState(next);
+      } catch {
+        // Keep the current session usable if local storage is unavailable.
+      }
+    };
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY || event.key === null) refresh();
+    };
+    window.addEventListener("storage", handleStorage);
+    window.addEventListener("pageshow", refresh);
+    refresh();
+    if (lastRaw.current === null) void setState((current) => current);
+    setHydrated(true);
+    return () => {
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, [readLatest, setState]);
 
   // Push full state + profile summary to Supabase Cloud
   const pushToCloud = useCallback(async (uid: string, snapshot: LocalStoreState) => {
@@ -298,12 +337,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         if (error) throw error;
 
         if (data?.state_json && Object.keys(data.state_json as object).length > 0) {
-          const merged = mergeStates(
-            stateRef.current,
-            data.state_json as Partial<LocalStoreState>
-          );
           skipNextPushRef.current = true;
-          setState(merged);
+          const merged = await setState((current) =>
+            mergeStates(current, data.state_json as Partial<LocalStoreState>)
+          );
           await pushToCloud(uid, merged);
         } else {
           await pushToCloud(uid, stateRef.current);
@@ -312,7 +349,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setSyncStatus("error");
       }
     },
-    [pushToCloud]
+    [pushToCloud, setState]
   );
 
   // Watch Supabase Auth session
@@ -385,11 +422,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       ...prev,
       settings: { ...prev.settings, ...partial },
     }));
-  }, []);
+  }, [setState]);
 
   const recordVocabReview = useCallback((vocabId: string, rating: ReviewRating) => {
     setState((prev) => {
-      const updatedCard = reviewSrsCard(vocabId, prev.srs[vocabId], rating);
+      const previous = prev.srs[vocabId];
+      const updatedCard = reviewSrsCard(vocabId, previous, rating);
+      updatedCard.firstReviewedOn = previous?.reps ? previous.firstReviewedOn : getTodayHanoi();
       return {
         ...prev,
         ...touchStudyActivity(prev),
@@ -399,7 +438,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         },
       };
     });
-  }, []);
+  }, [setState]);
 
   const markDayStep = useCallback(
     (
@@ -429,7 +468,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         };
       });
     },
-    []
+    [setState]
   );
 
   const submitQuizAttempt = useCallback(
@@ -499,7 +538,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         let nextSettings = { ...prev.settings };
         const nextProgress = { ...prev.progress };
 
-        if (dayNumber) {
+        if (dayNumber && dayNumber <= prev.settings.currentDay) {
           const existingDay: DayProgressRecord = nextProgress[dayNumber] ?? {
             dayNumber,
             vocabDone: false,
@@ -518,7 +557,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
               : existingDay.completedAt,
           };
 
-          if (passed) {
+          if (passed && dayNumber === prev.settings.currentDay) {
             const unlockedDay = Math.min(180, Math.max(nextSettings.currentDay, dayNumber + 1));
             let streak = nextSettings.streakCount;
             if (!nextSettings.lastStudyDate) {
@@ -550,7 +589,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
       return attempt;
     },
-    []
+    [setState]
   );
 
   const resolveMistakeAnswer = useCallback((questionId: string, isCorrect: boolean) => {
@@ -572,7 +611,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         },
       };
     });
-  }, []);
+  }, [setState]);
 
   const saveWritingSubmission = useCallback(
     (entry: {
@@ -594,7 +633,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         ].slice(0, 50),
       }));
     },
-    []
+    [setState]
   );
 
   const addCustomVocab = useCallback(
@@ -641,7 +680,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }));
       return item;
     },
-    []
+    [setState]
   );
 
   const deleteCustomVocab = useCallback((vocabId: string) => {
@@ -654,7 +693,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         srs: nextSrs,
       };
     });
-  }, []);
+  }, [setState]);
 
   const queueVocabForSrs = useCallback((vocabId: string) => {
     const nowIso = new Date().toISOString();
@@ -686,11 +725,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         },
       };
     });
-  }, []);
+  }, [setState]);
 
   const resetProgress = useCallback(() => {
-    setState(createInitialState());
-  }, []);
+    void setState(createInitialState);
+  }, [setState]);
+
+  const restoreBackup = useCallback(async (backup: LocalStoreState) => {
+    await setState(() => backup, true);
+  }, [setState]);
 
   const dueSrsIds = useMemo(
     () =>
@@ -734,6 +777,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         unresolvedMistakesCount,
         completedDaysCount,
         resetProgress,
+        restoreBackup,
       }}
     >
       {children}

@@ -11,6 +11,18 @@ pnpm dev
 
 Open http://localhost:3000 in your browser. All progress, FSRS flashcards, mistake bank, and exam history persist automatically in Local-First mode — no external API keys required to start Day 1!
 
+### End-to-end checks
+
+Run the Chromium tests against a fresh production build.
+
+```bash
+pnpm exec playwright install chromium
+pnpm build
+pnpm test:e2e
+```
+
+Playwright starts a local server on port 35180. Tests use isolated browser profiles and block external HTTPS requests and TTS. They cover local progress, daily quizzes, weekly reviews, timed exams, backups and narrow layouts.
+
 ### Optional Cloud Sync & Gemini AI Writing Grader
 Copy `.env.example` to `.env.local` and optionally fill in:
 - `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_ANON_KEY` (run `supabase/migrations/001_initial_schema.sql` in Supabase SQL Editor for cross-device sync + Auth)

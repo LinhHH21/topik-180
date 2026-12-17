@@ -561,7 +561,13 @@ export function getWeeklyReviewQuestions(reviewDay: number): QuestionItem[] {
   const questions: QuestionItem[] = [];
   for (let d = startDay; d < reviewDay; d++) {
     const lesson = getLessonByDay(d);
-    questions.push(...lesson.dailyQuiz.slice(0, 3));
+    // Rotate the omitted skill so each lesson contributes three different skills.
+    const skills = ["vocab", "grammar", "listening", "reading"] as const;
+    for (let i = 0; i < 3; i++) {
+      const skill = skills[(d - startDay + i) % skills.length];
+      const pool = lesson.dailyQuiz.filter((question) => question.skill === skill);
+      if (pool.length) questions.push(pool[d % pool.length]);
+    }
   }
   return questions;
 }

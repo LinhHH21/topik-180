@@ -35,7 +35,7 @@ export default function ReviewPage() {
     [state.settings.currentDay]
   );
 
-  const totalLearned = Object.keys(state.srs).length;
+  const totalLearned = Object.values(state.srs).filter((card) => card.reps > 0).length;
   const matureCount = Object.values(state.srs).filter(
     (c) => Number.isFinite(c.scheduledDays) && c.scheduledDays >= 7
   ).length;

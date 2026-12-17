@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, use, useEffect, useMemo, useState } from "react";
+import { Suspense, use, useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -30,14 +30,11 @@ type TabId = "vocab" | "grammar" | "listening" | "reading" | "speaking" | "writi
 
 function DayStudyContent({ dayNumber }: { dayNumber: number }) {
   const searchParams = useSearchParams();
-  const tabParam = searchParams.get("tab") as TabId | null;
-  const [activeTab, setActiveTab] = useState<TabId>(tabParam || "vocab");
-
-  useEffect(() => {
-    if (tabParam) {
-      setActiveTab(tabParam);
-    }
-  }, [tabParam]);
+  const selectTab = (tab: TabId) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", tab);
+    window.history.replaceState(null, "", url);
+  };
 
   const lesson = useMemo(() => getLessonByDay(dayNumber), [dayNumber]);
   const quizQuestions = useMemo(
@@ -65,6 +62,8 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
     { id: "writing", label: "Viết (쓰기)", icon: PenTool, done: prog?.writingDone },
     { id: "quiz", label: lesson.isReviewDay ? "Thi tuần" : "Quiz ngày", icon: Trophy, done: Boolean(prog?.completedAt) },
   ];
+
+  const activeTab = tabs.find((tab) => tab.id === searchParams.get("tab"))?.id ?? "vocab";
 
   return (
     <div className="space-y-6">
@@ -167,7 +166,7 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
           return (
             <button
               key={t.id}
-              onClick={() => setActiveTab(t.id)}
+              onClick={() => selectTab(t.id)}
               className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap border transition ${
                 active
                   ? "bg-indigo-600 text-white border-indigo-500 shadow-lg shadow-indigo-600/20"

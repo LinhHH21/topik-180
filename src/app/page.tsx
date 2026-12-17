@@ -17,6 +17,7 @@ import {
   Sparkles,
   Trophy,
 } from "lucide-react";
+import { getTodayHanoi } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { getLessonByDay } from "@/data/curriculum";
 
@@ -34,7 +35,10 @@ export default function HomePage() {
   const currentDay = state.settings.currentDay;
   const lesson = getLessonByDay(currentDay);
   const dayProg = state.progress[currentDay];
-  const learnedVocabCount = Object.keys(state.srs).length;
+  const cards = Object.values(state.srs);
+  const learnedVocabCount = cards.filter((card) => card.reps > 0).length;
+  const today = getTodayHanoi();
+  const newWordsToday = cards.filter((card) => card.firstReviewedOn === today).length;
   const daysRemaining = Math.max(0, 180 - completedDaysCount);
 
   const phaseLabel =
@@ -63,14 +67,16 @@ export default function HomePage() {
       key: "skills",
       label: "3. Luyện 4 kỹ năng (Nghe • Đọc • Nói • Viết)",
       done: Boolean(
-        dayProg?.readingDone && dayProg?.listeningDone
+        dayProg?.readingDone && dayProg.listeningDone && dayProg.speakingDone && dayProg.writingDone
       ),
       href: `/day/${currentDay}?tab=listening`,
       icon: Headphones,
     },
     {
       key: "quiz",
-      label: `4. Kiểm tra cuối ngày (Đạt ≥ 80% để mở Ngày ${Math.min(180, currentDay + 1)})`,
+      label: currentDay === 180
+        ? "4. Kiểm tra cuối lộ trình (Đạt ≥ 80%)"
+        : `4. Kiểm tra cuối ngày (Đạt ≥ 80% để mở Ngày ${currentDay + 1})`,
       done: Boolean(dayProg?.completedAt),
       href: `/day/${currentDay}?tab=quiz`,
       icon: Trophy,
@@ -198,6 +204,9 @@ export default function HomePage() {
             <RotateCcw className="w-4 h-4" /> Thẻ SRS đến hạn ôn
           </div>
           <div className="mt-2 text-2xl font-bold text-white">{dueSrsIds.length}</div>
+          <p className="mt-1 text-xs text-slate-300">
+            Từ mới hôm nay {newWordsToday}/{state.settings.dailyNewVocab}
+          </p>
           <Link
             href="/review"
             className="text-xs text-indigo-400 hover:text-indigo-300 mt-1 inline-block"
@@ -278,7 +287,7 @@ export default function HomePage() {
             Phòng Thi Thử Bấm Giờ
           </h3>
           <p className="text-xs text-slate-400 mt-1">
-            Đề chuẩn TOPIK I (200đ) & TOPIK II (300đ) tự động chấm điểm và xếp hạng Cấp 1–4.
+            Luyện Nghe và Đọc TOPIK I & II có bấm giờ, tự động chấm trên thang 200 điểm.
           </p>
         </Link>
       </div>

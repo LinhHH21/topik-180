@@ -748,7 +748,7 @@ export function ListeningSection({
             <p className="text-xs text-slate-400 mt-0.5">
               Hỗ trợ cả 3 cách cho người mới: gõ <strong>Hangul</strong>, gõ{" "}
               <strong>Romaja</strong> (tự chấm phiên âm), dùng <strong>Ghép từ</strong> hoặc{" "}
-              <strong>Bàn phím ảo 2-bulsik</strong>.
+              <strong>Bàn phím ảo 2-bulsik</strong>. Đạt từ 70% ở một câu chính tả hoặc trả lời hết trắc nghiệm để hoàn thành phần Nghe.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -854,9 +854,10 @@ export function ListeningSection({
                   type="button"
                   onClick={() => {
                     setCheckedDictation((prev) => ({ ...prev, [idx]: true }));
-                    onComplete?.();
+                    if (gradeDictationInput(item.ko, val).score >= 70) onComplete?.();
                   }}
-                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+                  disabled={!val.trim()}
+                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold disabled:opacity-40"
                 >
                   Kiểm tra
                 </button>

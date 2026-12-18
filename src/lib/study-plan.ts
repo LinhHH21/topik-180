@@ -1,5 +1,20 @@
 import { daysBetween } from "./utils";
 
+export function studyStreaks(studyDates: Record<string, number>, today: string) {
+  const dates = Object.keys(studyDates)
+    .filter((date) => date <= today && studyDates[date] > 0)
+    .sort();
+  let lastStudyDate: string | undefined;
+  let streakCount = 0;
+  let longestStreak = 0;
+  for (const date of dates) {
+    streakCount = lastStudyDate && daysBetween(lastStudyDate, date) === 1 ? streakCount + 1 : 1;
+    longestStreak = Math.max(longestStreak, streakCount);
+    lastStudyDate = date;
+  }
+  return { lastStudyDate, streakCount, longestStreak };
+}
+
 export function activeStreak(last: string | undefined, count: number, today: string) {
   if (!last) return 0;
   const gap = daysBetween(last, today);

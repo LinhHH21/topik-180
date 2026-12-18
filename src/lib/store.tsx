@@ -23,8 +23,8 @@ import type {
 } from "@/types/curriculum";
 import { toPhoneticHangul } from "@/lib/korean-phonetics";
 import { isCardDue, reviewSrsCard, type ReviewRating } from "@/lib/srs/fsrs-engine";
-import { daysBetween, getTodayHanoi } from "@/lib/utils";
-import { activeStreak } from "@/lib/study-plan";
+import { getTodayHanoi } from "@/lib/utils";
+import { activeStreak, studyStreaks } from "@/lib/study-plan";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 const STORAGE_KEY = "topik180_state_v1";
@@ -52,6 +52,19 @@ function createInitialState(): LocalStoreState {
     writingHistory: [],
     studyDates: {},
     customVocab: [],
+  };
+}
+
+// Older snapshots only counted passing quizzes. Rebuild from the same days as the heatmap.
+function withStudyStreak(state: LocalStoreState): LocalStoreState {
+  const streaks = studyStreaks(state.studyDates, getTodayHanoi());
+  return {
+    ...state,
+    settings: {
+      ...state.settings,
+      ...streaks,
+      longestStreak: Math.max(state.settings.longestStreak, streaks.longestStreak),
+    },
   };
 }
 
@@ -126,10 +139,6 @@ function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): 
     mergedStudyDates[date] = Math.max(mergedStudyDates[date] ?? 0, count);
   }
 
-  const localLast = local.settings.lastStudyDate ?? "";
-  const remoteLast = remoteSettings.lastStudyDate ?? "";
-  const latestLast = localLast >= remoteLast ? localLast : remoteLast;
-
   const customVocabMap = new Map<string, VocabItem>();
   for (const cv of [...(remote.customVocab ?? []), ...(local.customVocab ?? [])]) {
     customVocabMap.set(cv.id, cv);
@@ -147,12 +156,7 @@ function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): 
       ...local.settings,
       ...remoteSettings,
       currentDay: Math.max(local.settings.currentDay, remoteSettings.currentDay ?? 1),
-      streakCount: Math.max(
-        localLast === latestLast ? local.settings.streakCount : 0,
-        remoteLast === latestLast ? remoteSettings.streakCount ?? 0 : 0
-      ),
       longestStreak: Math.max(local.settings.longestStreak, remoteSettings.longestStreak ?? 0),
-      lastStudyDate: latestLast || undefined,
     },
     srs: mergedSrs,
     progress: mergedProgress,
@@ -245,11 +249,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (raw === lastRaw.current) return stateRef.current;
     const parsed: Partial<LocalStoreState> = raw ? JSON.parse(raw) : {};
     const defaults = createInitialState();
-    return {
+    return withStudyStreak({
       ...defaults,
       ...parsed,
       settings: { ...defaults.settings, ...parsed.settings },
-    };
+    });
   }, []);
 
   const setState = useCallback(async (
@@ -263,7 +267,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       } catch {
         // Continue in memory if browser storage is unavailable.
       }
-      const next = update(current);
+      const updated = update(current);
+      // Includes new activity, restored backups and merged cloud history.
+      const next = updated.studyDates === current.studyDates ? updated : withStudyStreak(updated);
       if (next === current && next === stateRef.current && lastRaw.current !== null) return current;
       try {
         const raw = JSON.stringify(next);
@@ -564,7 +570,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       };
 
       setState((prev) => {
-        const today = getTodayHanoi();
         const nextMistakes = { ...prev.mistakes };
         for (const wq of wrongQuestions) {
           const old = nextMistakes[wq.id];
@@ -578,7 +583,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           };
         }
 
-        let nextSettings = { ...prev.settings };
+        const nextSettings = { ...prev.settings };
         const nextProgress = { ...prev.progress };
 
         if (dayNumber && dayNumber <= prev.settings.currentDay) {
@@ -601,22 +606,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           };
 
           if (passed && dayNumber === prev.settings.currentDay) {
-            const unlockedDay = Math.min(180, Math.max(nextSettings.currentDay, dayNumber + 1));
-            let streak = nextSettings.streakCount;
-            if (!nextSettings.lastStudyDate) {
-              streak = 1;
-            } else {
-              const diff = daysBetween(nextSettings.lastStudyDate, today);
-              if (diff === 1) streak += 1;
-              else if (diff > 1) streak = 1;
-            }
-            nextSettings = {
-              ...nextSettings,
-              currentDay: unlockedDay,
-              streakCount: streak,
-              longestStreak: Math.max(nextSettings.longestStreak, streak),
-              lastStudyDate: today,
-            };
+            nextSettings.currentDay = Math.min(180, dayNumber + 1);
           }
         }
 

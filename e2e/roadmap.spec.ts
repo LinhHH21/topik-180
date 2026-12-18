@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { activeStreak, studyPlan } from "../src/lib/study-plan";
+import { activeStreak, studyPlan, studyStreaks } from "../src/lib/study-plan";
 import { MOCK_EXAMS } from "../src/data/mock-exams";
 import type { LocalStoreState } from "../src/types/curriculum";
 
@@ -56,6 +56,44 @@ test("calendar includes start and end, and streak expires after a missed day", (
   expect(activeStreak("2025-12-31", 8, "2026-01-02")).toBe(0);
 });
 
+test("streak follows the latest run of active dates and keeps the longest run", () => {
+  expect(studyStreaks({}, "2026-01-05")).toEqual({ streakCount: 0, longestStreak: 0 });
+  expect(studyStreaks({
+    "2026-01-04": 6, "2025-12-31": 1, "2025-12-30": 2, "2026-01-01": 3,
+    "2026-01-02": 0, "2026-01-03": 1, "2026-01-06": 1,
+  }, "2026-01-05")).toEqual({ lastStudyDate: "2026-01-04", streakCount: 2, longestStreak: 3 });
+});
+
+test("seven active days through yesterday override a two-day quiz streak", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-01-07T17:01:00Z"));
+  await page.goto("/analytics");
+  await page.waitForFunction(() => localStorage.topik180_state_v1);
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.topik180_state_v1);
+    Object.assign(s.settings, { lastStudyDate: "2026-01-07", streakCount: 2, longestStreak: 2 });
+    for (let day = 1; day <= 7; day++) s.studyDates["2026-01-0" + day] = 10;
+    localStorage.topik180_state_v1 = JSON.stringify(s);
+  });
+  await page.reload();
+  await expect(page.getByText(/Streak hiện tại:/)).toHaveText("Streak hiện tại: 7 ngày");
+  await expect(page.getByTitle(/: 10 hoạt động học$/)).toHaveCount(7);
+  await expect(page.getByTitle("2026-01-08: 0 hoạt động học")).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByText("Kỷ lục: 7 ngày")).toBeVisible();
+  await page.goto("/day/1");
+  await expect(page.getByText(/Thẻ 1 \/ 8/)).toBeVisible();
+  for (let i = 1; i <= 2; i++) {
+    await page.keyboard.press("Space");
+    await page.keyboard.press("3");
+    await expect.poll(async () => (await snapshot(page)).studyDates["2026-01-08"]).toBe(i);
+  }
+  expect((await snapshot(page)).settings).toMatchObject({
+    streakCount: 8, longestStreak: 8, lastStudyDate: "2026-01-08", currentDay: 1,
+  });
+  await page.goto("/analytics");
+  await expect(page.getByText(/Streak hiện tại:/)).toHaveText("Streak hiện tại: 8 ngày");
+});
+
 test("dashboard uses Vietnam midnight and separates remaining lessons from days", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-01-04T17:01:00Z"));
   await page.goto("/");
@@ -63,6 +101,7 @@ test("dashboard uses Vietnam midnight and separates remaining lessons from days"
   await page.evaluate(() => {
     const s = JSON.parse(localStorage.topik180_state_v1);
     Object.assign(s.settings, { startDate: "2026-01-01", lastStudyDate: "2026-01-03", streakCount: 5 });
+    s.studyDates["2026-01-03"] = 5;
     localStorage.topik180_state_v1 = JSON.stringify(s);
   });
   await page.reload();

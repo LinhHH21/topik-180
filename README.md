@@ -40,7 +40,7 @@ Copy `.env.example` to `.env.local` and optionally fill in:
 
 ## Implemented Features (All 5 Milestones)
 - **M1 — Foundation & Roadmap:** Next.js 15 App Router + Tailwind CSS + Supabase PostgreSQL schema/RLS + Study Settings + 180-Day Roadmap Dashboard (`/`, `/roadmap`, `/settings`).
-- **M2 — Daily Learning Loop:** FSRS Spaced Repetition Flashcards (`ts-fsrs`) with Korean audio + keyboard shortcuts (`Space`, `1–4`), Grammar Lessons with conjugation tables & drills, Daily Quiz (80% pass gate + Hanoi streak), Python `edge-tts` & KRDict pipeline scripts (`scripts/`).
+- **M2 — Daily Learning Loop:** FSRS Spaced Repetition Flashcards (`ts-fsrs`) with Korean audio + keyboard shortcuts (`Space`, `1–4`), Grammar Lessons with conjugation tables & drills, Daily Quiz (80% pass gate), consecutive study days tracked in Hanoi time, Python `edge-tts` & KRDict pipeline scripts (`scripts/`).
 - **M3 — 4-Skill Engine:** Listening player (`0.75x`–`1.15x`, 2× TOPIK play, Dictation checker), Interactive Reading with Click-to-Lookup vocabulary popup, Speaking Shadowing (`Web Speech API ko-KR`), Weekly Review Tests (Day 7, 14, ...) & Mistake Bank (`/mistakes`).
 - **M4 — TOPIK 3 & Exam Mastery:** Korean Writing drills with 2-bulsik keyboard guide, TOPIK II Writing Studio for Q51–53 with 원고지 character counter & AI/Rubric Grader (`/writing`, `/api/ai/grade-writing`), Full Timed TOPIK I & TOPIK II Mock Exam Simulator (`/mock-exams`).
 - **M5 — Analytics & PWA:** Learning Analytics Dashboard (`/analytics`) with 90-day Activity Heatmap, 5-Skill Accuracy Breakdown, 7-day SRS Forecast, TOPIK 2/3 Readiness Predictor, PWA manifest (`public/manifest.json`), and Browser Study Reminders.

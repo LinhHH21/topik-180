@@ -12,7 +12,7 @@
 1. **SRS Review + New Vocab** (15–20 words/day, audio + example sentence)
 2. **Grammar Study** (1–2 patterns/day + conjugation & fill-in-the-blank drills)
 3. **4-Skill Practice** (Short topic-aligned reading, listening/dictation, shadowing, writing drill)
-4. **Daily Quiz** (10–15 mixed questions; ≥ 80% pass score unlocks the next day and extends streak)
+4. **Daily Quiz** (10–15 mixed questions, ≥ 80% unlocks the next day). Each day with recorded study activity counts once toward the streak.
 5. **Every 7th Day (Day 7, 14, ...):** No new content — Weekly Review Test + Mistake Bank clearing.
 6. **Every 30th Day:** Full timed TOPIK Mock Exam.
 

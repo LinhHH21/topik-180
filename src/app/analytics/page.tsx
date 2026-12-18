@@ -15,7 +15,7 @@ const SKILL_META: { key: SkillType; label: string; color: string }[] = [
 ];
 
 export default function AnalyticsPage() {
-  const { state, completedDaysCount, dueSrsIds, currentStreak } = useStore();
+  const { state, completedDaysCount, dueSrsIds, currentStreak, today, hydrated } = useStore();
 
   const skillStats = useMemo(() => {
     const totals: Record<SkillType, { correct: number; total: number }> = {
@@ -73,20 +73,13 @@ export default function AnalyticsPage() {
 
   // Last 90 days heatmap cells aligned with Asia/Ho_Chi_Minh timezone
   const heatmapDays = useMemo(() => {
-    const fmt = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Ho_Chi_Minh",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    });
-    const nowMs = Date.now();
+    const todayMs = Date.parse(today);
     return Array.from({ length: 90 }, (_, idx) => {
-      const d = new Date(nowMs - (89 - idx) * 86400000);
-      const key = fmt.format(d);
+      const key = new Date(todayMs - (89 - idx) * 86400000).toISOString().slice(0, 10);
       const count = state.studyDates[key] ?? 0;
       return { key, count };
     });
-  }, [state.studyDates]);
+  }, [state.studyDates, today]);
 
   // Readiness Predictor
   const avgQuiz =
@@ -300,7 +293,7 @@ export default function AnalyticsPage() {
             return (
               <div
                 key={cell.key}
-                title={`${cell.key}: ${cell.count} hoạt động học`}
+                title={hydrated ? `${cell.key}: ${cell.count} hoạt động học` : undefined}
                 className={`aspect-square rounded-sm ${cls}`}
               />
             );

@@ -48,6 +48,8 @@ async function answerQuiz(page: Page, day: number, correctCount: number) {
 }
 
 test("preview never skips days, retry resets the timer and 80% opens day 2", async ({ page }) => {
+  const start = new Date("2026-01-01T03:00:00Z");
+  await page.clock.setFixedTime(start);
   await visit(page, "/day/60");
   await page.getByRole("button", { name: "Quiz ngày" }).click();
   await expect(page).toHaveURL(/tab=quiz/);
@@ -57,11 +59,11 @@ test("preview never skips days, retry resets the timer and 80% opens day 2", asy
   await expect.poll(async () => (await snapshot(page)).attempts.length).toBe(1);
   const preview = await snapshot(page);
   expect(preview.settings.currentDay).toBe(1);
-  expect(preview.settings.streakCount).toBe(0);
+  expect(preview.settings.streakCount).toBe(1);
   expect(preview.progress[60]?.completedAt).toBeUndefined();
 
   await visit(page, "/day/1?tab=quiz");
-  await page.clock.setFixedTime(new Date(Date.now() + 120_000));
+  await page.clock.setFixedTime(new Date(start.getTime() + 120_000));
   await answerQuiz(page, 1, 7);
   await expect(page.getByText(/Chưa đạt mốc/)).toBeVisible();
   await page.getByRole("button", { name: "Làm lại" }).click();

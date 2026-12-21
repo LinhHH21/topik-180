@@ -1,5 +1,7 @@
 "use client";
 
+import { NaverLookup } from "./NaverDictionary";
+
 import { useEffect, useMemo, useState } from "react";
 import { BookOpen, CheckCircle2, Eye, EyeOff, Sparkles, Volume2 } from "lucide-react";
 import type { QuestionItem, VocabItem } from "@/types/curriculum";
@@ -223,7 +225,11 @@ export function ReadingSection({
                     <p className="korean-text text-lg sm:text-xl text-white font-medium leading-relaxed">
                       {tokens.map((tok, i) => {
                         const matched = matchVocab(tok);
-                        if (!matched) return <span key={i}>{tok}</span>;
+                        if (!matched) {
+                          return /[가-힣]/.test(tok)
+                            ? <NaverLookup key={i} word={tok} inline />
+                            : <span key={i}>{tok}</span>;
+                        }
                         return (
                           <button
                             key={i}
@@ -294,6 +300,7 @@ export function ReadingSection({
                 <span className="korean-text text-lg font-bold text-white">
                   {selectedVocab.korean}
                 </span>
+                <NaverLookup word={selectedVocab.korean} />
                 <span className="text-xs text-amber-300">
                   [{selectedVocab.pronunciation}]
                 </span>

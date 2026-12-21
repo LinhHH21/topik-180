@@ -1,5 +1,7 @@
 "use client";
 
+import { NaverLookup } from "./NaverDictionary";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
@@ -273,7 +275,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
   useEffect(() => {
     if (mode !== "flashcard") return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (done || !current) return;
+      if (done || !current || document.querySelector("dialog[open]")) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.key === "ArrowLeft") {
         e.preventDefault();
@@ -589,6 +591,9 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                 </span>
               </div>
 
+              <div className="flex justify-end">
+                <NaverLookup word={current.korean} />
+              </div>
               {/* Progress bar */}
               <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
                 <div

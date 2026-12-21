@@ -80,7 +80,7 @@ test("seven active days through yesterday override a two-day quiz streak", async
     localStorage.topik180_state_v1 = JSON.stringify(s);
   });
   await page.reload();
-  await expect(page.getByText(/Streak hiện tại:/)).toHaveText("Streak hiện tại: 7 ngày");
+  await expect(page.getByText(/Streak hiện tại:/)).toHaveText(["Streak hiện tại: 7 ngày"]);
   await expect(page.getByTitle(/: 10 hoạt động học$/)).toHaveCount(7);
   await expect(page.getByTitle("2026-01-08: 0 hoạt động học")).toBeVisible();
   await page.goto("/");
@@ -96,7 +96,7 @@ test("seven active days through yesterday override a two-day quiz streak", async
     streakCount: 8, longestStreak: 8, lastStudyDate: "2026-01-08", currentDay: 1,
   });
   await page.goto("/analytics");
-  await expect(page.getByText(/Streak hiện tại:/)).toHaveText("Streak hiện tại: 8 ngày");
+  await expect(page.getByText(/Streak hiện tại:/)).toHaveText(["Streak hiện tại: 8 ngày"]);
 });
 
 test("dashboard uses Vietnam midnight and separates remaining lessons from days", async ({ page }) => {

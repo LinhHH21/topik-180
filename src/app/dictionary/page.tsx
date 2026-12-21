@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
+import { NaverDialog, NaverLookup } from "@/components/NaverDictionary";
 import { preload } from "react-dom";
 import Link from "next/link";
 import {
@@ -27,21 +28,45 @@ const pageSize = 8;
 type TabFilter = "vocab" | "grammar" | "custom";
 
 function DictionarySearch({ onSearch }: { onSearch: (value: string) => void }) {
+  const [lookup, setLookup] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   return (
-    <input
-      type="text"
-      aria-label="Tra từ điển"
-      onChange={event => {
-        const value = event.currentTarget.value;
-        clearTimeout(timer.current);
-        // Keep typing responsive and coalesce rapid edits, including Hangul composition.
-        timer.current = setTimeout(() => startTransition(() => onSearch(value)), 80);
-      }}
-      placeholder="Nhập tiếng Hàn (VD: 읽어요, 감사합니다), tiếng Việt (VD: thư viện, giảm giá) hoặc Romaja..."
-      className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-500 focus:outline-none text-sm text-white placeholder:text-slate-500"
-    />
+    <div className="mt-4 space-y-2">
+      <form role="search" onSubmit={event => {
+        event.preventDefault();
+        const value = String(new FormData(event.currentTarget).get("word") ?? "").trim();
+        if (value) setLookup(value);
+      }} className="flex flex-col gap-2 sm:flex-row">
+        <div className="relative min-w-0 flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            name="word"
+            required
+            pattern=".*\S.*"
+            maxLength={300}
+            enterKeyHint="search"
+            type="text"
+            aria-label="Tra từ điển"
+            onChange={event => {
+              const value = event.currentTarget.value;
+              clearTimeout(timer.current);
+              // Keep typing responsive and coalesce rapid edits, including Hangul composition.
+              timer.current = setTimeout(() => startTransition(() => onSearch(value)), 80);
+            }}
+            placeholder="Nhập tiếng Hàn hoặc tiếng Việt…"
+            className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-500 focus:outline-none text-sm text-white placeholder:text-slate-500"
+          />
+        </div>
+        <button type="submit" aria-haspopup="dialog" className="rounded-xl bg-emerald-400 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-300">
+          Tra NAVER Hàn–Việt
+        </button>
+      </form>
+      <p className="text-xs leading-relaxed text-slate-400">
+        Gõ tiếng Hàn, tiếng Việt hoặc romaja để lọc kho TOPIK. Nhấn Enter hoặc nút tra để gửi từ sang NAVER và xem kết quả tại đây.
+      </p>
+      {lookup && <NaverDialog word={lookup} onClose={() => setLookup("")} />}
+    </div>
   );
 }
 
@@ -185,15 +210,11 @@ export default function DictionaryPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div className="min-w-0 flex-1 basis-full">
           <h1 className="text-2xl font-extrabold text-white flex items-center gap-2">
-            <Search className="w-6 h-6 text-sky-400" /> Từ điển Tra cứu &amp; Sổ từ SRS Cá nhân
+            <Search className="w-6 h-6 text-sky-400" /> Từ điển Hàn–Việt
           </h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Tra nhanh <strong>{words.length} từ vựng</strong> +{" "}
-            <strong>{GRAMMAR_BANK.length} ngữ pháp</strong> chuẩn TOPIK I–II, xem cách đọc nối âm{" "}
-            <code className="text-emerald-300">[...]</code> và tự thêm từ gặp ngoài đời vào lịch ôn FSRS.
-          </p>
+          <DictionarySearch onSearch={value => { setQuery(value); setPage(0); }} />
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -242,7 +263,7 @@ export default function DictionaryPage() {
           </div>
         </div>
         <p className="text-[11px] text-slate-400">
-          Nguồn từ điển chuẩn: <strong>Viện Quốc ngữ Quốc gia Hàn Quốc (국립국어원 한국어기초사전 — KRDICT)</strong>, giấy phép mở CC BY-SA 2.0 KR, đối chiếu tần suất TOPIK I &amp; II.
+          Nguồn kho từ vựng TOPIK: <strong>Viện Quốc ngữ Quốc gia Hàn Quốc (국립국어원 한국어기초사전 — KRDICT)</strong>, giấy phép mở CC BY-SA 2.0 KR, đối chiếu tần suất TOPIK I &amp; II.
         </p>
       </div>
 
@@ -255,10 +276,7 @@ export default function DictionaryPage() {
 
       {/* Search Bar & Level Filter */}
       <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 space-y-3">
-        <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <DictionarySearch onSearch={value => { setQuery(value); setPage(0); }} />
-        </div>
+        <h2 className="font-semibold text-slate-100">Kho TOPIK và sổ từ cá nhân</h2>
 
         {/* Live Pronunciation Analyzer for ANY Korean text typed */}
         {livePhonetic && (
@@ -480,7 +498,8 @@ export default function DictionaryPage() {
                         </span>
                       </div>
                       <div className="text-xs text-sky-400/85 font-mono">/{romaja}/</div>
-                      <div className="text-sm font-bold text-emerald-300 mt-1">{v.vietnamese}</div>
+                      <div className="text-sm font-bold text-emerald-300 mt-1 mb-2">{v.vietnamese}</div>
+                      <NaverLookup word={v.korean} />
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -558,6 +577,7 @@ export default function DictionaryPage() {
                 </span>
               </div>
               <div className="text-sm font-semibold text-emerald-300">{g.meaningVi}</div>
+              <NaverLookup word={g.pattern} />
               <p className="text-xs text-slate-300 leading-relaxed">{g.quickSummaryVi}</p>
               {g.examples[0] && (
                 <div className="rounded-xl bg-slate-950/80 border border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
@@ -619,7 +639,8 @@ export default function DictionaryPage() {
                       <div className="text-xs text-sky-400/85 font-mono">
                         /{romanizeHangul(v.pronunciation, { hyphenate: true, raw: true })}/
                       </div>
-                      <div className="text-sm font-bold text-emerald-300 mt-1">{v.vietnamese}</div>
+                      <div className="text-sm font-bold text-emerald-300 mt-1 mb-2">{v.vietnamese}</div>
+                      <NaverLookup word={v.korean} />
                     </div>
 
                     <div className="flex items-center gap-1.5">

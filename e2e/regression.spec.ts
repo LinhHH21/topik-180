@@ -92,7 +92,9 @@ test("due SRS card appears without navigation", async ({ page }) => {
   await page.keyboard.press("1");
   await expect.poll(async () => Object.keys((await state(page)).srs)).toHaveLength(1);
   await page.goto("/review");
-  await expect(page.getByText(/Hiện chưa có thẻ/)).toBeVisible();
+  const empty = page.getByRole("heading", { name: /Hiện chưa có thẻ/ });
+  await expect(empty).toHaveCount(1);
+  await expect(empty).toBeVisible();
   await page.clock.fastForward(121000);
   await expect(page.getByText(/Hàng đợi ôn tập SRS hôm nay/)).toBeVisible();
 });

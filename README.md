@@ -17,6 +17,12 @@ The [Vietnamese guide to issues #62–81](docs/tickets-62-81.md) walks through e
 
 Use the vocabulary tab for context exercises, grammar for comparisons, writing for translation, and speaking for short role plays. Role plays use scripted lines by default. Enabling AI sends the current conversation to Gemini through the server if configured.
 
+### NAVER Dictionary
+
+On [Dictionary](http://localhost:3000/dictionary), typing filters the local TOPIK index. Press Enter or **Tra NAVER Hàn–Việt** to look up a Korean or Vietnamese term. The same lookup is available on vocabulary cards, grammar patterns, personal words and reading passages. **Mở riêng** opens the search on NAVER in a new tab if the embedded page is unavailable.
+
+The search opens NAVER's Korean–Vietnamese website only on request. It requires an internet connection. TOPIK 180 does not import NAVER definitions or sync a NAVER account. The local study bank and review history stay separate. The automated NAVER tests substitute a local fixture for the remote page.
+
 ### Seoul 1A listening
 
 Open [Day 1 → Nghe](http://localhost:3000/day/1?tab=listening) or the listening tab of any day. Select a chapter and track, or use **Nghe 1** and **Nghe 2** for the two listening exercises in each numbered chapter. The app remembers the track for each day and counts each correctly answered recording once across the course. These extra questions leave the daily completion rules unchanged.

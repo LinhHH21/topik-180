@@ -7,7 +7,7 @@ import { PwaRegistrar } from "@/components/PwaRegistrar";
 export const metadata: Metadata = {
   title: "TOPIK 180 — Lộ trình 6 tháng chinh phục TOPIK 2–3",
   description:
-    "Ứng dụng web cá nhân luyện 4 kỹ năng tiếng Hàn, SRS Flashcard, AI chấm Viết TOPIK II câu 51–53 và kiểm tra mỗi ngày trong 180 ngày.",
+    "Ứng dụng web cá nhân luyện 4 kỹ năng tiếng Hàn, SRS Flashcard, AI chấm Viết TOPIK II câu 51–54 và kiểm tra mỗi ngày trong 180 ngày.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,

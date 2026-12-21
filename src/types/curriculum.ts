@@ -13,6 +13,8 @@ export interface VocabItem {
   level: TopikLevel;
   exampleKo: string;
   exampleVi: string;
+  definitionVi?: string;
+  supplemental?: boolean;
   audioUrl?: string;
 }
 
@@ -76,7 +78,7 @@ export interface DialogueLine {
 export interface WritingPrompt {
   id: string;
   dayNumber?: number;
-  questionNumber: 51 | 52 | 53 | 0; // 0 = beginner translation/sentence order
+  questionNumber: 51 | 52 | 53 | 54 | 0; // 0 = beginner translation/sentence order
   title: string;
   instructionVi: string;
   contextKo?: string;
@@ -139,6 +141,7 @@ export interface DailyLesson {
   speakingSentences: { ko: string; vi: string; tipVi?: string }[];
   writing: WritingPrompt;
   dailyQuiz: QuestionItem[];
+  vocabQuiz: QuestionItem[];
 }
 
 export interface MockExam {
@@ -187,6 +190,9 @@ export interface TestAttemptRecord {
   totalQuestions: number;
   percentage: number;
   wrongQuestionIds: string[];
+  writingAnswers?: Record<string,string>;
+  writingMarks?: Record<string,number>;
+  writingMarkedAt?: number;
   skillAccuracy: Partial<Record<SkillType, { correct: number; total: number }>>;
   durationSec: number;
   createdAt: string;
@@ -206,6 +212,7 @@ export type RomanizationMode = "off" | "back" | "both";
 export type TextbookTrack = "thth" | "yonsei";
 
 export interface UserSettings {
+  sessionMinutes?: 15 | 30 | 60;
   displayName: string;
   targetLevel: TargetLevel;
   startDate: string;

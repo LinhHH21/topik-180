@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, ChevronLeft, ChevronRight, Headphones, RotateCcw } from "lucide-react";
+import { OfflineLesson } from "./OfflineLesson";
+import { SeoulUnit } from "./SeoulUnit";
 import { SEOUL_GROUPS, SEOUL_TRACKS } from "@/data/seoul-1a";
 import { subscribeAudioState } from "@/lib/audio";
 import { useStore } from "@/lib/store";
@@ -99,6 +101,8 @@ export function SeoulListening({ dayNumber, initialTrack, onPlay }: Props) {
         </div>
       </div>
 
+      <OfflineLesson key={item.src} day={dayNumber} src={item.src}/>
+      <SeoulUnit key={item.unit} unit={item.unit} />
       <TrackExercise key={item.track} item={item} speed={speed} setSpeed={setSpeed}
         onPlay={onPlay} onCorrect={() => markSeoulCorrect(item.track)} />
     </section>

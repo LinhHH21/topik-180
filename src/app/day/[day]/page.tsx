@@ -24,6 +24,8 @@ import { ListeningSection } from "@/components/ListeningSection";
 import { ReadingSection } from "@/components/ReadingSection";
 import { SpeakingSection } from "@/components/SpeakingSection";
 import { WritingSection } from "@/components/WritingSection";
+import { Conversation } from "@/components/Conversation";
+import { CompareGrammar, Translate, ContextPractice } from "@/components/ExtraPractice";
 import { DailyQuizSection } from "@/components/DailyQuizSection";
 
 
@@ -69,9 +71,9 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
   }, [activeTab, dayNumber, hydrated, rememberPosition]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3 sm:space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs text-indigo-300 font-semibold">
             <Link href="/roadmap" className="hover:underline inline-flex items-center gap-1">
@@ -80,10 +82,10 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
             <span>•</span>
             <span>Tháng {lesson.monthNumber} • Chặng {lesson.phase}</span>
           </div>
-          <h1 className="text-2xl font-extrabold text-white mt-1">
+          <h1 className="text-lg sm:text-2xl font-extrabold text-white mt-1">
             Ngày {lesson.dayNumber}: {lesson.topicVi}
           </h1>
-          <p className="korean-text text-sm text-sky-300">{lesson.topicKo}</p>
+          <p className="hidden sm:block korean-text text-sm text-sky-300">{lesson.topicKo}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -106,7 +108,12 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
         </div>
       </div>
 
-      {/* Textbook Companion Syllabus Card */}
+      {lesson.isMockExamDay && <Link href={lesson.phase === 3 ? "/mock-exams#topik-2-long-1" : "/mock-exams#long-papers"}
+        className="block rounded-xl bg-emerald-950 px-4 py-3 text-sm font-semibold text-emerald-200">
+        Vào đề thi tháng {lesson.monthNumber} · {lesson.phase === 3 ? "TOPIK II · 100 câu · 130 phút" : "TOPIK I · 70 câu · 100 phút"} · Nghe và Đọc →
+      </Link>}
+      <details className="rounded-xl border border-sky-500/20 bg-sky-950/20 text-sm text-sky-200">
+        <summary className="p-2.5 cursor-pointer font-semibold">Giáo trình đồng hành · {textbookPlan.unit.unitLabel}</summary>
       <div className="rounded-2xl bg-slate-900/70 border border-sky-500/25 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -161,6 +168,7 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
         </div>
       </div>
 
+      </details>
       {/* Horizontal Skill Tabs */}
       <div className="flex overflow-x-auto gap-2 pb-1">
         {tabs.map((t) => {
@@ -184,6 +192,9 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
         })}
       </div>
 
+      {activeTab === "grammar" && <CompareGrammar />}
+      {activeTab === "writing" && <Translate lesson={lesson} />}
+      {activeTab === "speaking" && <Conversation />}
       {/* Tab Content */}
       <div>
         {activeTab === "vocab" && hydrated && (
@@ -193,6 +204,8 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
             lessonDay={dayNumber}
           />
         )}
+
+        {activeTab === "vocab" && <div className="mt-4"><ContextPractice lesson={lesson}/></div>}
 
         {activeTab === "grammar" && (
           <GrammarLessonSection
@@ -243,8 +256,8 @@ function DayStudyContent({ dayNumber }: { dayNumber: number }) {
           />
         )}
 
-        {activeTab === "quiz" && (
-          <DailyQuizSection
+        {activeTab === "quiz" && hydrated && (
+          <DailyQuizSection key={dayNumber}
             dayNumber={dayNumber}
             questions={quizQuestions}
             isReviewDay={lesson.isReviewDay}

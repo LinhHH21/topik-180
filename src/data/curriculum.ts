@@ -5,6 +5,7 @@ import type {
   VocabItem,
   WritingPrompt,
 } from "@/types/curriculum";
+import { practiceScenario } from "./scenario-practice";
 import { GRAMMAR_BANK } from "./grammar-bank";
 import { LESSON_SCENARIOS, type LessonScenario } from "./lesson-scenarios";
 import { VOCAB_BANK, type RawVocabSeed } from "./vocab-bank";
@@ -174,6 +175,8 @@ const SCENARIO_VOCAB_RULES: Record<string, TopicVocabRule> = {
     koPriority: ["기술", "인공지능", "자동화", "보안", "개인정보", "콘텐츠", "매체", "여론", "비대면", "혁신", "개발하다", "발전하다", "보급되다", "제공하다", "활용하다", "활용되다", "예측하다", "특징", "한계", "가능성", "중요성", "필요성", "필수적"],
   },
 };
+
+const dailyWritingPrompts = TOPIK2_WRITING_PROMPTS.filter(p=>p.questionNumber!==54);
 
 const GENERAL_SAFE_TOPICS = new Set([
   "Tổng hợp",
@@ -347,7 +350,7 @@ function buildLesson(
   const isMockExamDay = dayNumber % 30 === 0;
 
   const scenarioPool = LESSON_SCENARIOS[phase];
-  const scenario: LessonScenario = scenarioPool[(dayNumber - 1) % scenarioPool.length];
+  const scenario: LessonScenario = practiceScenario(scenarioPool[(dayNumber - 1) % scenarioPool.length], dayNumber);
   const relatedTracks = SEOUL_BY_SCENARIO[scenario.id];
   const cycle = Math.floor((dayNumber - 1) / scenarioPool.length);
 
@@ -372,7 +375,14 @@ function buildLesson(
     level: raw.level,
     exampleKo: raw.exampleKo,
     exampleVi: raw.exampleVi,
+    definitionVi: raw.definitionVi,
+    supplemental: !SCENARIO_VOCAB_RULES[scenario.id].koPriority.includes(raw.korean)
+      && !SCENARIO_VOCAB_RULES[scenario.id].topics.includes(raw.topic)
+      && !scenario.readingSentences.some(s => s.ko.includes(raw.korean) && raw.korean.length > 1),
   }));
+
+  // Assign IDs before grouping so existing FSRS schedules stay with the same words.
+  vocab.sort((a,b) => Number(a.supplemental) - Number(b.supplemental));
 
   // Select 2 grammar patterns for this day from the expanded 80-pattern bank
   const levelKey = phase === 1 ? "TOPIK_1" : phase === 2 ? "TOPIK_2" : "TOPIK_3";
@@ -397,6 +407,7 @@ function buildLesson(
 
   const readingQuestions: QuestionItem[] = scenario.readingQuestions.map((q, idx) => ({
     id: `rq-d${dayNumber}-${idx + 1}`,
+    contextKo: readingPassageKo,
     dayNumber,
     skill: "reading",
     questionType: "mcq",
@@ -425,7 +436,7 @@ function buildLesson(
   };
 
   // Beginner-friendly single-word Listening Warm-up (4 words from today's topic-matched vocab)
-  const wordWarmup = vocab.slice(0, 4).map((item, idx) => {
+  const wordWarmup = vocab.filter((_, i) => i % 4 === dayNumber % 4).map((item, idx) => {
     const distractors = pickDistinctViDistractors(item, idx + 4);
     const opts = rotateOptions([item.vietnamese, ...distractors], dayNumber + idx);
     return {
@@ -455,7 +466,7 @@ function buildLesson(
   const writing: WritingPrompt =
     phase === 3
       ? {
-          ...TOPIK2_WRITING_PROMPTS[(dayNumber - 1) % TOPIK2_WRITING_PROMPTS.length],
+          ...dailyWritingPrompts[(dayNumber - 1) % dailyWritingPrompts.length],
           dayNumber,
         }
       : {
@@ -470,12 +481,12 @@ function buildLesson(
         };
 
   // Daily Quiz: mix today's topic-matched Vocab + Grammar + authentic Listening + Reading (10 questions)
-  const vocabQuiz: QuestionItem[] = vocab.slice(0, 4).map((item, idx) => {
+  const vocabQuiz: QuestionItem[] = vocab.map((item, idx) => {
     const distractors = pickDistinctViDistractors(item, idx + 5);
     const opts = rotateOptions([item.vietnamese, ...distractors], dayNumber + idx);
 
     return {
-      id: `vq-d${dayNumber}-${idx + 1}`,
+      id: "vq-" + item.id,
       dayNumber,
       skill: "vocab",
       questionType: "mcq",
@@ -500,8 +511,8 @@ function buildLesson(
   );
 
   const dailyQuiz: QuestionItem[] = [
-    ...vocabQuiz,
-    ...grammarQuiz.slice(0, 3),
+    ...pickQuizWords(vocabQuiz, dayNumber - 1),
+    ...[grammarQuiz[0], grammarQuiz.at(-1)!, ...grammarQuiz.slice(1,-1)].slice(0, 3),
     ...listeningQuestions,
     ...readingQuestions.slice(0, 1),
   ];
@@ -534,7 +545,17 @@ function buildLesson(
     speakingSentences: scenario.speakingSentences,
     writing,
     dailyQuiz,
+    vocabQuiz,
   };
+}
+
+export function pickQuizWords(pool: QuestionItem[], round: number, mistakes: string[] = []) {
+  return Array.from({length: 4}, (_, group) => {
+    const choices = pool.slice(group * 4, group * 4 + 4);
+    const slot = (round + group) % 4;
+    const weak = choices.filter(q => mistakes.includes(q.id));
+    return weak.length && round % 2 ? weak[slot % weak.length] : choices[slot];
+  });
 }
 
 // Cache all 180 lessons once with topic-matched per-phase vocabulary allocation

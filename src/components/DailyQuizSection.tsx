@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, RotateCcw, Trophy, Volume2, XCircle } from "lucide-react";
 import type { QuestionItem, TestAttemptRecord } from "@/types/curriculum";
 import { playKoreanAudio, prefetchKoreanAudio } from "@/lib/audio";
+import { getLessonByDay, pickQuizWords } from "@/data/curriculum";
 import { useStore } from "@/lib/store";
 
 interface Props {
@@ -13,8 +14,17 @@ interface Props {
   isReviewDay?: boolean;
 }
 
-export function DailyQuizSection({ dayNumber, questions, isReviewDay }: Props) {
+export function DailyQuizSection({ dayNumber, questions: initial, isReviewDay }: Props) {
   const { submitQuizAttempt, state } = useStore();
+  // Freeze each paper through scoring and "Làm lại". Returning to the tab starts a new paper.
+  const [questions] = useState(() => {
+    if (isReviewDay) return initial;
+    const rounds = state.attempts.filter(a => a.dayNumber === dayNumber).length;
+    if (!rounds) return initial;
+    const wrong = Object.values(state.mistakes).filter(m => !m.resolved).map(m => m.questionId);
+    const quiz = getLessonByDay(dayNumber).vocabQuiz;
+    return [...pickQuizWords(quiz, dayNumber - 1 + rounds, wrong), ...initial.filter(q => q.skill !== "vocab")];
+  });
   const isPreview = dayNumber > state.settings.currentDay;
   const isReview = dayNumber < state.settings.currentDay;
   const [practiceOnly, setPracticeOnly] = useState(false);
@@ -144,6 +154,7 @@ export function DailyQuizSection({ dayNumber, questions, isReviewDay }: Props) {
                   <span className="text-[11px] uppercase font-bold text-indigo-400">
                     Câu {idx + 1} • {q.skill}
                   </span>
+                  {q.contextKo && <p className="korean-text whitespace-pre-wrap rounded-xl bg-slate-950 p-3 text-sm text-sky-200">{q.contextKo}</p>}
                   <p className="korean-text text-sm sm:text-base font-medium text-white">
                     {q.prompt}
                   </p>

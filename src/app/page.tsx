@@ -17,6 +17,7 @@ import {
   Sparkles,
   Trophy,
 } from "lucide-react";
+import { sessionPlan, weeklyDays, recommendation } from "@/lib/session-plan";
 import { studyPlan } from "@/lib/study-plan";
 import { useStore } from "@/lib/store";
 import { getLessonByDay } from "@/data/curriculum";
@@ -25,6 +26,7 @@ export default function HomePage() {
   const {
     state,
     hydrated,
+    updateSettings,
     supabaseEnabled,
     userEmail,
     dueSrsIds,
@@ -52,18 +54,30 @@ export default function HomePage() {
     ...skills,
     ["quiz", dayProg?.completedAt],
   ] as const;
-  const resume = sections.find(([tab, done]) => tab === position?.tab && !done)
-    ?? sections.find(([, done]) => !done);
+  const resume =
+    sections.find(([tab, done]) => tab === position?.tab && !done) ?? sections.find(([, done]) => !done);
   const cards = Object.values(state.srs);
   const learnedVocabCount = cards.filter((card) => card.reps > 0).length;
   const newWordsToday = cards.filter((card) => card.firstReviewedOn === today).length;
-  const plan = studyPlan(state.settings.startDate, today, completedDaysCount);
+  const plan = hydrated ? studyPlan(state.settings.startDate, today, completedDaysCount) : null;
 
+  const budget = state.settings.sessionMinutes ?? 30;
+  const tasks = sessionPlan(state, dueSrsIds.length, lesson.vocab.length - studied, budget);
+  const tip = recommendation(state);
+  const week = hydrated ? weeklyDays(state, today) : 0;
+  const progress = Math.round((completedDaysCount / 180) * 100);
+  const badges = [
+    [Object.keys(state.studyDates).length > 0, "Bước đầu"],
+    [state.settings.longestStreak >= 7, "7 ngày liên tiếp"],
+    [learnedVocabCount >= 100, "100 thẻ"],
+    [completedDaysCount >= 30, "30 bài"],
+    [week >= 5, "Chăm chỉ tuần này"],
+  ] as const;
   const phaseLabel =
     lesson.phase === 1
       ? "Chặng 1 • Nền tảng & TOPIK 1"
       : lesson.phase === 2
-        ? "Chặng 2 • Sơ cấp 2 & Chắc suất TOPIK 2"
+        ? "Chặng 2 • Sơ cấp 2 & Luyện TOPIK 2"
         : "Chặng 3 • Trung cấp & Bứt phá TOPIK 3";
 
   const steps = [
@@ -90,9 +104,10 @@ export default function HomePage() {
     },
     {
       key: "quiz",
-      label: currentDay === 180
-        ? "4. Kiểm tra cuối lộ trình (Đạt ≥ 80%)"
-        : `4. Kiểm tra cuối ngày (Đạt ≥ 80% để mở Ngày ${currentDay + 1})`,
+      label:
+        currentDay === 180
+          ? "4. Kiểm tra cuối lộ trình (Đạt ≥ 80%)"
+          : `4. Kiểm tra cuối ngày (Đạt ≥ 80% để mở Ngày ${currentDay + 1})`,
       done: Boolean(dayProg?.completedAt),
       href: `/day/${currentDay}?tab=quiz`,
       icon: Trophy,
@@ -103,62 +118,136 @@ export default function HomePage() {
 
   return (
     <div className="space-y-6">
-      {/* Quick Cloud Login prompt when signed out */}
-      {hydrated && supabaseEnabled && !userEmail && (
-        <Link
-          href="/settings#cloud-sync"
-          className="flex items-center justify-between gap-3 rounded-2xl bg-sky-950/50 hover:bg-sky-950/70 border border-sky-500/40 px-4 py-3 text-xs sm:text-sm transition"
-        >
-          <span className="text-sky-200 font-medium">
-            Đăng nhập tài khoản để đồng bộ tiến độ giữa Điện thoại &amp; Máy tính
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xl font-bold text-white break-words min-w-0">
+            {state.settings.displayName && state.settings.displayName !== "Học viên TOPIK"
+              ? "Chào " + state.settings.displayName + "!"
+              : "Chào bạn!"}
+          </p>
+          <span className="inline-flex items-center gap-1 shrink-0 text-amber-300 text-sm font-bold">
+            <Flame className="size-4" />
+            {currentStreak} ngày
           </span>
-          <span className="px-3 py-1 rounded-lg bg-indigo-600 text-white font-semibold shrink-0">
-            Đăng nhập →
-          </span>
-        </Link>
-      )}
-
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-slate-300">Hôm nay bạn có bao nhiêu thời gian?</p>
+          <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-900 p-1 w-full sm:w-auto">
+            {([15, 30, 60] as const).map((value) => (
+              <button
+                key={value}
+                aria-pressed={value === budget}
+                disabled={!hydrated}
+                onClick={() => updateSettings({ sessionMinutes: value })}
+                className={
+                  "px-4 py-2 rounded-lg text-sm font-semibold " +
+                  (value === budget ? "bg-indigo-600 text-white" : "text-slate-300 hover:bg-slate-800")
+                }
+              >
+                {value} phút
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
       {/* Hero Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-indigo-950/80 via-slate-900 to-slate-900 p-6 sm:p-8">
+      <div className="relative overflow-hidden rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-indigo-950/80 via-slate-900 to-slate-900 p-4 sm:p-7">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
+          <div className="space-y-2 max-w-2xl flex-1">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
               <Sparkles className="w-3.5 h-3.5" />
               {phaseLabel} • Tháng {lesson.monthNumber}/6
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Ngày {lesson.dayNumber} / 180:{" "}
-              <span className="text-indigo-300">{lesson.topicVi}</span>
+              Ngày {lesson.dayNumber} / 180: <span className="text-indigo-300">{lesson.topicVi}</span>
             </h1>
-            <p className="korean-text text-base text-sky-300/90 font-medium">
-              {lesson.topicKo}
-            </p>
+            <p className="korean-text text-base text-sky-300/90 font-medium">{lesson.topicKo}</p>
             <p className="text-sm text-slate-300">{lesson.summaryVi}</p>
+            <div className="flex justify-between text-xs text-slate-300 pt-1">
+              <span>Đã qua {completedDaysCount}/180 bài</span>
+              <span>{progress}%</span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label="Tiến độ lộ trình"
+              aria-valuenow={completedDaysCount}
+              aria-valuemax={180}
+              className="h-2 rounded-full bg-slate-800 overflow-hidden"
+            >
+              <div
+                className="h-full bg-gradient-to-r from-indigo-400 to-cyan-300"
+                style={{ width: (completedDaysCount / 180) * 100 + "%" }}
+              />
+            </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+          <div className="flex flex-col gap-2 shrink-0">
             <Link
-              href={`/day/${currentDay}?tab=${resume?.[0] ?? "vocab"}`}
+              href={resume ? `/day/${currentDay}?tab=${resume[0]}` : "/analytics"}
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow-lg shadow-indigo-600/25 transition"
             >
-              {position || studied || completedStepsCount ? "Tiếp tục bài hôm nay" : "Bắt đầu học Ngày " + currentDay}
+              {!resume
+                ? "Xem kết quả học tập"
+                : position || studied || completedStepsCount
+                  ? "Tiếp tục bài hôm nay"
+                  : "Bắt đầu học Ngày " + currentDay}
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/roadmap"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-200 text-sm font-medium border border-slate-700 transition"
+              className="hidden sm:inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-200 text-sm font-medium border border-slate-700 transition"
             >
               Xem lộ trình 180 ngày
             </Link>
             <Link
               href="/hangul"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 text-xs font-semibold border border-sky-500/35 transition"
+              className="hidden sm:inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 text-xs font-semibold border border-sky-500/35 transition"
             >
               <BookMarked className="w-3.5 h-3.5" /> Cẩm nang Hangul &amp; 7 Quy tắc
             </Link>
           </div>
         </div>
 
+        <div className="mt-5 space-y-2 border-t border-white/10 pt-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-bold text-white">Phiên học hôm nay</h2>
+            <span className="text-xs text-sky-200">
+              Khoảng {tasks.reduce((n, t) => n + t.minutes, 0)} phút
+            </span>
+          </div>
+          {tasks.map((task, i) => (
+            <Link
+              key={task.href}
+              href={task.href}
+              className="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/60 text-sm hover:bg-indigo-950"
+            >
+              <span>
+                <span className="text-sky-300 mr-2">{i + 1}.</span>
+                {task.label}
+              </span>
+              <span className="text-slate-300 shrink-0 text-xs">{task.minutes} phút →</span>
+            </Link>
+          ))}
+          {!tasks.length && (
+            <Link href="/mock-exams" className="text-emerald-300">
+              Đã xong các phần hôm nay. Thử sức với đề thi →
+            </Link>
+          )}
+          {tip && (
+            <Link href={tip.href} className="block text-sm text-amber-200 pt-2">
+              Nên ôn · {tip.label} · Luyện ngay →
+            </Link>
+          )}
+          {!state.attempts.length && (
+            <Link href="/placement" className="block text-sm text-sky-300 pt-2">
+              Đã học tiếng Hàn? Kiểm tra đầu vào →
+            </Link>
+          )}
+        </div>
+        <nav className="flex gap-4 text-xs text-sky-300 mt-4 sm:hidden">
+          <Link href="/roadmap">Lộ trình 180 ngày →</Link>
+          <Link href="/hangul">Cẩm nang Hangul →</Link>
+        </nav>
         {/* Today's Checklist */}
         <div className="mt-6 pt-6 border-t border-slate-800/80">
           <div className="flex items-center justify-between text-xs text-slate-400 mb-3">
@@ -182,9 +271,9 @@ export default function HomePage() {
                     ) : (
                       <Circle className="w-5 h-5 text-slate-600 group-hover:text-indigo-400 shrink-0" />
                     )}
-                    <div className="truncate">
+                    <div className="min-w-0">
                       <div
-                        className={`text-sm font-medium truncate ${
+                        className={`text-sm font-medium ${
                           step.done ? "text-emerald-300 line-through" : "text-slate-100"
                         }`}
                       >
@@ -200,6 +289,41 @@ export default function HomePage() {
         </div>
       </div>
 
+      <section className="rounded-2xl border border-slate-800 p-4 bg-slate-900/70 space-y-3">
+        <div className="flex justify-between items-center gap-2">
+          <h2 className="font-semibold text-white">Nhiệm vụ tuần này</h2>
+          <span className="text-sm text-emerald-300">
+            {week >= 5 ? "Đã đạt · " : ""}
+            {Math.min(week, 5)}/5 ngày học
+          </span>
+        </div>
+        <div className="flex gap-1">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <div
+              key={n}
+              className={"h-1.5 flex-1 rounded " + (week >= n ? "bg-emerald-400" : "bg-slate-700")}
+            />
+          ))}
+        </div>
+        <div className="flex gap-2 flex-wrap">
+          {badges.map(([earned, name]) => (
+            <span
+              key={name}
+              className={
+                "inline-flex gap-1 items-center rounded-lg px-2 py-1.5 text-xs " +
+                (earned ? "bg-amber-400/10 text-amber-200" : "bg-slate-800 text-slate-400")
+              }
+            >
+              <Trophy className="size-3" />
+              {earned ? "✓ " : ""}
+              {name}
+            </span>
+          ))}
+        </div>
+        <Link href="/placement" className="inline-block text-xs text-sky-300">
+          Kiểm tra lại trình độ →
+        </Link>
+      </section>
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-4">
@@ -207,12 +331,9 @@ export default function HomePage() {
             <Flame className="w-4 h-4" /> Chuỗi học liên tiếp
           </div>
           <div className="mt-2 text-2xl font-bold text-white">
-            {currentStreak}{" "}
-            <span className="text-sm font-normal text-slate-400">ngày</span>
+            {currentStreak} <span className="text-sm font-normal text-slate-400">ngày</span>
           </div>
-          <div className="text-xs text-slate-500 mt-1">
-            Kỷ lục: {state.settings.longestStreak} ngày
-          </div>
+          <div className="text-xs text-slate-500 mt-1">Kỷ lục: {state.settings.longestStreak} ngày</div>
         </div>
 
         <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-4">
@@ -221,7 +342,7 @@ export default function HomePage() {
           </div>
           <div className="mt-2 text-2xl font-bold text-white">{dueSrsIds.length}</div>
           <p className="mt-1 text-xs text-slate-300">
-            Từ mới hôm nay {newWordsToday}/{state.settings.dailyNewVocab}
+            Từ mới hôm nay {newWordsToday}/{state.settings.dailyNewVocab} · Mục tiêu cá nhân
           </p>
           <Link
             href="/review"
@@ -237,10 +358,16 @@ export default function HomePage() {
           </div>
           <div className="mt-2 text-2xl font-bold text-white">
             {plan?.days ?? "—"}{" "}
-            <span className="text-sm font-normal text-slate-400">ngày · {180 - completedDaysCount} bài còn lại</span>
+            <span className="text-sm font-normal text-slate-400">
+              ngày · {180 - completedDaysCount} bài còn lại
+            </span>
           </div>
           <div className="text-xs text-slate-500 mt-1">
-            {plan ? `Đích ${plan.deadline} · ${state.settings.targetLevel.replace("_", " ")}` : "Kiểm tra ngày bắt đầu trong Cài đặt."}
+            {plan
+              ? `Đích ${plan.deadline} · ${state.settings.targetLevel.replace("_", " ")}`
+              : hydrated
+                ? "Kiểm tra ngày bắt đầu trong Cài đặt."
+                : "Đang tải lịch học…"}
           </div>
           <p className="mt-2 text-xs text-slate-300">{plan?.guidance}</p>
         </div>
@@ -249,17 +376,27 @@ export default function HomePage() {
           <div className="flex items-center gap-2 text-xs text-rose-400 font-medium">
             <Trophy className="w-4 h-4" /> Lỗi sai cần xử lý
           </div>
-          <div className="mt-2 text-2xl font-bold text-white">
-            {unresolvedMistakesCount}
-          </div>
-          <Link
-            href="/mistakes"
-            className="text-xs text-rose-300 hover:text-rose-200 mt-1 inline-block"
-          >
+          <div className="mt-2 text-2xl font-bold text-white">{unresolvedMistakesCount}</div>
+          <Link href="/mistakes" className="text-xs text-rose-300 hover:text-rose-200 mt-1 inline-block">
             Mở Sổ tay lỗi sai →
           </Link>
         </div>
       </div>
+
+      {/* Quick Cloud Login prompt when signed out */}
+      {hydrated && supabaseEnabled && !userEmail && (
+        <Link
+          href="/settings#cloud-sync"
+          className="flex items-center justify-between gap-3 rounded-2xl bg-sky-950/50 hover:bg-sky-950/70 border border-sky-500/40 px-4 py-3 text-xs sm:text-sm transition"
+        >
+          <span className="text-sky-200 font-medium">
+            Đăng nhập tài khoản để đồng bộ tiến độ giữa Điện thoại &amp; Máy tính
+          </span>
+          <span className="px-3 py-1 rounded-lg bg-indigo-600 text-white font-semibold shrink-0">
+            Đăng nhập →
+          </span>
+        </Link>
+      )}
 
       {/* Quick Access Modules */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -286,10 +423,10 @@ export default function HomePage() {
             <PenTool className="w-5 h-5" />
           </div>
           <h3 className="font-bold text-white group-hover:text-purple-300 transition">
-            Luyện Viết TOPIK II (Câu 51–53)
+            Luyện Viết TOPIK II (Câu 51–54)
           </h3>
           <p className="text-xs text-slate-400 mt-1">
-            Luyện điền câu 51–52 và viết biểu đồ 200–300 chữ câu 53 có AI chấm điểm & sửa văn phong.
+            Luyện điền câu, mô tả biểu đồ và viết bài nghị luận theo đề.
           </p>
         </Link>
 

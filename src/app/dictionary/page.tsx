@@ -466,7 +466,7 @@ export default function DictionaryPage() {
                             v.vietnamese,
                             v.level,
                             v.exampleKo,
-                            v.exampleVi
+                            v.exampleVi || "Giải thích nghĩa · " + v.definitionVi
                           )
                         }
                         className={`px-2.5 py-2 rounded-lg text-[11px] font-semibold transition ${
@@ -483,7 +483,7 @@ export default function DictionaryPage() {
                   <div className="rounded-xl bg-slate-950/70 border border-slate-800/80 px-3 py-2 text-xs flex items-center justify-between gap-2">
                     <div>
                       <div className="korean-text text-sky-200">{v.exampleKo}</div>
-                      <div className="text-slate-400 mt-0.5">{v.exampleVi}</div>
+                      <div className="text-slate-400 mt-0.5">{v.exampleVi || (v.definitionVi && "Giải thích nghĩa · " + v.definitionVi)}</div>
                     </div>
                     <button
                       type="button"
@@ -611,7 +611,7 @@ export default function DictionaryPage() {
                   {v.exampleKo && v.exampleKo !== `${v.korean}.` && (
                     <div className="text-xs text-slate-300 bg-slate-950/70 rounded-lg px-3 py-2">
                       <div className="korean-text text-sky-200">{v.exampleKo}</div>
-                      <div className="text-slate-400">{v.exampleVi}</div>
+                      <div className="text-slate-400">{v.exampleVi || (v.definitionVi && "Giải thích nghĩa · " + v.definitionVi)}</div>
                     </div>
                   )}
                 </div>

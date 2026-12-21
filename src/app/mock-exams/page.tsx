@@ -13,6 +13,8 @@ import {
   Volume2,
   XCircle,
 } from "lucide-react";
+import { ExamWritingReview } from "@/components/ExamWritingReview";
+import { TOPIK2_WRITING_PROMPTS } from "@/data/writing-prompts";
 import { MOCK_EXAMS } from "@/data/mock-exams";
 import { questionKind } from "@/data/long-papers";
 import type { MockExam } from "@/types/curriculum";
@@ -20,6 +22,17 @@ import { playKoreanAudio, prefetchKoreanAudio, stopKoreanAudio } from "@/lib/aud
 import { formatDuration } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 
+const fullPaper: MockExam = {
+  ...MOCK_EXAMS.find((e) => e.id === "topik-2-long-1")!,
+  id: "topik-2-complete",
+  title: "TOPIK II · Nghe, Đọc và Viết",
+  durationMinutes: 180,
+  writingPrompts: [51, 52, 53, 54].map(
+    (n) => TOPIK2_WRITING_PROMPTS.find((p) => p.questionNumber === n)!,
+  ),
+};
+const papers = [...MOCK_EXAMS, fullPaper];
+const essays = (exam: MockExam) => (exam.id === fullPaper.id ? (exam.writingPrompts ?? []) : []);
 const DRAFT_KEY = "topik180_exam_v1";
 const draftSchema = z.object({
   examId: z.string(),
@@ -33,7 +46,11 @@ function timeLeft(deadline: number) {
 }
 
 export default function MockExamsPage() {
-  const { submitQuizAttempt } = useStore();
+  const { submitQuizAttempt, state } = useStore();
+  const lastAttempt = state.attempts.find((a) => a.writingAnswers);
+  const lastWriting = lastAttempt?.writingAnswers;
+  const [submittedId, setSubmittedId] = useState("");
+  const submittedAttempt = state.attempts.find(a=>a.id===submittedId);
   const [activeExam, setActiveExam] = useState<MockExam | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
@@ -48,7 +65,7 @@ export default function MockExamsPage() {
       const raw = sessionStorage.getItem(DRAFT_KEY);
       if (!raw) return;
       const draft = draftSchema.parse(JSON.parse(raw));
-      const exam = MOCK_EXAMS.find((item) => item.id === draft.examId);
+      const exam = papers.find((item) => item.id === draft.examId);
       if (!exam) return;
       setActiveExam(exam);
       setAnswers(draft.answers);
@@ -64,9 +81,16 @@ export default function MockExamsPage() {
     if (!activeExam) return;
     try {
       if (submitted) sessionStorage.removeItem(DRAFT_KEY);
-      else sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
-        examId: activeExam.id, deadline, answers, flagged,
-      }));
+      else
+        sessionStorage.setItem(
+          DRAFT_KEY,
+          JSON.stringify({
+            examId: activeExam.id,
+            deadline,
+            answers,
+            flagged,
+          }),
+        );
     } catch {
       // Browsers with storage disabled can still run the timed exam.
     }
@@ -75,20 +99,26 @@ export default function MockExamsPage() {
   const handleSubmit = useCallback(() => {
     if (!activeExam || submittedRef.current) return;
     const remaining = timeLeft(deadline);
-    const missing = activeExam.questions.filter((q) => !answers[q.id]).length;
-    if (remaining > 0 && missing && !window.confirm(
-      "Còn " + missing + " câu chưa trả lời. Bạn vẫn muốn nộp bài?"
-    )) return;
+    const missing = [...activeExam.questions, ...essays(activeExam)].filter(
+      (q) => !answers[q.id]?.trim(),
+    ).length;
+    if (
+      remaining > 0 &&
+      missing &&
+      !window.confirm("Còn " + missing + " câu chưa trả lời. Bạn vẫn muốn nộp bài?")
+    )
+      return;
     submittedRef.current = true;
     setSecondsLeft(remaining);
     setSubmitted(true);
     stopKoreanAudio();
-    submitQuizAttempt({
+    const attempt=submitQuizAttempt({
       examId: activeExam.id,
       questions: activeExam.questions,
       answers,
       durationSec: Math.max(1, activeExam.durationMinutes * 60 - remaining),
     });
+    setSubmittedId(attempt.id);
     window.scrollTo({ top: 0 });
   }, [activeExam, answers, deadline, submitQuizAttempt]);
 
@@ -130,35 +160,61 @@ export default function MockExamsPage() {
             <FileCheck2 className="w-6 h-6 text-emerald-400" /> Phòng Thi Thử TOPIK (Bấm giờ)
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            Luyện Nghe và Đọc trên thang 200 điểm. Phần Viết TOPIK II được luyện riêng. Bài đang làm được lưu trong tab này, thời gian vẫn chạy khi tải lại.
+            Nghe và Đọc tính trên thang 200 điểm. Đề ba kỹ năng có thêm bốn câu viết tự đối chiếu. Bài
+            đang làm được lưu trong tab này, thời gian vẫn chạy khi tải lại.
           </p>
-          <a href="#long-papers" className="inline-block mt-3 text-sm font-semibold text-sky-300 hover:underline">
+          <a
+            href="#long-papers"
+            className="inline-block mt-3 text-sm font-semibold text-sky-300 hover:underline"
+          >
             Chuyển tới đề dài 70 hoặc 100 câu ↓
           </a>
         </div>
 
+        {lastWriting && lastAttempt && (
+          <details className="rounded-xl bg-slate-900 p-4">
+            <summary className="cursor-pointer text-sky-300">Xem lại bài viết gần nhất</summary>
+            <ExamWritingReview attempt={lastAttempt} prompts={essays(fullPaper)} />
+            {essays(fullPaper).map((p) => (
+              <div key={p.id} className="space-y-2 mt-4">
+                <h3>{p.title}</h3>
+                <p className="korean-text whitespace-pre-wrap">{lastWriting[p.id] || "Bỏ trống"}</p>
+                <p className="text-sm text-emerald-200 whitespace-pre-wrap">
+                  Bài tham khảo · {p.referenceKo}
+                </p>
+              </div>
+            ))}
+          </details>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {MOCK_EXAMS.map((exam) => (
+          {papers.map((exam) => (
             <div
               key={exam.id}
-              id={exam.id === "topik-1-long-1" ? "long-papers" : undefined}
-              className="rounded-2xl bg-slate-900/70 border border-slate-800 p-6 flex flex-col justify-between space-y-5"
+              id={exam.id === "topik-1-long-1" ? "long-papers" : exam.id}
+              className="scroll-mt-20 rounded-2xl target:border-indigo-400 bg-slate-900/70 border border-slate-800 p-6 flex flex-col justify-between space-y-5"
             >
               <div className="space-y-2">
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                  {exam.examType.replace("_", " ")} • Thang {exam.totalScore} điểm
+                  {exam.examType.replace("_", " ")} •{" "}
+                  {essays(exam).length
+                    ? "200 trắc nghiệm + 100 viết"
+                    : "Thang " + exam.totalScore + " điểm"}
                 </span>
                 <h2 className="text-lg font-bold text-white">{exam.title}</h2>
                 {exam.questions.length >= 70 && (
                   <p className="text-xs text-sky-300">
-                    Đề luyện theo số câu PBT, gồm câu mới và câu ôn từ bài học, đề ngắn. Hai phần dùng chung đồng hồ.
+                    Đề luyện theo số câu PBT, gồm câu mới và câu ôn từ bài học, đề ngắn. Các phần dùng
+                    chung đồng hồ.
                   </p>
                 )}
                 <div className="text-xs text-slate-400 space-y-1">
                   <div>• Thời gian làm bài: {exam.durationMinutes} phút</div>
+                  {!!essays(exam).length && <div>• Viết câu 51–54 · Chưa tự động tính điểm viết</div>}
                   <div>• Số câu trắc nghiệm Nghe + Đọc: {exam.questions.length} câu</div>
                   <div>
-                    {exam.examType === "TOPIK_II" ? "• Mốc tham khảo khi tính cả Viết (300đ) " : "• Mốc đạt "}
+                    {exam.examType === "TOPIK_II"
+                      ? "• Mốc tham khảo khi tính cả Viết (300đ) "
+                      : "• Mốc đạt "}
                     {exam.passThresholds.map((t) => `${t.label} (≥ ${t.minScore}đ)`).join(" • ")}
                   </div>
                 </div>
@@ -168,7 +224,8 @@ export default function MockExamsPage() {
                 onClick={() => startExam(exam)}
                 className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition"
               >
-                <Play className="w-4 h-4" /> Bắt đầu thi thử
+                <Play className="w-4 h-4" />{" "}
+                {essays(exam).length ? "Thi đủ ba kỹ năng" : "Bắt đầu thi thử"}
               </button>
             </div>
           ))}
@@ -185,10 +242,10 @@ export default function MockExamsPage() {
 
   const listeningScore = activeExam.questions
     .filter((q) => q.skill === "listening")
-    .reduce((acc, q) => acc + (answers[q.id] === q.answer ? q.points ?? 20 : 0), 0);
+    .reduce((acc, q) => acc + (answers[q.id] === q.answer ? (q.points ?? 20) : 0), 0);
   const readingScore = activeExam.questions
     .filter((q) => q.skill === "reading")
-    .reduce((acc, q) => acc + (answers[q.id] === q.answer ? q.points ?? 20 : 0), 0);
+    .reduce((acc, q) => acc + (answers[q.id] === q.answer ? (q.points ?? 20) : 0), 0);
 
   const achievedThreshold = [...activeExam.passThresholds]
     .reverse()
@@ -213,7 +270,8 @@ export default function MockExamsPage() {
         <div>
           <div className="text-sm font-bold text-white">{activeExam.title}</div>
           <div className="text-xs text-slate-400">
-            Đã trả lời {Object.keys(answers).length}/{activeExam.questions.length} câu
+            Đã trả lời {Object.values(answers).filter((v) => v.trim()).length}/
+            {activeExam.questions.length + essays(activeExam).length} câu
           </div>
         </div>
 
@@ -257,33 +315,47 @@ export default function MockExamsPage() {
             <span className="text-lg font-bold text-emerald-300">
               {activeExam.examType === "TOPIK_II"
                 ? "— Nghe + Đọc"
-                : achievedThreshold ? "— ĐẠT " + achievedThreshold.label : "— Chưa đạt cấp"}
+                : achievedThreshold
+                  ? "— ĐẠT " + achievedThreshold.label
+                  : "— Chưa đạt cấp"}
             </span>
           </div>
           <div className="flex flex-wrap gap-4 text-xs text-slate-300">
-            <span>Nghe (듣기): <strong>{listeningScore}/100</strong></span>
-            <span>Đọc (읽기): <strong>{readingScore}/100</strong></span>
-            {activeExam.examType === "TOPIK_II" && (
+            <span>
+              Nghe (듣기): <strong>{listeningScore}/100</strong>
+            </span>
+            <span>
+              Đọc (읽기): <strong>{readingScore}/100</strong>
+            </span>
+            {activeExam.examType === "TOPIK_II" && !essays(activeExam).length && (
               <span className="text-purple-300">
-                Chưa tính phần Viết (100 điểm). Cần đủ ba kỹ năng để đánh giá cấp độ TOPIK II trên thang 300 điểm.
+                Chưa tính phần Viết (100 điểm). Cần đủ ba kỹ năng để đánh giá cấp độ TOPIK II trên thang
+                300 điểm.
               </span>
             )}
           </div>
+          {submittedAttempt?.writingAnswers && <ExamWritingReview attempt={submittedAttempt} prompts={essays(activeExam)} />}
           <h2 className="pt-2 text-white font-semibold">Kết quả theo dạng bài</h2>
           <div className="grid gap-2 sm:grid-cols-2">
-            {[...breakdown].sort(([, a], [, b]) => a.correct / a.total - b.correct / b.total)
+            {[...breakdown]
+              .sort(([, a], [, b]) => a.correct / a.total - b.correct / b.total)
               .map(([kind, group]) => (
                 <div key={kind} className="rounded-xl bg-slate-950/50 p-3 text-xs text-slate-300">
                   <div className="flex justify-between gap-3">
                     <span>{kind}</span>
-                    <strong className="text-white">{group.correct}/{group.total}</strong>
+                    <strong className="text-white">
+                      {group.correct}/{group.total}
+                    </strong>
                   </div>
                   {!!group.missed.length && (
                     <div className="flex flex-wrap gap-2 items-center mt-2 text-amber-300">
                       Xem lại
                       {group.missed.map((i) => (
-                        <a key={i} href={`#q-${activeExam.questions[i].id}`}
-                          className="px-2 py-1 rounded-md bg-amber-500/10 hover:underline">
+                        <a
+                          key={i}
+                          href={`#q-${activeExam.questions[i].id}`}
+                          className="px-2 py-1 rounded-md bg-amber-500/10 hover:underline"
+                        >
                           Câu {i + 1}
                         </a>
                       ))}
@@ -295,6 +367,40 @@ export default function MockExamsPage() {
         </div>
       )}
 
+      {!!essays(activeExam).length && (
+        <section className="space-y-3">
+          <h2 className="font-bold text-sky-300">
+            Viết · 100 điểm · {submitted ? "Đối chiếu bài mẫu" : "Bốn câu tự luận"}
+          </h2>
+          {essays(activeExam).map((p) => (
+            <details key={p.id} className="rounded-xl border border-slate-700 p-4 space-y-3">
+              <summary className="cursor-pointer">
+                {p.title} · {p.maxScore}đ · {answers[p.id]?.length ?? 0} ký tự
+              </summary>
+              <p className="text-sm">{p.instructionVi}</p>
+              <p className="whitespace-pre-wrap korean-text">
+                {p.contextKo ?? p.chartSummary?.join("\n")}
+              </p>
+              <textarea
+                rows={p.questionNumber >= 53 ? 8 : 3}
+                maxLength={3000}
+                className="practice-choice korean-text"
+                value={answers[p.id] ?? ""}
+                aria-label={"Viết câu " + p.questionNumber}
+                readOnly={submitted}
+                onChange={(e) => {
+                  if (!timeLeft(deadline)) return handleSubmit();
+                  const value = e.target.value;
+                  setAnswers((prev) => ({ ...prev, [p.id]: value }));
+                }}
+              />
+              {submitted && (
+                <p className="text-emerald-200 whitespace-pre-wrap">Bài tham khảo · {p.referenceKo}</p>
+              )}
+            </details>
+          ))}
+        </section>
+      )}
       {/* Question Navigator */}
       <div className="flex flex-wrap gap-2">
         {activeExam.questions.map((q, idx) => {
@@ -336,8 +442,8 @@ export default function MockExamsPage() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <span className="text-[11px] font-bold uppercase text-indigo-400">
-                    Câu {idx + 1} • {q.skill === "listening" ? "Nghe (듣기)" : "Đọc (읽기)"} •{" "}
-                    {q.points}đ
+                    Câu {idx + 1} • {q.skill === "listening" ? "Nghe (듣기)" : "Đọc (읽기)"} • {q.points}
+                    đ
                   </span>
                   <p className="text-sm font-semibold text-white mt-1">{q.prompt}</p>
                 </div>
@@ -353,9 +459,7 @@ export default function MockExamsPage() {
                   )}
                   {!submitted && (
                     <button
-                      onClick={() =>
-                        setFlagged((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
-                      }
+                      onClick={() => setFlagged((prev) => ({ ...prev, [q.id]: !prev[q.id] }))}
                       className={`p-2 rounded-lg border text-xs ${
                         flagged[q.id]
                           ? "bg-amber-500/20 border-amber-500 text-amber-300"
@@ -408,9 +512,7 @@ export default function MockExamsPage() {
               {submitted && (
                 <div
                   className={`flex items-start gap-2 rounded-xl p-3 text-xs ${
-                    isCorrect
-                      ? "bg-emerald-500/10 text-emerald-300"
-                      : "bg-rose-500/10 text-rose-300"
+                    isCorrect ? "bg-emerald-500/10 text-emerald-300" : "bg-rose-500/10 text-rose-300"
                   }`}
                 >
                   {isCorrect ? (

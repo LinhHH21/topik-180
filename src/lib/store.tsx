@@ -120,7 +120,8 @@ function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): 
 
   const attemptsMap = new Map<string, TestAttemptRecord>();
   for (const a of [...(remote.attempts ?? []), ...local.attempts]) {
-    attemptsMap.set(a.id, a);
+    const previous=attemptsMap.get(a.id);
+    if ((previous?.writingMarkedAt ?? 0) <= (a.writingMarkedAt ?? 0)) attemptsMap.set(a.id, a);
   }
   const mergedAttempts = Array.from(attemptsMap.values())
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
@@ -187,6 +188,7 @@ interface StoreContextValue {
     dayNumber: number,
     step: keyof Omit<DayProgressRecord, "dayNumber" | "quizScore" | "completedAt">
   ) => void;
+  setWritingMark: (attemptId:string,promptId:string,mark:number|undefined)=>void;
   submitQuizAttempt: (params: {
     dayNumber?: number;
     examId?: string;
@@ -520,6 +522,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [setState]
   );
 
+  const setWritingMark=useCallback((attemptId:string,promptId:string,mark:number|undefined)=>{
+    void setState(prev=>({...prev,attempts:prev.attempts.map(a=>{
+      if(a.id!==attemptId || !a.writingAnswers?.[promptId]?.trim())return a;
+      const writingMarks={...a.writingMarks};
+      if(mark===undefined)delete writingMarks[promptId];
+      else writingMarks[promptId]=mark;
+      return {...a,writingMarks,writingMarkedAt:Date.now()};
+    })}));
+  },[setState]);
+
   const submitQuizAttempt = useCallback(
     ({
       dayNumber,
@@ -564,6 +576,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         totalQuestions,
         percentage,
         wrongQuestionIds,
+        ...(examId === "topik-2-complete" ? {
+          writingAnswers: Object.fromEntries(Object.entries(answers).filter(([key])=>key.startsWith("w-q"))),
+        } : {}),
         skillAccuracy,
         durationSec,
         createdAt: new Date().toISOString(),
@@ -804,6 +819,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         markSeoulCorrect,
         recordVocabReview,
         markDayStep,
+        setWritingMark,
         submitQuizAttempt,
         resolveMistakeAnswer,
         saveWritingSubmission,

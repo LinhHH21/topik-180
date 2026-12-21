@@ -125,7 +125,11 @@ test("recommendations link to weak skills, and writing quality affects readiness
   for (const score of [2, 10]) {
     await page.evaluate((value) => {
       const s = JSON.parse(localStorage.topik180_state_v1);
-      s.writingHistory = [{ result: { maxScore: 10, estimatedScore: value } }];
+      s.writingHistory = [
+        { questionNumber: 51, result: { gradedBy: "gemini", maxScore: 10, estimatedScore: value } },
+        { questionNumber: 0, result: { gradedBy: "gemini", maxScore: 10, estimatedScore: 10 } },
+        { questionNumber: 53, result: { gradedBy: "rubric-local", maxScore: 30, estimatedScore: 30 } },
+      ];
       localStorage.topik180_state_v1 = JSON.stringify(s);
     }, score);
     await page.goto("/analytics");

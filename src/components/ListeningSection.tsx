@@ -682,7 +682,7 @@ export function ListeningSection({
               <p className="korean-text text-sm text-sky-200 mt-1.5">
                 {currentPlaylistItem.exampleKo}
               </p>
-              <p className="text-xs text-slate-400 mt-0.5">{currentPlaylistItem.exampleVi}</p>
+              <p className="text-xs text-slate-400 mt-0.5">{currentPlaylistItem.exampleVi || (currentPlaylistItem.definitionVi && "Giải thích nghĩa · " + currentPlaylistItem.definitionVi)}</p>
             </div>
           )}
         </div>

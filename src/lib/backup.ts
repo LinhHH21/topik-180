@@ -26,6 +26,7 @@ export const backupSchema: z.ZodType<LocalStoreState> = z.object({
     updatedAt: count,
   })).optional(),
   settings: z.object({
+    sessionMinutes: z.union([z.literal(15),z.literal(30),z.literal(60)]).optional(),
     displayName: z.string(), targetLevel: z.enum(["TOPIK_2", "TOPIK_3"]),
     startDate: z.iso.date(), dailyNewVocab: z.int().min(8).max(30),
     currentDay: day, streakCount: count, longestStreak: count,
@@ -47,7 +48,8 @@ export const backupSchema: z.ZodType<LocalStoreState> = z.object({
     id, dayNumber: day.optional(), examId: id.optional(), score: count,
     totalQuestions: z.int().positive(), percentage: count.max(100), wrongQuestionIds: z.array(id),
     skillAccuracy: z.partialRecord(skill, z.object({ correct: count, total: count })),
-    durationSec: count, createdAt: timestamp,
+    writingMarks: z.record(id,count.max(50)).optional(), writingMarkedAt: count.optional(),
+    durationSec: count, createdAt: timestamp, writingAnswers: z.record(id,z.string()).optional(),
   })),
   mistakes: z.record(id, z.object({
     questionId: id, question, wrongCount: count, consecutiveCorrect: count,

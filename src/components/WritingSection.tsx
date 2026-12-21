@@ -30,7 +30,8 @@ export function WritingSection({ prompt, onComplete }: Props) {
   }, [prompt.sentenceTokens]);
 
   const charCount = text.length;
-  const isQ53 = prompt.questionNumber === 53;
+  const isEssay = prompt.questionNumber >= 53;
+  const [minChars,maxChars] = prompt.targetChars ?? [0,0];
 
   const handleGrade = async () => {
     if (!text.trim()) return;
@@ -152,27 +153,27 @@ export function WritingSection({ prompt, onComplete }: Props) {
             <span className="text-slate-400">Bài viết của bạn (Tiếng Hàn):</span>
             <span
               className={`font-semibold ${
-                isQ53
-                  ? charCount >= 200 && charCount <= 300
+                isEssay
+                  ? charCount >= minChars && charCount <= maxChars
                     ? "text-emerald-400"
                     : "text-amber-300"
                   : "text-slate-400"
               }`}
             >
-              {charCount} ký tự{isQ53 ? " (Mục tiêu: 200–300)" : ""}
+              {charCount} ký tự{isEssay ? " (Mục tiêu " + minChars + "–" + maxChars + ")" : ""}
             </span>
           </div>
           <textarea
-            rows={isQ53 ? 7 : 3}
+            rows={isEssay ? 7 : 3}
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder={
-              isQ53
-                ? "한국언어교육연구소의 조사 결과에 따르면..."
+              isEssay
+                ? prompt.questionNumber === 54 ? "Viết bài nghị luận bằng tiếng Hàn…" : "한국언어교육연구소의 조사 결과에 따르면..."
                 : "Nhập câu tiếng Hàn của bạn vào đây..."
             }
             className={`korean-text w-full rounded-xl bg-slate-950 border border-slate-700 p-4 text-base text-white focus:outline-none focus:border-indigo-500 ${
-              isQ53 ? "wongoji-grid" : ""
+              isEssay ? "wongoji-grid" : ""
             }`}
           />
         </div>
@@ -189,7 +190,7 @@ export function WritingSection({ prompt, onComplete }: Props) {
             ) : (
               <Sparkles className="w-4 h-4" />
             )}
-            {loading ? "Đang chấm bài..." : "Chấm bài & Sửa lỗi (AI / Rubric)"}
+            {loading ? "Đang chấm bài..." : "Kiểm tra bài viết"}
           </button>
 
           <button
@@ -233,10 +234,10 @@ export function WritingSection({ prompt, onComplete }: Props) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
-                Kết quả chấm ({result.gradedBy === "gemini" ? "Gemini AI" : "TOPIK Rubric"})
+                Kết quả chấm ({result.gradedBy === "gemini" ? "Gemini AI" : "Kiểm tra hình thức"})
               </div>
               <div className="text-2xl font-black text-white mt-0.5">
-                {result.estimatedScore} / {result.maxScore} điểm{" "}
+                {result.gradedBy === "gemini" && result.estimatedScore + " / " + result.maxScore + " điểm "}
                 <span className="text-sm font-semibold text-emerald-300">
                   — {result.levelAssessment}
                 </span>
@@ -269,7 +270,7 @@ export function WritingSection({ prompt, onComplete }: Props) {
 
           <div className="rounded-xl bg-indigo-950/40 border border-indigo-500/30 p-4 space-y-1.5">
             <div className="text-xs font-bold text-indigo-300">
-              Phiên bản nâng cấp tự nhiên chuẩn TOPIK:
+              Bài tham khảo
             </div>
             <p className="korean-text text-sm text-white">{result.improvedVersionKo}</p>
           </div>

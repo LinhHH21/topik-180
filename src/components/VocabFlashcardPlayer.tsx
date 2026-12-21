@@ -67,6 +67,7 @@ function deterministicShuffle<T>(arr: T[], seed: number): T[] {
 export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
   const { state, recordVocabReview, updateSettings, markDayStep, rememberPosition } = useStore();
   const saved = lessonDay ? state.positions?.[lessonDay] : undefined;
+  const [showOptions, setShowOptions] = useState(false);
   const [sessionCards, setSessionCards] = useState<Set<string>>(() => new Set());
   const reviewed = useMemo(() => lessonDay
     ? new Set(items.filter((item) => state.srs[item.id]?.reps > 0).map((item) => item.id))
@@ -386,7 +387,11 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
 
   return (
     <div className="space-y-4">
-      {/* Mode Switcher Bar */}
+      <div>
+        <button aria-expanded={showOptions} onClick={()=>setShowOptions(!showOptions)} className="w-full text-xs text-indigo-200 p-2 rounded-lg bg-indigo-950 sm:hidden">
+          {mode === "flashcard" ? "Lật thẻ" : mode === "audio_quiz" ? "Phản xạ tai" : "Ghép cặp"} · Chế độ, Romaja và hiệp học
+        </button>
+        <div className={showOptions ? "space-y-2 mt-2" : "hidden sm:block space-y-2"}>
       <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-1.5">
           <button
@@ -512,6 +517,8 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
       )}
 
       {/* ==================== MODE 1: FLASHCARD FSRS ==================== */}
+        </div>
+      </div>
       {mode === "flashcard" && (
         <>
           {done || !current ? (
@@ -594,16 +601,17 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
               {/* Card Body */}
               <div
                 role="button"
+                aria-label={flipped ? "Xem lại mặt trước" : "Xem nghĩa của " + current.korean}
                 tabIndex={0}
                 onClick={() => setFlipped((f) => !f)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") setFlipped((f) => !f);
                 }}
-                className="min-h-[290px] rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 hover:border-indigo-500/40 p-6 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer transition shadow-xl"
+                className="min-h-[195px] sm:min-h-[290px] rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 hover:border-indigo-500/40 p-3 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer transition shadow-xl"
               >
                 <div className="flex items-center gap-2 mb-3">
                   <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-                    {current.level.replace("_", " ")} • {current.pos}
+                    {current.level.replace("_", " ")} • {current.pos}{current.supplemental ? " · Từ bổ trợ" : ""}
                   </span>
                 </div>
 
@@ -692,7 +700,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                 )}
 
                 {!flipped ? (
-                  <div className="mt-8 flex items-center gap-1.5 text-xs text-slate-500">
+                  <div className="mt-3 sm:mt-8 flex items-center gap-1.5 text-xs text-slate-500">
                     <RotateCw className="w-3.5 h-3.5" /> Chạm thẻ hoặc nhấn{" "}
                     <kbd className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">Space</kbd> để xem nghĩa
                   </div>
@@ -750,7 +758,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                       {romanizationMode !== "off" && (
                         <p className="text-[11px] text-sky-400/75 italic">{exampleRomaja}</p>
                       )}
-                      <p className="text-xs text-slate-400">{current.exampleVi}</p>
+                      <p className="text-xs text-slate-400">{current.exampleVi || (current.definitionVi && "Giải thích nghĩa · " + current.definitionVi)}</p>
                     </div>
                   </div>
                 )}
@@ -919,7 +927,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                     </div>
                     <div className="text-xs text-slate-300 pt-1">
                       <span className="korean-text text-sky-200">{quizCurrent.exampleKo}</span> —{" "}
-                      {quizCurrent.exampleVi}
+                      {quizCurrent.exampleVi || (quizCurrent.definitionVi && "Giải thích nghĩa · " + quizCurrent.definitionVi)}
                     </div>
                   </div>
                 )}

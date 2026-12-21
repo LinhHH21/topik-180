@@ -16,10 +16,10 @@ export default function WritingStudioPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-white flex items-center gap-2">
-          <PenTool className="w-6 h-6 text-purple-400" /> Phòng luyện Viết TOPIK II (Câu 51 • 52 • 53)
+          <PenTool className="w-6 h-6 text-purple-400" /> Phòng luyện Viết TOPIK II (Câu 51 • 52 • 53 • 54)
         </h1>
         <p className="text-sm text-slate-400 mt-1">
-          Chiến thuật đạt TOPIK 3: ăn chắc 15–20đ ở Câu 51–52 và 18–25đ ở Câu 53 mô tả biểu đồ (200–300 chữ).
+          Luyện điền câu, mô tả biểu đồ và viết bài nghị luận 600–700 ký tự.
         </p>
       </div>
 
@@ -66,7 +66,7 @@ export default function WritingStudioPage() {
                   </p>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 font-bold shrink-0">
-                  {item.result.estimatedScore}/{item.result.maxScore}đ
+                  {item.result.gradedBy === "rubric-local" ? "Kiểm tra hình thức" : item.result.estimatedScore + "/" + item.result.maxScore + "đ"}
                 </span>
               </div>
             ))}

@@ -38,6 +38,7 @@ export default function AnalyticsPage() {
 
     // Include writing submissions average in writing skill
     for (const wr of state.writingHistory) {
+      if (!wr.questionNumber || wr.result.gradedBy !== "gemini") continue;
       totals.writing.correct += wr.result.estimatedScore;
       totals.writing.total += wr.result.maxScore;
     }

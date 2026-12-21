@@ -1,4 +1,4 @@
-const CACHE_NAME = "topik180-pwa-v6";
+const CACHE_NAME = "topik180-pwa-v7";
 const PRECACHE_URLS = [
   "/manifest.json",
   "/icons/icon-64.png",
@@ -23,7 +23,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_NAME)
+            .filter((key) => key.startsWith("topik180-pwa-") && key !== CACHE_NAME)
             .map((key) => caches.delete(key))
         )
       )
@@ -37,8 +37,35 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Let the browser handle byte ranges for the seekable textbook recordings.
-  if (url.pathname.startsWith("/audio/seoul-1a/")) return;
+  if (url.pathname.startsWith("/audio/seoul-1a/")) {
+    event.respondWith((async () => {
+      const cache = await caches.open("topik180-lessons");
+      const saved = await cache.match(req.url);
+      if (!saved) return fetch(req);
+      const range = req.headers.get("range");
+      if (!range) return saved;
+      const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+      if (!match) return saved;
+      const blob = await saved.blob();
+      const start = match[1] ? Number(match[1]) : Math.max(0, blob.size - Number(match[2]));
+      const end = match[1] && match[2] ? Math.min(Number(match[2]), blob.size-1) : blob.size-1;
+      if (start > end) return new Response(null,{status:416,headers:{"Content-Range":"bytes */"+blob.size}});
+      return new Response(blob.slice(start, end+1), { status:206, headers:{
+        "Content-Type":"audio/mpeg", "Accept-Ranges":"bytes",
+        "Content-Length":String(end-start+1), "Content-Range":"bytes "+start+"-"+end+"/"+blob.size,
+      }});
+    })());
+    return;
+  }
+
+  if (req.mode === "navigate" && /^\/day\/\d+$/.test(url.pathname)) {
+    event.respondWith(fetch(req).catch(async () =>
+      (await caches.open("topik180-lessons")).match(url.pathname).then(async response =>
+        response || await caches.match(req) || Response.error()
+      )
+    ));
+    return;
+  }
 
   // Cache-first for /api/tts MP3 audio (full non-Range GETs only so Safari/Chrome media Range 206 never stalls)
   if (url.pathname === "/api/tts") {

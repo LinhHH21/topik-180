@@ -316,7 +316,7 @@ export function ReadingSection({
               </div>
               <div className="text-xs text-slate-400">
                 Ví dụ: <span className="korean-text text-slate-200">{selectedVocab.exampleKo}</span> —{" "}
-                {selectedVocab.exampleVi}
+                {selectedVocab.exampleVi || (selectedVocab.definitionVi && "Giải thích nghĩa · " + selectedVocab.definitionVi)}
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">

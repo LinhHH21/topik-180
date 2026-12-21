@@ -251,7 +251,7 @@ export default function SettingsPage() {
               className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
             >
               <option value="TOPIK_2">TOPIK 2 (Chắc chắn • 1–1.5h/ngày)</option>
-              <option value="TOPIK_3">TOPIK 3 (Bứt phá • 2–3h/ngày + Viết 51–53)</option>
+              <option value="TOPIK_3">TOPIK 3 (Bứt phá • 2–3h/ngày + Viết 51–54)</option>
             </select>
           </div>
 

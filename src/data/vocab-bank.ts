@@ -12,6 +12,7 @@ export interface RawVocabSeed {
   topic: string;
   exampleKo: string;
   exampleVi: string;
+  definitionVi?: string;
 }
 
 const CORE_VOCAB_BANK: RawVocabSeed[] = [
@@ -158,17 +159,24 @@ const CORE_VOCAB_BANK: RawVocabSeed[] = [
   { korean: "확인하다", pronunciation: "화긴하다", vietnamese: "Xác nhận, kiểm tra", pos: "verb", level: "TOPIK_3", topic: "Thủ tục", exampleKo: "제출하기 전에 맞춤법을 반드시 확인하십시오.", exampleVi: "Trước khi nộp bài hãy nhất định kiểm tra lỗi chính tả." },
 ];
 
+const translations: Record<string, [string, string]> = {
+  맑다: ["바닥이 보일 정도로 바닷물이 맑았다.", "Nước biển trong đến mức nhìn thấy cả đáy."],
+  안녕: ["지수야, 안녕?", "Chào Jisu!"],
+  한국: ["저는 한국에 살아요.", "Tôi sống ở Hàn Quốc."],
+};
+
 const NIKL_TOPIK_VOCAB: RawVocabSeed[] = (
   niklTopikRaw as [string, string, string, string, TopikLevel, string, string, string][]
-).map(([korean, pronunciation, vietnamese, pos, level, topic, exampleKo, exampleVi]) => ({
+).map(([korean, pronunciation, vietnamese, pos, level, topic, exampleKo, definition]) => ({
   korean,
   pronunciation: pronunciation || toPhoneticHangul(korean),
   vietnamese,
   pos,
   level,
   topic,
-  exampleKo,
-  exampleVi,
+  exampleKo: translations[korean]?.[0] ?? (exampleKo === korean + "." ? "오늘 ‘" + korean + "’이라는 단어를 배웠어요." : exampleKo),
+  exampleVi: translations[korean]?.[1] ?? (exampleKo === korean + "." ? "Hôm nay tôi học từ “" + korean + "”." : ""),
+  definitionVi: definition.endsWith("...") ? vietnamese : definition,
 }));
 
 function normalizeVocabPronunciation(korean: string, rawPron?: string): string {

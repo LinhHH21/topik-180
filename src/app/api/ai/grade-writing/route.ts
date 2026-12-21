@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import type { WritingGradeResult } from "@/types/curriculum";
-import { localRubricGrade } from "@/lib/writing-check";
+import { invalidWriting, localRubricGrade } from "@/lib/writing-check";
 
 interface GradeRequestBody {
   questionNumber: number;
@@ -17,10 +17,12 @@ export async function POST(req: Request) {
   let fallback: WritingGradeResult | undefined;
   try {
     const body = (await req.json()) as GradeRequestBody;
-    if (!body.userText || !body.userText.trim()) {
+    if (typeof body?.userText !== "string" || !body.userText.trim()) {
       return NextResponse.json({ error: "Vui lòng nhập bài viết tiếng Hàn." }, { status: 400 });
     }
 
+    const reason = invalidWriting(body.userText);
+    if (reason) return NextResponse.json({ error: reason }, { status: 400 });
     const local = localRubricGrade(body);
     fallback = local;
     if (local.corrections.some((c) => c.original === "Lặp nội dung")) return NextResponse.json(local);

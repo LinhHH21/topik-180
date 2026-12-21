@@ -7,7 +7,6 @@ export default defineConfig({
   timeout: 60_000,
   use: {
     baseURL,
-    browserName: "chromium",
     timezoneId: "Asia/Ho_Chi_Minh",
     serviceWorkers: "block",
     trace: "retain-on-failure",

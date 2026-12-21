@@ -211,7 +211,7 @@ interface StoreContextValue {
     level?: TopikLevel;
     exampleKo?: string;
     exampleVi?: string;
-  }) => VocabItem;
+  }) => Promise<VocabItem | null>;
   deleteCustomVocab: (vocabId: string) => void;
   queueVocabForSrs: (vocabId: string) => void;
   dueSrsIds: string[];
@@ -685,7 +685,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addCustomVocab = useCallback(
-    (input: {
+    async (input: {
       korean: string;
       vietnamese: string;
       pronunciation?: string;
@@ -693,8 +693,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       level?: TopikLevel;
       exampleKo?: string;
       exampleVi?: string;
-    }): VocabItem => {
-      const korean = input.korean.trim();
+    }): Promise<VocabItem | null> => {
+      const korean = input.korean.trim().normalize("NFC");
       const item: VocabItem = {
         id: `v-custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         dayNumber: 0,
@@ -707,26 +707,33 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         exampleVi: input.exampleVi?.trim() || input.vietnamese.trim(),
       };
       const nowIso = new Date().toISOString();
-      setState((prev) => ({
-        ...prev,
-        ...touchStudyActivity(prev),
-        customVocab: [item, ...(prev.customVocab ?? [])],
-        srs: {
-          ...prev.srs,
-          [item.id]: {
-            vocabId: item.id,
-            state: 0,
-            stability: 0,
-            difficulty: 5,
-            elapsedDays: 0,
-            scheduledDays: 0,
-            reps: 0,
-            lapses: 0,
-            dueAt: nowIso,
+      const saved = await setState((prev) => {
+        const key = (value: string) => value.trim().normalize("NFC").toLowerCase().replace(/\s+/g, " ");
+        const duplicate = prev.customVocab?.some((v) =>
+          key(v.korean) === key(korean) && key(v.vietnamese) === key(item.vietnamese)
+        );
+        if (duplicate) return prev;
+        return {
+          ...prev,
+          ...touchStudyActivity(prev),
+          customVocab: [item, ...(prev.customVocab ?? [])],
+          srs: {
+            ...prev.srs,
+            [item.id]: {
+              vocabId: item.id,
+              state: 0,
+              stability: 0,
+              difficulty: 5,
+              elapsedDays: 0,
+              scheduledDays: 0,
+              reps: 0,
+              lapses: 0,
+              dueAt: nowIso,
+            },
           },
-        },
-      }));
-      return item;
+        };
+      });
+      return saved.customVocab?.some((v) => v.id === item.id) ? item : null;
     },
     [setState]
   );
@@ -783,12 +790,33 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     await setState(() => backup, true);
   }, [setState]);
 
+  const [dueTime, refreshDue] = useState(Date.now);
+  useEffect(() => {
+    let next = Infinity;
+    const now = Date.now();
+    for (const card of Object.values(state.srs)) {
+      const due = Date.parse(card.dueAt);
+      if (due > now) next = Math.min(next, due);
+    }
+    const refresh = () => refreshDue(Date.now());
+    const timer = Number.isFinite(next) ? setTimeout(refresh, Math.min(next - now + 1, 2147483647)) : undefined;
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [state.srs, dueTime]);
+
   const dueSrsIds = useMemo(
-    () =>
-      Object.values(state.srs)
-        .filter((card) => isCardDue(card))
-        .map((c) => c.vocabId),
-    [state.srs]
+    () => {
+      const now = new Date(Math.max(dueTime, Date.now()));
+      return Object.values(state.srs)
+        .filter((card) => isCardDue(card, now))
+        .map((c) => c.vocabId);
+    },
+    [state.srs, dueTime]
   );
 
   const unresolvedMistakesCount = useMemo(

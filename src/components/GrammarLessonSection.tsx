@@ -89,7 +89,7 @@ function GrammarSandbox({ item }: { item: GrammarItem }) {
           value={word}
           onChange={(e) => setWord(e.target.value)}
           placeholder="Hoặc tự gõ 1 từ tiếng Hàn bất kỳ (vd: 학생, 먹다)..."
-          className="korean-text flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+          className="korean-text min-w-0 flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"
         />
       </div>
 

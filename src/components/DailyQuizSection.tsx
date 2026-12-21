@@ -29,9 +29,32 @@ export function DailyQuizSection({ dayNumber, questions: initial, isReviewDay }:
   const isReview = dayNumber < state.settings.currentDay;
   const [practiceOnly, setPracticeOnly] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const draftKey = "topik180_quiz_v1_" + dayNumber;
+  const signature = JSON.stringify(questions.map(q => [q.id, q.prompt, q.options]));
+  const [draft] = useState(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(draftKey) ?? "null");
+      if (saved?.signature === signature && Number.isFinite(saved.startedAt)) {
+        const answers: Record<string, string> = {};
+        for (const q of questions) {
+          const choice = saved.answers?.[q.id];
+          if (typeof choice === "string" && q.options?.includes(choice)) answers[q.id] = choice;
+        }
+        return { answers, startedAt: Math.min(Date.now(), saved.startedAt) };
+      }
+    } catch { /* Storage may be disabled. */ }
+    return { answers: {} as Record<string, string>, startedAt: Date.now() };
+  });
+  const [answers, setAnswers] = useState(draft.answers);
   const [result, setResult] = useState<TestAttemptRecord | null>(null);
-  const [startedAt, setStartedAt] = useState(() => Date.now());
+  const [startedAt, setStartedAt] = useState(draft.startedAt);
+
+  useEffect(() => {
+    try {
+      if (result || !Object.keys(answers).length) sessionStorage.removeItem(draftKey);
+      else sessionStorage.setItem(draftKey, JSON.stringify({ signature, answers, startedAt }));
+    } catch { /* Keep the quiz usable without storage. */ }
+  }, [answers, draftKey, result, signature, startedAt]);
 
   useEffect(() => {
     if (result) {

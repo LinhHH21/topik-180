@@ -1,5 +1,14 @@
 import type { WritingGradeResult } from "@/types/curriculum";
 
+export function invalidWriting(input: string) {
+  const text = input.normalize("NFC").trim();
+  if (!/[가-힣]/.test(text)) return "Hãy viết câu trả lời bằng tiếng Hàn.";
+  const content = text.replace(/[.!?。\s]+/gu, "");
+  if (/^(.+?)\1{2,}$/u.test(content))
+    return "Bài có nội dung lặp. Hãy sửa trước khi gửi lại.";
+  return null;
+}
+
 export function localRubricGrade(body: {
   questionNumber: number;
   userText: string;

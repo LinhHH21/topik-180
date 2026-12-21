@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef } from "react";
 import { CheckCircle2, Keyboard, Loader2, Sparkles, Volume2 } from "lucide-react";
 import type { WritingGradeResult, WritingPrompt } from "@/types/curriculum";
 import { playKoreanAudio } from "@/lib/audio";
 import { appendHangulJamo, backspaceHangul } from "@/lib/hangul-composer";
+import { invalidWriting } from "@/lib/writing-check";
 import { useStore } from "@/lib/store";
 import { VirtualKoreanKeyboard } from "@/components/VirtualKoreanKeyboard";
 
@@ -15,7 +16,14 @@ interface Props {
 
 export function WritingSection({ prompt, onComplete }: Props) {
   const { saveWritingSubmission } = useStore();
-  const [text, setText] = useState("");
+  const [text, updateText] = useState("");
+  const revision = useRef(0);
+  function setText(value: React.SetStateAction<string>) {
+    revision.current++;
+    updateText(value);
+    setError("");
+    setResult(null);
+  }
   const [showKeyboard, setShowKeyboard] = useState(false);
   const [showReference, setShowReference] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -34,7 +42,9 @@ export function WritingSection({ prompt, onComplete }: Props) {
   const [minChars,maxChars] = prompt.targetChars ?? [0,0];
 
   const handleGrade = async () => {
-    if (!text.trim()) return;
+    const reason = invalidWriting(text);
+    if (reason) return setError(reason);
+    const submittedRevision = revision.current;
     setLoading(true);
     setError("");
     try {
@@ -53,6 +63,7 @@ export function WritingSection({ prompt, onComplete }: Props) {
       });
       if (!resp.ok) throw new Error("Grade failed");
       const data = (await resp.json()) as WritingGradeResult;
+      if (submittedRevision !== revision.current) return;
       setResult(data);
       saveWritingSubmission({
         promptId: prompt.id,
@@ -62,7 +73,7 @@ export function WritingSection({ prompt, onComplete }: Props) {
       });
       onComplete?.();
     } catch {
-      setError("Không thể chấm bài lúc này. Vui lòng thử lại.");
+      if (submittedRevision === revision.current) setError("Không thể chấm bài lúc này. Vui lòng thử lại.");
     } finally {
       setLoading(false);
     }
@@ -210,7 +221,7 @@ export function WritingSection({ prompt, onComplete }: Props) {
           </button>
         </div>
 
-        {error && <p className="text-xs text-rose-400">{error}</p>}
+        {error && <p role="alert" className="text-xs text-rose-400">{error}</p>}
 
         {showReference && (
           <div className="rounded-xl bg-emerald-950/30 border border-emerald-500/30 p-4 space-y-2">

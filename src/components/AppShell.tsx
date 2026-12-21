@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -145,6 +145,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             return (
               <Link
                 key={item.href}
+                prefetch={false}
                 href={item.href}
                 className={cn(
                   "flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition",
@@ -229,6 +230,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <BookMarked className="w-4 h-4" />
           </button>
           <Link
+            prefetch={false}
             href="/dictionary"
             className="p-1.5 rounded-lg bg-slate-800 text-sky-300 hover:bg-slate-700"
             aria-label="Từ điển & Sổ từ SRS"
@@ -270,7 +272,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <main className="min-w-0 flex-1 md:pl-64 pb-24 md:pb-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          {children}
+          <Suspense fallback={<p role="status">Đang tải bài học…</p>}>{children}</Suspense>
         </div>
       </main>
 
@@ -340,6 +342,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           return (
             <Link
               key={item.href}
+              prefetch={false}
               href={item.href}
               className={cn(
                 "flex flex-col items-center gap-0.5 py-1 text-[11px] font-medium",

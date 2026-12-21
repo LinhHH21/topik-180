@@ -116,16 +116,21 @@ export default function DictionaryPage() {
     });
   }, [customVocab, levelFilter, normalizedQuery]);
 
-  const handleAddCustom = (e: React.FormEvent) => {
+  const handleAddCustom = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newKo.trim() || !newVi.trim()) return;
-    const added = addCustomVocab({
+    const added = await addCustomVocab({
       korean: newKo,
       vietnamese: newVi,
       level: newLevel,
       exampleKo: newExKo,
       exampleVi: newExVi,
     });
+    if (!added) {
+      setAddedToast("Từ này với cùng nghĩa đã có trong Sổ từ.");
+      setTimeout(() => setAddedToast(""), 3500);
+      return;
+    }
     setAddedToast(`Đã thêm "${added.korean}" vào Sổ từ & hàng đợi ôn SRS!`);
     setNewKo("");
     setNewVi("");
@@ -137,7 +142,7 @@ export default function DictionaryPage() {
   };
 
   const handleQueueBuiltInWord = (korean: string, vietnamese: string, level: TopikLevel, exampleKo: string, exampleVi: string) => {
-    const existing = vocabLookup.get(korean);
+    const existing = vocabLookup.get(korean) ?? customVocab.find(v=>v.korean===korean && v.vietnamese===vietnamese);
     if (existing) {
       queueVocabForSrs(existing.id);
     } else {

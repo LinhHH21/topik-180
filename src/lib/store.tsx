@@ -150,8 +150,14 @@ function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): 
     if (!positions[+key] || position.updatedAt > positions[+key].updatedAt) positions[+key] = position;
   }
 
+  const textbookParts = { ...local.textbookParts };
+  for (const [key, value] of Object.entries(remote.textbookParts ?? {})) {
+    if (!textbookParts[key] || value.updatedAt > textbookParts[key].updatedAt) textbookParts[key] = value;
+  }
+
   return {
     positions,
+    textbookParts,
     seoulCorrect: Array.from(new Set([...(local.seoulCorrect ?? []), ...(remote.seoulCorrect ?? [])])),
     settings: {
       ...local.settings,
@@ -182,6 +188,7 @@ interface StoreContextValue {
   syncNow: () => Promise<void>;
   updateSettings: (partial: Partial<UserSettings>) => void;
   rememberPosition: (day: number, position: Omit<StudyPosition, "updatedAt">) => void;
+  setTextbookPart: (key: string, done: boolean) => void;
   markSeoulCorrect: (track: number) => void;
   recordVocabReview: (vocabId: string, rating: ReviewRating) => void;
   markDayStep: (
@@ -463,9 +470,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const last = prev.positions?.[day];
       const next = { ...last, ...position, updatedAt: Date.now() };
       if (last && last.tab === next.tab && last.chunk === next.chunk &&
-          last.index === next.index && last.seoulTrack === next.seoulTrack) return prev;
+          last.index === next.index && last.seoulTrack === next.seoulTrack && last.textbookAudio === next.textbookAudio) return prev;
       return { ...prev, positions: { ...prev.positions, [day]: next } };
     });
+  }, [setState]);
+
+  const setTextbookPart = useCallback((key: string, done: boolean) => {
+    void setState(prev => ({
+      ...prev, textbookParts: { ...prev.textbookParts, [key]: { done, updatedAt: Date.now() } },
+    }));
   }, [setState]);
 
   const markSeoulCorrect = useCallback((track: number) => {
@@ -845,6 +858,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         updateSettings,
         rememberPosition,
         markSeoulCorrect,
+        setTextbookPart,
         recordVocabReview,
         markDayStep,
         setWritingMark,

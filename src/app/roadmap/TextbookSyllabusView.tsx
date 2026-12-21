@@ -1,12 +1,21 @@
 "use client";
 
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { getBooksForTrack, TEXTBOOK_TRACKS } from "@/data/textbook-syllabus";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import type { TextbookTrack } from "@/types/curriculum";
 
-export default function TextbookSyllabusView({ phaseFilter }: { phaseFilter: number }) {
+function SyllabusDetails({ title, className, children }: { title: ReactNode; className: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return <details className={className} onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary className="cursor-pointer font-semibold text-sky-300">{title}</summary>
+    {open && children}
+  </details>;
+}
+
+export default function TextbookSyllabusView({ phaseFilter, unlockPreview }: { phaseFilter: number; unlockPreview: boolean }) {
   const { state, updateSettings } = useStore();
   const activeTrack: TextbookTrack = state.settings.textbookTrack ?? "thth";
   const trackMeta = TEXTBOOK_TRACKS[activeTrack];
@@ -18,7 +27,7 @@ export default function TextbookSyllabusView({ phaseFilter }: { phaseFilter: num
     <div className="space-y-6">
       {/* Textbook Track Selector */}
       <div className="rounded-2xl bg-slate-900/70 border border-sky-500/30 p-5 space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
           {(["thth", "yonsei", "seoul"] as TextbookTrack[]).map((tr) => {
             const meta = TEXTBOOK_TRACKS[tr];
             const selected = activeTrack === tr;
@@ -26,6 +35,7 @@ export default function TextbookSyllabusView({ phaseFilter }: { phaseFilter: num
               <button
                 key={tr}
                 type="button"
+                aria-pressed={selected}
                 onClick={() => updateSettings({ textbookTrack: tr })}
                 className={cn(
                   "rounded-xl border p-4 text-left transition space-y-1.5",
@@ -34,7 +44,7 @@ export default function TextbookSyllabusView({ phaseFilter }: { phaseFilter: num
                     : "bg-slate-950/70 border-slate-800 hover:border-slate-600"
                 )}
               >
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-bold text-sm text-white">{meta.fullName}</span>
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-semibold shrink-0">
                     {meta.languageNote}
@@ -92,10 +102,7 @@ export default function TextbookSyllabusView({ phaseFilter }: { phaseFilter: num
             </div>
 
             {book.units.some((u) => u.scope) && (
-              <details className="rounded-xl border border-sky-500/25 bg-slate-950/70 p-3 text-xs">
-                <summary className="cursor-pointer font-bold text-sky-300 hover:text-sky-200">
-                  Xem bảng Scope &amp; Sequence đầy đủ của {book.bookTitle} ({book.units.length} bài/chương)
-                </summary>
+              <SyllabusDetails className="rounded-xl border border-sky-500/25 bg-slate-950/70 p-3 text-xs" title={<>Xem bảng Scope &amp; Sequence đầy đủ của {book.bookTitle} ({book.units.length} bài/chương)</>}>
                 <div className="mt-3 overflow-x-auto">
                   <table className="w-full min-w-[760px] text-left text-[11px] border-collapse">
                     <thead>
@@ -148,7 +155,7 @@ export default function TextbookSyllabusView({ phaseFilter }: { phaseFilter: num
                     </tbody>
                   </table>
                 </div>
-              </details>
+              </SyllabusDetails>
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -191,10 +198,7 @@ export default function TextbookSyllabusView({ phaseFilter }: { phaseFilter: num
                         Trọng tâm: {u.grammarFocus}
                       </div>
                       {u.scope && (
-                        <details className="pt-2 text-[11px] text-slate-300">
-                          <summary className="cursor-pointer font-semibold text-sky-300 hover:text-sky-200">
-                            Scope &amp; Sequence ({u.scope.subUnits.length} phần · Văn hóa)
-                          </summary>
+                        <SyllabusDetails className="pt-2 text-[11px] text-slate-300" title={<>Scope &amp; Sequence ({u.scope.subUnits.length} phần · Văn hóa)</>}>
                           <div className="mt-2 space-y-2 rounded-lg bg-slate-900/80 border border-slate-800 p-2.5 leading-relaxed">
                             <div>
                               <div className="font-semibold text-slate-200">Nội dung bài học:</div>
@@ -221,7 +225,7 @@ export default function TextbookSyllabusView({ phaseFilter }: { phaseFilter: num
                               {u.scope.cultureVi}
                             </div>
                           </div>
-                        </details>
+                        </SyllabusDetails>
                       )}
                     </div>
 
@@ -229,10 +233,11 @@ export default function TextbookSyllabusView({ phaseFilter }: { phaseFilter: num
                       {unitDays.map((d) => {
                         const done = Boolean(state.progress[d]?.completedAt);
                         const isToday = d === state.settings.currentDay;
+                        if (!unlockPreview && d > state.settings.currentDay) return <span key={d} className="px-2.5 py-1 text-xs text-slate-500">N{d} · Khóa</span>;
                         return (
                           <Link
                             key={d}
-                            href={`/day/${d}`}
+                            prefetch={false} href={`/day/${d}`}
                             className={cn(
                               "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition",
                               done

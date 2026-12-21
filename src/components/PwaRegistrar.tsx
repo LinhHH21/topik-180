@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Download, Share, X } from "lucide-react";
 
@@ -71,7 +72,7 @@ export function PwaRegistrar() {
     <div className="fixed bottom-16 md:bottom-5 right-4 left-4 md:left-auto md:w-96 z-40 rounded-2xl bg-slate-900/95 backdrop-blur-lg border border-indigo-500/40 shadow-2xl p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <img
+          <Image unoptimized
             src="/icons/icon-192.png?v=3d"
             alt="TOPIK 180 Logo"
             width={40}

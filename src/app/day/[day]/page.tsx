@@ -1,14 +1,19 @@
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getAllVocabLookup, getLessonByDay, getWeeklyReviewQuestions } from "@/data/curriculum";
 import type { VocabItem } from "@/types/curriculum";
 import DayStudyContent from "./DayStudyContent";
+
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return Array.from({ length: 180 }, (_, index) => ({ day: String(index + 1) }));
 }
 
 export default async function DayStudyPage({ params }: { params: Promise<{ day: string }> }) {
-  const lesson = getLessonByDay(Number((await params).day) || 1);
+  const { day } = await params;
+  if (!/^[1-9]\d{0,2}$/.test(day) || Number(day) > 180) notFound();
+  const lesson = getLessonByDay(Number(day));
   const lookup = getAllVocabLookup();
   const matches: Record<string, VocabItem> = {};
   const { sentences, passageKo } = lesson.reading;

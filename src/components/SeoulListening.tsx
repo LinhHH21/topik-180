@@ -12,21 +12,23 @@ import { cn } from "@/lib/utils";
 interface Props {
   dayNumber: number;
   initialTrack: number;
+  textbookAudio?: boolean;
   onPlay: () => void;
 }
 
 const control = "rounded-xl border border-slate-700 bg-slate-950 text-sm text-slate-100 p-2.5 hover:border-indigo-400 disabled:opacity-40";
 
-export function SeoulListening({ dayNumber, initialTrack, onPlay }: Props) {
+export function SeoulListening({ dayNumber, initialTrack, textbookAudio = false, onPlay }: Props) {
   const { state, rememberPosition, markSeoulCorrect } = useStore();
   const correct = new Set(state.seoulCorrect);
-  const selected = state.positions?.[dayNumber]?.seoulTrack ?? initialTrack;
+  const position = state.positions?.[dayNumber];
+  const selected = Boolean(position?.textbookAudio) === textbookAudio ? position?.seoulTrack ?? initialTrack : initialTrack;
   const item = SEOUL_TRACKS.find((t) => t.track === selected) ?? SEOUL_TRACKS[0];
   const group = SEOUL_GROUPS[item.unit];
   const [speed, setSpeed] = useState(1);
 
   function selectTrack(track: number) {
-    rememberPosition(dayNumber, { tab: "listening", seoulTrack: track });
+    rememberPosition(dayNumber, { tab: "listening", seoulTrack: track, textbookAudio });
   }
 
   return (

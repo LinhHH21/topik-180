@@ -11,6 +11,7 @@ export interface SeoulCompactRow {
   titleKo: string;
   grammarFocus: string;
   days: number;
+  audioRanges?: readonly (readonly [number, number])[];
   scope: TextbookScopeSequence;
 }
 
@@ -25,6 +26,7 @@ export const SEOUL_SYLLABUS_ROWS: SeoulCompactRow[] = [
     bookId: "seoul-1a", bookTitle: "Seoul National University Korean 1A (서울대 한국어 1A)", bookBadge: "TOPIK 1", phase: 1,
     unitNumber: 0, unitLabel: "Hangeul", titleVi: "Hangeul và phát âm cơ bản", titleKo: "한글 배우기",
     grammarFocus: "Nguyên âm cơ bản/kép, Phụ âm thường/bật hơi/căng, Patchim (받침)", days: 2,
+    audioRanges: [[2, 5], [6, 9]],
     scope: {
       subUnits: [
         "SB tr.31–38 · WB tr.18–25 · Track 02–05: Nguyên âm cơ bản, phụ âm thường & bật hơi",
@@ -40,6 +42,7 @@ export const SEOUL_SYLLABUS_ROWS: SeoulCompactRow[] = [
     bookId: "seoul-1a", bookTitle: "Seoul National University Korean 1A (서울대 한국어 1A)", bookBadge: "TOPIK 1", phase: 1,
     unitNumber: 1, unitLabel: "Bài 1", titleVi: "Chào hỏi & Giới thiệu", titleKo: "1과 안녕하세요?",
     grammarFocus: "N + 이에요/예요, N + 은/는, N + 입니다/입니까, N + 이/가 아닙니다", days: 3,
+    audioRanges: [[10, 12], [13, 15], [16, 19]],
     scope: {
       subUnits: [
         "SB tr.55–57 · WB tr.42–44 · Track 10–12: Chào hỏi & giới thiệu tên, quốc tịch",
@@ -56,6 +59,7 @@ export const SEOUL_SYLLABUS_ROWS: SeoulCompactRow[] = [
     bookId: "seoul-1a", bookTitle: "Seoul National University Korean 1A (서울대 한국어 1A)", bookBadge: "TOPIK 1", phase: 1,
     unitNumber: 2, unitLabel: "Bài 2", titleVi: "Đồ vật & Dụng cụ học tập", titleKo: "2과 이거는 뭐예요?",
     grammarFocus: "이거/그거/저거, N + 있어요/없어요, N + 주세요, N + 하고", days: 3,
+    audioRanges: [[20, 22], [23, 25], [26, 29]],
     scope: {
       subUnits: [
         "SB tr.73–76 · WB tr.56–58 · Track 20–22: Hỏi tên đồ vật & xác nhận có/không có",
@@ -64,14 +68,15 @@ export const SEOUL_SYLLABUS_ROWS: SeoulCompactRow[] = [
       ],
       functionsVi: "Hỏi tên đồ vật xung quanh, hỏi có hay không và yêu cầu mua/mượn đồ.",
       vocabFocus: "Đồ dùng (책, 사전, 볼펜, 연필, 지우개, 시계, 우산, 컴퓨터, 신문, 잡지).",
-      pronunciationNote: "Nối âm nhẹ và ngắt nhịp cụm 'N하고 N 주세요'.",
-      cultureVi: "Quán văn phòng phẩm, hiệu sách và cách gọi đồ lịch sự ở cửa hàng Hàn Quốc.",
+      pronunciationNote: "Cách phát âm 예 (trang 87).",
+      cultureVi: "Những đồ vật đặc trưng của Hàn Quốc.",
     },
   },
   {
     bookId: "seoul-1a", bookTitle: "Seoul National University Korean 1A (서울대 한국어 1A)", bookBadge: "TOPIK 1", phase: 1,
     unitNumber: 3, unitLabel: "Bài 3", titleVi: "Sinh hoạt & Học tập", titleKo: "3과 한국어를 공부해요",
     grammarFocus: "-아요/어요/해요, N + 을/를, N + 에서, 안 + V", days: 3,
+    audioRanges: [[30, 32], [33, 35], [36, 39]],
     scope: {
       subUnits: [
         "SB tr.93–95 · WB tr.88–90 · Track 30–32: Hỏi đáp hành động đang làm & tân ngữ 을/를",
@@ -81,13 +86,14 @@ export const SEOUL_SYLLABUS_ROWS: SeoulCompactRow[] = [
       functionsVi: "Nói về hoạt động học tập, sinh hoạt hằng ngày, địa điểm thực hiện và phủ định.",
       vocabFocus: "Động từ sinh hoạt (공부하다, 읽다, 먹다, 자다, 일하다, 운동하다, 가르치다), nơi chốn (학생 식당, 집, 도서관).",
       pronunciationNote: "Nối âm (연음) với tiểu từ tân ngữ 을/를 (책을 [채글], 밥을 [바블]).",
-      cultureVi: "Đời sống sinh viên và nhà ăn sinh viên (학생 식당) trong các trường đại học Hàn Quốc.",
+      cultureVi: "Văn hóa phòng (방) ở Hàn Quốc.",
     },
   },
   {
     bookId: "seoul-1a", bookTitle: "Seoul National University Korean 1A (서울대 한국어 1A)", bookBadge: "TOPIK 1", phase: 1,
     unitNumber: 4, unitLabel: "Bài 4", titleVi: "Địa điểm & Vị trí", titleKo: "4과 어디에 있어요?",
     grammarFocus: "여기/거기/저기, N + 에 있어요, N + 에 가요/와요, Vị trí (앞/뒤/옆/위/아래)", days: 3,
+    audioRanges: [[40, 42], [43, 45], [46, 49]],
     scope: {
       subUnits: [
         "SB tr.111–113 · WB tr.102–104 · Track 40–42: Hỏi địa danh nổi tiếng & hoạt động tại đó",
@@ -104,6 +110,7 @@ export const SEOUL_SYLLABUS_ROWS: SeoulCompactRow[] = [
     bookId: "seoul-1a", bookTitle: "Seoul National University Korean 1A (서울대 한국어 1A)", bookBadge: "TOPIK 1", phase: 1,
     unitNumber: 5, unitLabel: "Bài 5", titleVi: "Ngày tháng & Cuối tuần", titleKo: "5과 주말에 친구를 만났어요",
     grammarFocus: "Số Hán-Hàn (ngày/tháng), N + 에 (thời gian), -았/었어요, -고", days: 4,
+    audioRanges: [[50, 52], [53, 55], [56, 59]],
     scope: {
       subUnits: [
         "SB tr.129–131 · WB tr.134–136 · Track 50–52: Hỏi thứ, ngày tháng & lịch hẹn cuối tuần",
@@ -113,13 +120,14 @@ export const SEOUL_SYLLABUS_ROWS: SeoulCompactRow[] = [
       functionsVi: "Hỏi đáp ngày tháng, sinh nhật, thứ trong tuần và kể chuỗi hoạt động đã làm cuối tuần.",
       vocabFocus: "Thứ (월요일~일요일), tháng/ngày (월/일), động từ cuối tuần (만나다, 쇼핑하다, 쉬다, 시험).",
       pronunciationNote: "Đọc số Hán-Hàn ghép (십이, 십사, 십육 [심뉵]) và bẫy tháng 6 (유월), tháng 10 (시월).",
-      cultureVi: "Cách viết ngày tháng (Năm → Tháng → Ngày) và thói quen giải trí cuối tuần của giới trẻ Seoul.",
+      cultureVi: "Các ngày lễ truyền thống Hàn Quốc.",
     },
   },
   {
     bookId: "seoul-1a", bookTitle: "Seoul National University Korean 1A (서울대 한국어 1A)", bookBadge: "TOPIK 1", phase: 1,
     unitNumber: 6, unitLabel: "Bài 6", titleVi: "Gọi món & Mua sắm", titleKo: "6과 얼마예요?",
     grammarFocus: "Số thuần Hàn + đơn vị đếm (개/그릇/잔), -(으)세요, N + 도, Giá tiền (원)", days: 4,
+    audioRanges: [[60, 62], [63, 65], [66, 69]],
     scope: {
       subUnits: [
         "SB tr.147–149 · WB tr.148–150 · Track 60–62: Mời ngồi & gọi món ăn bằng số thuần Hàn",
@@ -128,14 +136,15 @@ export const SEOUL_SYLLABUS_ROWS: SeoulCompactRow[] = [
       ],
       functionsVi: "Gọi món tại nhà hàng, đếm số lượng bằng số thuần Hàn, hỏi giá và mua sắm đơn giản.",
       vocabFocus: "Món ăn & trái cây (비빔밥, 갈비탕, 수박, 사과, 오렌지, 아이스 커피), đơn vị đếm (그릇, 개, 잔), tiền Won.",
-      pronunciationNote: "Biến đổi rút gọn số thuần Hàn (한, 두, 세, 네, 스무) và đọc giá nghìn/vạn won.",
-      cultureVi: "Các món ăn phổ biến tại quán ăn Hàn Quốc và mệnh giá tiền giấy/tiền xu Hàn Quốc.",
+      pronunciationNote: "Lược âm ㅎ (trang 162).",
+      cultureVi: "Kimchi (김치).",
     },
   },
   {
     bookId: "seoul-1a", bookTitle: "Seoul National University Korean 1A (서울대 한국어 1A)", bookBadge: "TOPIK 1", phase: 1,
     unitNumber: 7, unitLabel: "Bài 7", titleVi: "Thời tiết & Bốn mùa", titleKo: "7과 날씨가 어떻습니까?",
     grammarFocus: "Bất quy tắc ㅂ (덥다→더워요), -지만, -ㅂ니다/습니다, -고 (liệt kê)", days: 4,
+    audioRanges: [[70, 72], [73, 75], [76, 79]],
     scope: {
       subUnits: [
         "SB tr.169–171 · WB tr.180–182 · Track 70–72: Miêu tả thời tiết & tương phản (-지만)",
@@ -145,23 +154,24 @@ export const SEOUL_SYLLABUS_ROWS: SeoulCompactRow[] = [
       functionsVi: "Hỏi đáp về thời tiết hôm nay/hôm qua, so sánh thời tiết giữa các nơi và nói hoạt động theo mùa.",
       vocabFocus: "Bốn mùa (봄, 여름, 가을, 겨울), thời tiết (덥다, 춥다, 맑다, 따뜻하다, 비, 눈), địa điểm (스키장, 바다).",
       pronunciationNote: "Bất quy tắc ㅂ (더워요, 추워요) và mũi hóa 십만 [심만].",
-      cultureVi: "Đặc trưng khí hậu bốn mùa Hàn Quốc và các hoạt động mùa đông/mùa hè (trượt tuyết, tắm biển Busan).",
+      cultureVi: "Các món ăn theo mùa ở Hàn Quốc.",
     },
   },
   {
     bookId: "seoul-1a", bookTitle: "Seoul National University Korean 1A (서울대 한국어 1A)", bookBadge: "TOPIK 1", phase: 1,
     unitNumber: 8, unitLabel: "Bài 8", titleVi: "Sở thích & Hẹn gặp", titleKo: "8과 영화 볼까요?",
     grammarFocus: "-(으)ㄹ까요?, Bất quy tắc ㄷ (걷다→걸어요), -네요, -아/어서 (trình tự)", days: 4,
+    audioRanges: [[80, 82], [83, 85], [86, 89]],
     scope: {
       subUnits: [
         "SB tr.189–191 · WB tr.194–196 · Track 80–82: Rủ bạn đi chơi (-(으)ㄹ까요?) & cách di chuyển",
         "SB tr.192–194 · WB tr.198–200 · Track 83–85: Bày tỏ cảm thán (-네요) & lên kế hoạch sông Hàn",
-        "SB tr.196–202 · WB tr.192 · Track 86–89: Luyện nghe từ chối/chốt lịch hẹn & vòm hóa 같이 [가치]",
+        "SB tr.196–202 · WB tr.192 · Track 86–89: Luyện nghe từ chối/chốt lịch hẹn & ngữ điệu câu đề nghị",
       ],
       functionsVi: "Đề nghị cùng làm gì, bàn bạc kế hoạch cuối tuần, bày tỏ ngạc nhiên và chốt lịch hẹn.",
       vocabFocus: "Giải trí (영화, 산책, 자전거, 등산, 노래방, 축구), tính từ/động từ (가깝다, 걷다, 타다, 많다).",
-      pronunciationNote: "Vòm hóa (구개음화) trong 같이 [가치]; bất quy tắc ㄷ trong 걸을까요 [거를까요].",
-      cultureVi: "Công viên sông Hàn (한강 공원), văn hóa leo núi cuối tuần và đi hát karaoke (노래방) của người Hàn.",
+      pronunciationNote: "Ngữ điệu câu đề nghị (trang 202).",
+      cultureVi: "Cách làm quen để hẹn hò ở Hàn Quốc.",
     },
   },
 

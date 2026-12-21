@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -37,19 +37,17 @@ const PHASES = [
 function RoadmapContent({ lessons }: Props) {
   const searchParams = useSearchParams();
   const viewParam = searchParams.get("view");
-  const [viewMode, setViewMode] = useState<"days" | "syllabus">(
-    viewParam === "syllabus" ? "syllabus" : "days"
-  );
+  const viewMode = viewParam === "syllabus" ? "syllabus" : "days";
+  function setViewMode(view: "syllabus" | "days") {
+    const url = new URL(window.location.href);
+    if (view === "days") url.searchParams.delete("view");
+    else url.searchParams.set("view", view);
+    window.history.pushState(null, "", url);
+  }
   const [phaseFilter, setPhaseFilter] = useState(0);
   const [unlockPreview, setUnlockPreview] = useState(true);
   const { state, completedDaysCount } = useStore();
   const [month, setMonth] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (viewParam === "syllabus") {
-      setViewMode("syllabus");
-    }
-  }, [viewParam]);
 
   const months = [1, 2, 3, 4, 5, 6].filter(m => !phaseFilter || Math.ceil(m / 2) === phaseFilter);
   const current = Math.ceil(state.settings.currentDay / 30);
@@ -66,7 +64,7 @@ function RoadmapContent({ lessons }: Props) {
             Lộ trình 180 ngày &amp; Giáo trình đồng hành
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            Kết hợp học song song giáo trình giấy/PDF (Tiếng Hàn Tổng Hợp 1–3, Yonsei 1-1 → 3-2 hoặc Seoul 1A → 3B) cùng 3.600 từ SRS &amp; luyện 4 kỹ năng mỗi ngày.
+            Kết hợp học song song giáo trình giấy/PDF (Tiếng Hàn Tổng Hợp 1–3, Yonsei 1-1 → 3-2 hoặc Seoul 1A → 3B) cùng {lessons.reduce((count, lesson) => count + lesson.vocabCount, 0).toLocaleString("vi-VN")} thẻ SRS &amp; luyện 4 kỹ năng mỗi ngày.
           </p>
         </div>
 
@@ -110,7 +108,7 @@ function RoadmapContent({ lessons }: Props) {
         <div className="h-2.5 rounded-full bg-slate-800 overflow-hidden">
           <div
             className="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all"
-            style={{ width: `${Math.max(2, percent)}%` }}
+            style={{ width: `${percent}%` }}
           />
         </div>
       </div>
@@ -134,8 +132,7 @@ function RoadmapContent({ lessons }: Props) {
           ))}
         </div>
 
-        {viewMode === "days" && (
-          <label className="inline-flex items-center gap-2 text-xs text-slate-300 bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl cursor-pointer select-none">
+        <label className="inline-flex items-center gap-2 text-xs text-slate-300 bg-slate-900 border border-slate-800 px-3 py-2 rounded-xl cursor-pointer select-none">
             <input
               type="checkbox"
               checked={unlockPreview}
@@ -143,12 +140,11 @@ function RoadmapContent({ lessons }: Props) {
               className="rounded accent-indigo-500"
             />
             Cho phép xem trước mọi ngày
-          </label>
-        )}
+        </label>
       </div>
 
       {/* ==================== VIEW 1: TEXTBOOK SYLLABUS VIEW ==================== */}
-      {viewMode === "syllabus" && <TextbookSyllabusView phaseFilter={phaseFilter} />}
+      {viewMode === "syllabus" && <TextbookSyllabusView phaseFilter={phaseFilter} unlockPreview={unlockPreview} />}
 
       {viewMode === "days" && (
         <div role="group" aria-label="Chọn tháng học" className="flex flex-wrap gap-2">

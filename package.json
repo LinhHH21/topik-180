@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
     "seed:local": "node scripts/generate_curriculum.mjs"
@@ -26,6 +26,7 @@
     "zod": "4.1.11"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "3.3.7",
     "@playwright/test": "1.62.1",
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.8",

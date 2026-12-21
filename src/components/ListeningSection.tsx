@@ -30,6 +30,7 @@ import { SeoulListening } from "@/components/SeoulListening";
 interface Props {
   dayNumber: number;
   seoulTrack: number;
+  textbookAudio?: boolean;
   wordWarmup?: ListeningWordWarmup[];
   dialogue: DialogueLine[];
   dictationSentences: { ko: string; vi: string }[];
@@ -106,6 +107,7 @@ function HighlightKeywords({ text, keywords }: { text: string; keywords: string[
 export function ListeningSection({
   dayNumber,
   seoulTrack,
+  textbookAudio,
   wordWarmup = [],
   dialogue,
   dictationSentences,
@@ -333,7 +335,7 @@ export function ListeningSection({
 
   return (
     <div className="space-y-6">
-      <SeoulListening dayNumber={dayNumber} initialTrack={seoulTrack} onPlay={stopAllAudioModes} />
+      <SeoulListening dayNumber={dayNumber} initialTrack={seoulTrack} textbookAudio={textbookAudio} onPlay={stopAllAudioModes} />
 
       {/* Beginner vs Challenge Mode Switcher */}
       <div className="rounded-2xl bg-sky-950/35 border border-sky-500/35 p-4 flex flex-wrap items-center justify-between gap-3">

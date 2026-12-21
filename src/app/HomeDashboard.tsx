@@ -165,6 +165,7 @@ export default function HomeDashboard({ lessons }: { lessons: LessonSummary[] })
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               Ngày {lesson.dayNumber} / 180: <span className="text-indigo-300">{lesson.topicVi}</span>
             </h1>
+            <Link href="/roadmap?view=syllabus" className="text-sm text-sky-300">Giáo trình đồng hành · {{ thth: "Tổng Hợp 1–3", yonsei: "Yonsei 1–3", seoul: "Seoul 1A–3B" }[state.settings.textbookTrack ?? "thth"]}</Link>
             <p className="korean-text text-base text-sky-300/90 font-medium">{lesson.topicKo}</p>
             <p className="text-sm text-slate-300">{lesson.summaryVi}</p>
             <div className="flex justify-between text-xs text-slate-300 pt-1">

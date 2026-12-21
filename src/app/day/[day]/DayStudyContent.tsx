@@ -17,7 +17,7 @@ import {
 import dynamic from "next/dynamic";
 import { lessonModules } from "@/lib/lesson-modules";
 import type { DailyLesson, VocabItem } from "@/types/curriculum";
-import { getTextbookMappingForDay, TEXTBOOK_TRACKS } from "@/data/textbook-syllabus";
+import { getTextbookMappingForDay } from "@/data/textbook-syllabus";
 import { useStore } from "@/lib/store";
 import type { TextbookTrack, StudyTab as TabId } from "@/types/curriculum";
 import { VocabFlashcardPlayer } from "@/components/VocabFlashcardPlayer";
@@ -43,7 +43,7 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
 
   const { dayNumber } = lesson;
 
-  const { state, hydrated, rememberPosition, markDayStep, updateSettings } = useStore();
+  const { state, hydrated, rememberPosition, markDayStep, setTextbookPart, updateSettings } = useStore();
   const prog = state.progress[dayNumber];
   const activeTrack: TextbookTrack = state.settings.textbookTrack ?? "thth";
   const textbookPlan = useMemo(
@@ -167,20 +167,37 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
           </Link>
         </div>
 
+        {!textbookPlan.unit.scope && (
+          <label className="block text-xs">
+            <input type="checkbox" className="mr-2"
+              checked={Boolean(state.textbookParts?.[`${textbookPlan.unit.id}-day-${dayNumber}`]?.done)}
+              onChange={event => setTextbookPart(`${textbookPlan.unit.id}-day-${dayNumber}`, event.target.checked)}
+            />Đã học phần sách hôm nay
+          </label>
+        )}
+        {textbookPlan.audioRange && (
+          <button type="button" className="text-sky-300 underline" onClick={() => {
+            rememberPosition(dayNumber, { tab: "listening", seoulTrack: textbookPlan.audioRange![0], textbookAudio: true });
+            selectTab("listening");
+          }}>Nghe audio giáo án hôm nay</button>
+        )}
         {textbookPlan.unit.scope && (
           <div className="rounded-xl bg-slate-950/80 border border-slate-800/90 p-3 space-y-2 text-[11px] text-slate-300">
             <div className="font-bold text-sky-300">
               Scope &amp; Sequence · {textbookPlan.unit.titleKo} ({textbookPlan.unit.scope.subUnits.length} tiết)
             </div>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1 list-disc pl-4 text-slate-200">
-              {textbookPlan.unit.scope.subUnits.map((s) => (
+              {textbookPlan.unit.scope.subUnits.map((s, index) => (
                 <li
                   key={s}
                   className={`korean-text ${
-                    textbookPlan.todaySubUnit === s ? "text-amber-300 font-bold" : ""
+                    textbookPlan.todaySubUnits.includes(s) ? "text-amber-300 font-bold" : ""
                   }`}
                 >
-                  {s}{textbookPlan.todaySubUnit === s ? " ← Hôm nay" : ""}
+                  <label><input type="checkbox" className="mr-2"
+                    checked={Boolean(state.textbookParts?.[`${textbookPlan.unit.id}-${index}`]?.done)}
+                    onChange={event => setTextbookPart(`${textbookPlan.unit.id}-${index}`, event.target.checked)}
+                  />{s}{textbookPlan.todaySubUnits.includes(s) ? " ← Hôm nay" : ""}</label>
                 </li>
               ))}
             </ul>
@@ -244,7 +261,8 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
           <ListeningSection
             key={dayNumber}
             dayNumber={dayNumber}
-            seoulTrack={lesson.listening.seoulTrack}
+            seoulTrack={textbookPlan.audioRange?.[0] ?? lesson.listening.seoulTrack}
+            textbookAudio={Boolean(textbookPlan.audioRange)}
             wordWarmup={lesson.listening.wordWarmup}
             dialogue={lesson.listening.dialogue}
             dictationSentences={lesson.listening.dictationSentences}

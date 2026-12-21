@@ -240,12 +240,14 @@ export type StudyTab = "vocab" | "grammar" | "listening" | "reading" | "speaking
 export interface StudyPosition {
   tab: StudyTab;
   seoulTrack?: number;
+  textbookAudio?: boolean;
   chunk?: "part1" | "part2" | "all";
   index?: number;
   updatedAt: number;
 }
 
 export interface LocalStoreState {
+  textbookParts?: Record<string, { done: boolean; updatedAt: number }>;
   seoulCorrect?: number[];
   positions?: Record<number, StudyPosition>;
   settings: UserSettings;

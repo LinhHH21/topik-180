@@ -29,7 +29,7 @@ export interface TextbookTrackMeta {
   languageNote: string;
   totalBooks: string;
   totalUnits: number;
-  daysPerUnit: number;
+  daysPerUnit: number | string;
 }
 
 export const TEXTBOOK_TRACKS: Record<TextbookTrack, TextbookTrackMeta> = {
@@ -57,11 +57,11 @@ export const TEXTBOOK_TRACKS: Record<TextbookTrack, TextbookTrackMeta> = {
     id: "seoul",
     shortName: "Giáo trình Seoul 1A → 3B",
     fullName: "Giáo trình ĐH Quốc gia Seoul (서울대 한국어 1A–3B · Bản 2013)",
-    subtitle: "6 cuốn / 53 bài kèm Scope & Sequence đầy đủ — Khớp 100% số trang & 88 track audio Seoul 1A trên web",
+    subtitle: "6 cuốn / 53 bài kèm Scope & Sequence đầy đủ — Kèm trang sách và 88 track audio Seoul 1A",
     languageNote: "Bản Anh – Hàn (2013)",
     totalBooks: "6 cuốn (1A, 1B, 2A, 2B, 3A, 3B)",
     totalUnits: 53,
-    daysPerUnit: 3,
+    daysPerUnit: "2–4",
   },
 };
 
@@ -239,7 +239,8 @@ export interface DayTextbookPlan {
   totalDaysInUnit: number;
   bookStepVi: string;
   webStepVi: string;
-  todaySubUnit?: string;
+  todaySubUnits: string[];
+  audioRange?: readonly [number, number];
   todayFocusLabel?: string;
 }
 
@@ -256,65 +257,62 @@ export function getTextbookMappingForDay(
 
   let bookStepVi = "";
   let webStepVi = "";
-  let todaySubUnit: string | undefined;
+  let todaySubUnits: string[] = [];
+  let audioRange: readonly [number, number] | undefined;
   let todayFocusLabel: string | undefined;
 
   if (unit.scope) {
     const { subUnits, functionsVi, vocabFocus, pronunciationNote, cultureVi } = unit.scope;
     const subCount = subUnits.length;
-    if (totalDaysInUnit === 6) {
-      if (dayInUnit <= subCount) {
-        todaySubUnit = subUnits[dayInUnit - 1];
-        todayFocusLabel = `Tiết ${dayInUnit}/${subCount}`;
-      } else if (dayInUnit === 5) {
-        todayFocusLabel = "Văn hóa (문화)";
-      } else {
-        todayFocusLabel = "Tổng ôn chương";
-      }
-    } else if (dayInUnit <= subCount) {
-      todaySubUnit = subUnits[dayInUnit - 1];
-      todayFocusLabel = `Phần ${dayInUnit}/${subCount}`;
+    const first = dayInUnit - 1;
+    const end = dayInUnit === totalDaysInUnit ? subCount : dayInUnit;
+    todaySubUnits = subUnits.slice(first, end);
+    if (todaySubUnits.length) {
+      const part = todaySubUnits.length > 1 ? `${dayInUnit}–${end}` : String(dayInUnit);
+      todayFocusLabel = `${track === "yonsei" ? "Tiết" : "Phần"} ${part}/${subCount}`;
     } else {
-      todayFocusLabel = "Tổng ôn & Văn hóa";
+      todayFocusLabel = track === "yonsei" && dayInUnit === 5 ? "Văn hóa (문화)" : "Tổng ôn chương";
+    }
+    if (unit.bookId === "seoul-1a") {
+      audioRange = SEOUL_SYLLABUS_ROWS[unit.unitNumber].audioRanges?.[first];
     }
 
     if (dayInUnit === 1) {
-      bookStepVi = `Học ${subUnits[0]} trong ${unit.bookTitle} và ôn nhóm từ vựng: ${vocabFocus}`;
-      webStepVi = `Cày 16 thẻ Flashcard SRS + Phản xạ Tai trên web (20p) để nắm từ vựng nền.`;
+      bookStepVi = `Học ${todaySubUnits[0]} trong ${unit.bookTitle} và ôn nhóm từ vựng: ${vocabFocus}`;
+      webStepVi = `Cày 16 thẻ Flashcard SRS + Phản xạ Tai trên web để nắm từ vựng nền.`;
     } else if (dayInUnit === 2 && totalDaysInUnit > 2) {
-      bookStepVi = `Học ${subUnits[Math.min(1, subCount - 1)]} và luyện cấu trúc trọng tâm (${unit.grammarFocus}) trong sách (15p).`;
-      webStepVi = `Mở tab Ngữ pháp + Patchim X-Ray + bài tập chia đuôi trên web (25p).`;
+      bookStepVi = `Học ${todaySubUnits[0]} và luyện cấu trúc trọng tâm (${unit.grammarFocus}) trong sách.`;
+      webStepVi = `Mở tab Ngữ pháp + Patchim X-Ray + bài tập chia đuôi trên web.`;
     } else if (dayInUnit === totalDaysInUnit) {
-      bookStepVi =
-        totalDaysInUnit <= 3
-          ? `Học ${subUnits[subCount - 1]} và đọc mục Văn hóa (${cultureVi}) để chốt ${unit.unitLabel} (15p).`
-          : `Tổng ôn ${unit.unitLabel} (${unit.titleKo}) và rà lỗi sai trong Workbook (10p).`;
+      bookStepVi = todaySubUnits.length
+        ? `Học ${todaySubUnits.join(" và ")}. Ôn lại bài và đọc mục Văn hóa (${cultureVi}).`
+        : `Tổng ôn ${unit.unitLabel} và rà lỗi sai trong Workbook.`;
       webStepVi = `Chốt tab Nói + Viết + Quiz cuối ngày đạt ≥ 80% để hoàn thành trọn ${unit.unitLabel}!`;
     } else if (dayInUnit === 3) {
-      bookStepVi = `Học ${subUnits[Math.min(2, subCount - 1)]} và chú ý quy tắc phát âm: ${pronunciationNote}`;
-      webStepVi = `Luyện tab Nghe (kho audio Seoul 1A + chép chính tả) & Nói Shadowing theo đúng biến âm (25p).`;
+      bookStepVi = `Học ${todaySubUnits[0]} và chú ý quy tắc phát âm: ${pronunciationNote}`;
+      webStepVi = `Luyện tab Nghe (kho audio Seoul 1A + chép chính tả) & Nói Shadowing theo đúng biến âm.`;
     } else if (dayInUnit === 4) {
-      bookStepVi = `Học ${subUnits[Math.min(3, subCount - 1)]} và thực hành mục tiêu giao tiếp: ${functionsVi}`;
-      webStepVi = `Làm tab Đọc từng câu + Hội thoại tình huống trên web để vận dụng trọn bài (25p).`;
+      bookStepVi = `Học ${todaySubUnits[0]} và thực hành mục tiêu giao tiếp: ${functionsVi}`;
+      webStepVi = `Làm tab Đọc từng câu + Hội thoại tình huống trên web để vận dụng trọn bài.`;
     } else {
       bookStepVi = `Đọc mục Văn hóa (문화) cuối ${unit.unitLabel}: ${cultureVi}`;
-      webStepVi = `Làm bài Đọc mở rộng + Luyện viết / Tự dịch Việt → Hàn trên web (25p).`;
+      webStepVi = `Làm bài Đọc mở rộng + Luyện viết / Tự dịch Việt → Hàn trên web.`;
     }
   } else if (dayInUnit === 1) {
-    bookStepVi = `Đọc mục Từ vựng & Hội thoại mở đầu của ${unit.unitLabel} (${unit.bookTitle}) trong 15 phút.`;
-    webStepVi = `Học 16 thẻ Flashcard SRS + Phản xạ Tai trên web (20p) để nhớ sâu ngay lập tức.`;
+    bookStepVi = `Đọc mục Từ vựng & Hội thoại mở đầu của ${unit.unitLabel} (${unit.bookTitle}).`;
+    webStepVi = `Học 16 thẻ Flashcard SRS + Phản xạ Tai trên web để nhớ sâu ngay lập tức.`;
   } else if (dayInUnit === 2) {
-    bookStepVi = `Đọc phần Ngữ pháp trọng tâm (${unit.grammarFocus}) trong sách và làm bài tập chia đuôi (15p).`;
-    webStepVi = `Mở tab Ngữ pháp + Patchim X-Ray + Sandbox ghép chữ trên web (25p).`;
+    bookStepVi = `Đọc phần Ngữ pháp trọng tâm (${unit.grammarFocus}) trong sách và làm bài tập chia đuôi.`;
+    webStepVi = `Mở tab Ngữ pháp + Patchim X-Ray + Sandbox ghép chữ trên web.`;
   } else if (dayInUnit === totalDaysInUnit) {
-    bookStepVi = `Đọc nhanh lại tổng kết ${unit.unitLabel} và rà soát lỗi sai trong sách bài tập (10p).`;
+    bookStepVi = `Đọc nhanh lại tổng kết ${unit.unitLabel} và rà soát lỗi sai trong sách bài tập.`;
     webStepVi = `Làm tab Nói (Shadowing) + Viết + Quiz cuối ngày đạt ≥ 80% để chốt trọn ${unit.unitLabel}!`;
   } else {
-    bookStepVi = `Luyện phần Nghe (file audio sách) & Bài đọc hiểu của ${unit.unitLabel} trong 15 phút.`;
-    webStepVi = `Làm tab Nghe (4 bước + chép chính tả) & Đọc từng câu trên web (25p).`;
+    bookStepVi = `Luyện phần Nghe (file audio sách) & Bài đọc hiểu của ${unit.unitLabel}.`;
+    webStepVi = `Làm tab Nghe (4 bước + chép chính tả) & Đọc từng câu trên web.`;
   }
 
-  return { unit, dayInUnit, totalDaysInUnit, bookStepVi, webStepVi, todaySubUnit, todayFocusLabel };
+  return { unit, dayInUnit, totalDaysInUnit, bookStepVi, webStepVi, todaySubUnits, todayFocusLabel, audioRange };
 }
 
 export function getBooksForTrack(track: TextbookTrack) {

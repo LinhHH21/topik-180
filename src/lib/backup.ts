@@ -17,9 +17,11 @@ const question = z.object({
 
 // Validate the entire export before replacing any local or synced progress.
 export const backupSchema: z.ZodType<LocalStoreState> = z.object({
+  textbookParts: z.record(z.string(), z.object({ done: z.boolean(), updatedAt: count })).optional(),
   seoulCorrect: z.array(seoulTrack).optional(),
   positions: z.record(z.string(), z.object({
     seoulTrack: seoulTrack.optional(),
+    textbookAudio: z.boolean().optional(),
     tab: z.enum(["vocab", "grammar", "listening", "reading", "speaking", "writing", "quiz"]),
     chunk: z.enum(["part1", "part2", "all"]).optional(),
     index: count.optional(),

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo, useRef, useState } from "react";
+import { preload } from "react-dom";
 import Link from "next/link";
 import {
   BookOpen,
@@ -25,7 +26,27 @@ type Entry = RawVocabSeed & { id?: string; search: string; romaja: string; keywo
 const pageSize = 8;
 type TabFilter = "vocab" | "grammar" | "custom";
 
+function DictionarySearch({ onSearch }: { onSearch: (value: string) => void }) {
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return (
+    <input
+      type="text"
+      aria-label="Tra từ điển"
+      onChange={event => {
+        const value = event.currentTarget.value;
+        clearTimeout(timer.current);
+        // Keep typing responsive and coalesce rapid edits, including Hangul composition.
+        timer.current = setTimeout(() => startTransition(() => onSearch(value)), 80);
+      }}
+      placeholder="Nhập tiếng Hàn (VD: 읽어요, 감사합니다), tiếng Việt (VD: thư viện, giảm giá) hoặc Romaja..."
+      className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-500 focus:outline-none text-sm text-white placeholder:text-slate-500"
+    />
+  );
+}
+
 export default function DictionaryPage() {
+  preload("/api/dictionary", { as: "fetch", crossOrigin: "anonymous" });
   const { state, addCustomVocab, deleteCustomVocab, queueVocabForSrs } = useStore();
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<TabFilter>("vocab");
@@ -236,13 +257,7 @@ export default function DictionaryPage() {
       <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 space-y-3">
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => { setQuery(e.target.value); setPage(0); }}
-            placeholder="Nhập tiếng Hàn (VD: 읽어요, 감사합니다), tiếng Việt (VD: thư viện, giảm giá) hoặc Romaja..."
-            className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-500 focus:outline-none text-sm text-white placeholder:text-slate-500"
-          />
+          <DictionarySearch onSearch={value => { setQuery(value); setPage(0); }} />
         </div>
 
         {/* Live Pronunciation Analyzer for ANY Korean text typed */}
@@ -449,7 +464,7 @@ export default function DictionaryPage() {
               return (
                 <div
                   key={`${v.level}-${v.korean}`}
-                  className="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 space-y-2"
+                  className="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 space-y-2 [content-visibility:auto] [contain-intrinsic-size:auto_190px]"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>

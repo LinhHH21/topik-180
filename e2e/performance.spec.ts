@@ -37,11 +37,11 @@ test("dictionary paging resets and search preserves Korean, Vietnamese and roman
   for (const term of ["학생", "học sinh", "haksaeng", "hakssaeng", "hak-ssaeng"]) {
     await input.fill(term);
     await expect(page.getByRole("button", { name: "Nghe 학생", exact: true })).toBeVisible();
+    await input.fill("zzzznotfound");
+    await expect(page.getByText(/Tìm thấy 0 từ khớp/)).toBeVisible();
   }
   await input.fill("");
   await expect(page.getByText(/Trang 1 \//)).toBeVisible();
-  await input.fill("zzzznotfound");
-  await expect(page.getByText(/Tìm thấy 0 từ khớp/)).toBeVisible();
 });
 
 test("full study history opens month six and retrieves only due cards", async ({ page }) => {

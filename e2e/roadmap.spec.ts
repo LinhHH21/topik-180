@@ -28,8 +28,13 @@ test("skipping ahead and repeating a card cannot complete a daily deck", async (
   await expect(page.getByText(/Thẻ 1 \/ 8/)).toBeVisible();
   await expect(page.getByText(/• Hiệp 2/)).toBeVisible();
   await grade();
+  await expect(page.getByText(/Thẻ 2 \/ 8/)).toBeVisible();
   await page.keyboard.press("ArrowLeft");
+  await expect(page.getByText(/Thẻ 1 \/ 8/)).toBeVisible();
   await grade();
+  // The unique count was already 2 before grading the same card again.
+  await expect.poll(async () => (await snapshot(page)).srs["v-d001-9"]?.reps).toBe(2);
+  await expect.poll(async () => (await snapshot(page)).positions?.[1]?.index).toBe(1);
   await expect(page.getByText(/Đã chấm 2\/16 thẻ/)).toBeVisible();
   await page.goto("/");
   await page.getByRole("link", { name: /Tiếp tục bài hôm nay/ }).click();

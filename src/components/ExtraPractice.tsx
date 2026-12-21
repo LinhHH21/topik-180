@@ -183,7 +183,7 @@ export function ContextPractice({ lesson }: { lesson: DailyLesson }) {
     .filter((v) => v.exampleVi && !v.exampleKo.includes("이라는 단어를 배웠어요"))
     .map((v) => ({ ko: v.exampleKo, vi: v.exampleVi }));
   const lines = [...lesson.listening.dialogue, ...lesson.reading.sentences, ...examples];
-  const tokens = (ko: string) => ko.match(/[가-힣]{2,}/g) ?? [];
+  const tokens = (ko: string): string[] => ko.match(/[가-힣]{2,}/g) ?? [];
   const pool = lines.filter((l) => tokens(l.ko).length);
   const [n, setN] = useState(0);
   const [choice, setChoice] = useState("");
@@ -191,8 +191,17 @@ export function ContextPractice({ lesson }: { lesson: DailyLesson }) {
   const line = pool[n];
   if (!line) return null;
   const words = tokens(line.ko);
-  const known = lesson.vocab.find((v) => line.ko.includes(v.korean) && v.korean.length > 1);
+  const particleRe =
+    /^(?:은|는|이|가|을|를|에|에서|에게|한테|께|께서|으로|로|와|과|하고|도|만|까지|부터|처럼|보다|마다|이나|나|의|들|들이|들은|들을|들의|들도|들에|들과|들에게|이에요|예요|입니다|입니까|이라서|라고|에도|에는|에서는|에서도)?$/;
+  const known =
+    lesson.vocab.find((v) => v.korean.length > 1 && words.includes(v.korean)) ??
+    lesson.vocab.find(
+      (v) =>
+        v.korean.length > 1 &&
+        words.some((tok) => tok.startsWith(v.korean) && particleRe.test(tok.slice(v.korean.length))),
+    );
   const word = known?.korean ?? words[(n + lesson.dayNumber) % words.length];
+  const blankedLine = line.ko.replace(new RegExp(`(^|[^가-힣])${word}`), "$1（    ）");
   const choices = Array.from(
     new Set([word, ...lines.flatMap((l) => tokens(l.ko)), ...lesson.vocab.map((v) => v.korean)]),
   )
@@ -207,7 +216,7 @@ export function ContextPractice({ lesson }: { lesson: DailyLesson }) {
         </span>
         <p className="text-sm text-slate-300">{line.vi}</p>
       </div>
-      <p className="text-xl korean-text">{line.ko.replace(word, "（    ）")}</p>
+      <p className="text-xl korean-text">{blankedLine}</p>
       <div className="flex flex-wrap gap-2">
         {choices.map((w) => (
           <button

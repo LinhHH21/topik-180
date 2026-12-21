@@ -228,6 +228,66 @@ function RoadmapContent({ lessons }: Props) {
                   />
                 </div>
 
+                {book.units.some((u) => u.scope) && (
+                  <details className="rounded-xl border border-sky-500/25 bg-slate-950/70 p-3 text-xs">
+                    <summary className="cursor-pointer font-bold text-sky-300 hover:text-sky-200">
+                      Xem bảng Scope &amp; Sequence đầy đủ của {book.bookTitle} ({book.units.length} chương)
+                    </summary>
+                    <div className="mt-3 overflow-x-auto">
+                      <table className="w-full min-w-[760px] text-left text-[11px] border-collapse">
+                        <thead>
+                          <tr className="border-b border-slate-800 text-slate-400">
+                            <th className="py-2 pr-3">Chương</th>
+                            <th className="py-2 pr-3">4 Tiết học (Contents)</th>
+                            <th className="py-2 pr-3">Chức năng giao tiếp</th>
+                            <th className="py-2 pr-3">Từ vựng &amp; Ngữ pháp</th>
+                            <th className="py-2">Phát âm &amp; Văn hóa (문화)</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-800/80 text-slate-300 align-top">
+                          {book.units.map((u) => (
+                            <tr key={`ss-${u.id}`}>
+                              <td className="py-2.5 pr-3 whitespace-nowrap">
+                                <div className="font-bold text-white">{u.unitLabel}</div>
+                                <div className="korean-text text-sky-300">{u.titleKo}</div>
+                                <div className="text-slate-400">Ngày {u.startDay}–{u.endDay}</div>
+                              </td>
+                              <td className="py-2.5 pr-3">
+                                <ul className="space-y-0.5 korean-text">
+                                  {u.scope?.subUnits.map((s) => (
+                                    <li key={s}>• {s}</li>
+                                  ))}
+                                </ul>
+                              </td>
+                              <td className="py-2.5 pr-3">{u.scope?.functionsVi}</td>
+                              <td className="py-2.5 pr-3 space-y-1">
+                                <div>
+                                  <strong className="text-amber-300">NP:</strong>{" "}
+                                  <span className="korean-text">{u.grammarFocus}</span>
+                                </div>
+                                <div>
+                                  <strong className="text-sky-300">TV:</strong>{" "}
+                                  <span className="korean-text">{u.scope?.vocabFocus}</span>
+                                </div>
+                              </td>
+                              <td className="py-2.5 space-y-1">
+                                <div>
+                                  <strong className="text-amber-200">Phát âm:</strong>{" "}
+                                  <span className="korean-text">{u.scope?.pronunciationNote}</span>
+                                </div>
+                                <div>
+                                  <strong className="text-purple-300">Văn hóa:</strong>{" "}
+                                  {u.scope?.cultureVi}
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </details>
+                )}
+
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                   {book.units.map((u) => {
                     const unitDays = Array.from(
@@ -267,6 +327,39 @@ function RoadmapContent({ lessons }: Props) {
                           <div className="text-[11px] text-amber-300/90 pt-1">
                             Trọng tâm: {u.grammarFocus}
                           </div>
+                          {u.scope && (
+                            <details className="pt-2 text-[11px] text-slate-300">
+                              <summary className="cursor-pointer font-semibold text-sky-300 hover:text-sky-200">
+                                Scope &amp; Sequence ({u.scope.subUnits.length} tiết · Văn hóa)
+                              </summary>
+                              <div className="mt-2 space-y-2 rounded-lg bg-slate-900/80 border border-slate-800 p-2.5 leading-relaxed">
+                                <div>
+                                  <div className="font-semibold text-slate-200">Nội dung tiết học:</div>
+                                  <ul className="list-disc pl-4 space-y-0.5 text-slate-300 mt-0.5">
+                                    {u.scope.subUnits.map((s) => (
+                                      <li key={s} className="korean-text">{s}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                                <div>
+                                  <span className="font-semibold text-emerald-300">Chức năng:</span>{" "}
+                                  {u.scope.functionsVi}
+                                </div>
+                                <div>
+                                  <span className="font-semibold text-sky-300">Từ vựng:</span>{" "}
+                                  <span className="korean-text">{u.scope.vocabFocus}</span>
+                                </div>
+                                <div>
+                                  <span className="font-semibold text-amber-300">Phát âm:</span>{" "}
+                                  <span className="korean-text">{u.scope.pronunciationNote}</span>
+                                </div>
+                                <div>
+                                  <span className="font-semibold text-purple-300">Văn hóa (문화):</span>{" "}
+                                  {u.scope.cultureVi}
+                                </div>
+                              </div>
+                            </details>
+                          )}
                         </div>
 
                         <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800/80">

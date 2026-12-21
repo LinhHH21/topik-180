@@ -25,7 +25,7 @@ interface CompactGrammar {
 const COMPACT_GRAMMAR_LIST: CompactGrammar[] = [
   // ==================== TOPIK 1 EXTENDED (20 patterns) ====================
   {
-    id: "g-t1-07",
+    id: "g-t1-27",
     pattern: "N + 은 / 는 (Tiểu từ chủ đề)",
     meaningVi: "Đánh dấu chủ đề câu / So sánh đối chiếu",
     quickSummaryVi: "Danh từ CÓ patchim gắn '은', KHÔNG patchim gắn '는'. Dùng khi giới thiệu chủ đề ('Còn tôi thì...').",
@@ -45,7 +45,7 @@ const COMPACT_GRAMMAR_LIST: CompactGrammar[] = [
     drillExplainVi: "'한국어' kết thúc bằng nguyên âm ㅓ (không patchim) nên dùng '는'.",
   },
   {
-    id: "g-t1-08",
+    id: "g-t1-28",
     pattern: "N + 이 / 가 (Tiểu từ chủ ngữ)",
     meaningVi: "Đánh dấu chủ ngữ hành động hoặc trạng thái",
     quickSummaryVi: "Danh từ CÓ patchim gắn '이', KHÔNG patchim gắn '가'. Đặc biệt đi với '있다/없다/아니다/되다'.",

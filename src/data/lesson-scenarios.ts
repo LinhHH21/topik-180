@@ -327,7 +327,7 @@ export const LESSON_SCENARIOS: Record<1 | 2 | 3, LessonScenario[]> = {
       speakingSentences: [
         { ko: "비빔밥 하나하고 물 한 잔 주세요.", vi: "Cho tôi một cơm trộn và một ly nước.", tipVi: "Đọc tự nhiên '한 잔 → [한잔]'." },
         { ko: "김치찌개가 조금 맵지만 맛있어요.", vi: "Canh kim chi hơi cay nhưng rất ngon.", tipVi: "Nối âm '맛있어요 → [마시써요]'." },
-        { ko: "여기 카드로 계산해도 될까요?", vi: "Ở đây thanh toán bằng thẻ được không ạ?", tipVi: "Căng hóa '될까요 → [될까요/될까요]'." },
+        { ko: "여기 카드로 계산해도 될까요?", vi: "Ở đây thanh toán bằng thẻ được không ạ?", tipVi: "Đọc dứt khoát âm căng '까' trong '될까요' và lên giọng nhẹ cuối câu hỏi." },
       ],
       writingSentence: { ko: "저는 점심에 비빔밥을 먹고 싶어요.", vi: "Bữa trưa tôi muốn ăn cơm trộn." },
     },
@@ -632,7 +632,7 @@ export const LESSON_SCENARIOS: Record<1 | 2 | 3, LessonScenario[]> = {
       speakingSentences: [
         { ko: "주말에는 보통 영화를 보거나 책을 읽어요.", vi: "Cuối tuần tôi thường xem phim hoặc đọc sách.", tipVi: "Nối âm '읽어요 → [일거요]'." },
         { ko: "한강 공원에서 자전거를 타면 기분이 상쾌해요.", vi: "Đạp xe ở công viên sông Hàn tâm trạng rất sảng khoái.", tipVi: "Bật hơi '타면', '상쾌해요'." },
-        { ko: "이번 주말에 시간 있으면 같이 등산할까요?", vi: "Cuối tuần này rảnh thì mình cùng leo núi nhé?", tipVi: "Căng hóa '할까요 → [할까요]'." },
+        { ko: "이번 주말에 시간 있으면 같이 등산할까요?", vi: "Cuối tuần này rảnh thì mình cùng leo núi nhé?", tipVi: "Vòm hóa '같이 → [가치]' và lên giọng nhẹ ở đuôi đề nghị '-할까요?'." },
       ],
       writingSentence: { ko: "주말에 공원에서 친구와 자전거를 타요.", vi: "Cuối tuần tôi đạp xe cùng bạn ở công viên." },
     },
@@ -880,7 +880,7 @@ export const LESSON_SCENARIOS: Record<1 | 2 | 3, LessonScenario[]> = {
       speakingSentences: [
         { ko: "어제 산 옷이 조금 커서 작은 사이즈로 교환하고 싶어요.", vi: "Áo mua hôm qua hơi rộng nên tôi muốn đổi size nhỏ hơn.", tipVi: "Nối âm '옷이 → [오시]', '작은 → [자근]'." },
         { ko: "영수증을 가지고 오면 환불해 드립니다.", vi: "Nếu mang hóa đơn tới chúng tôi sẽ hoàn tiền.", tipVi: "Nối âm '가지고 오면'." },
-        { ko: "회원에 가입하면 10% 추가 할인을 받을 수 있어요.", vi: "Đăng ký hội viên sẽ được giảm thêm 10%.", tipVi: "Nối âm '가입하면 → [가이파면]'." },
+        { ko: "회원에 가입하면 10% 추가 할인을 받을 수 있어요.", vi: "Đăng ký hội viên sẽ được giảm thêm 10%.", tipVi: "Bật hơi hóa '가입하면 → [가이파면]' (ㅂ + ㅎ → ㅍ)." },
       ],
       writingSentence: { ko: "사이즈가 안 맞아서 영수증을 가지고 교환하러 갔어요.", vi: "Vì không vừa size nên tôi mang hóa đơn đi đổi." },
     },
@@ -1002,7 +1002,7 @@ export const LESSON_SCENARIOS: Record<1 | 2 | 3, LessonScenario[]> = {
       speakingSentences: [
         { ko: "베트남으로 소포를 보내려면 요금이 얼마예요?", vi: "Nếu muốn gửi bưu kiện về Việt Nam thì phí bao nhiêu ạ?", tipVi: "Cấu trúc '-(으)려면'." },
         { ko: "여권하고 외국인 등록증을 가지고 왔습니다.", vi: "Tôi đã mang theo hộ chiếu và thẻ cư trú người nước ngoài.", tipVi: "Biến âm '등록증 → [등녹쯩]'." },
-        { ko: "모바일 뱅킹으로 수수료 없이 송금할 수 있어요.", vi: "Có thể chuyển khoản qua mobile banking mà không mất phí.", tipVi: "Nối âm '없이 → [업씨]'." },
+        { ko: "모바일 뱅킹으로 수수료 없이 송금할 수 있어요.", vi: "Có thể chuyển khoản qua mobile banking mà không mất phí.", tipVi: "Patchim đôi + căng hóa '없이 → [업씨]'." },
       ],
       writingSentence: { ko: "고향에 계신 부모님께 선물을 보내려고 우체국에 갔어요.", vi: "Tôi đã ra bưu điện để gửi quà cho bố mẹ ở quê." },
     },
@@ -1122,7 +1122,7 @@ export const LESSON_SCENARIOS: Record<1 | 2 | 3, LessonScenario[]> = {
         { ko: "연습하다 보니까 자신감이 생겼어요.", vi: "Cứ luyện mãi nên đã có sự tự tin." },
       ],
       speakingSentences: [
-        { ko: "회의 자료를 미리 확인해서 메일로 보내 드리겠습니다.", vi: "Tôi sẽ kiểm tra trước tài liệu họp rồi gửi qua email ạ.", tipVi: "Nối âm '확인해서 → [화기내서]'." },
+        { ko: "회의 자료를 미리 확인해서 메일로 보내 드리겠습니다.", vi: "Tôi sẽ kiểm tra trước tài liệu họp rồi gửi qua email ạ.", tipVi: "Nối âm '확인해서 → [화긴해서]' (nói nhanh chữ ㅎ đọc nhẹ)." },
         { ko: "궁금한 점이 있으시면 언제든지 문의해 주세요.", vi: "Nếu có điều gì thắc mắc xin cứ liên hệ bất cứ lúc nào ạ.", tipVi: "Nối âm '점이 → [저미]'." },
         { ko: "연습하다 보면 자연스럽게 잘하게 될 거예요.", vi: "Cứ luyện tập mãi thì tự nhiên sẽ làm giỏi thôi.", tipVi: "Cấu trúc '-다 보면'." },
       ],
@@ -1244,7 +1244,7 @@ export const LESSON_SCENARIOS: Record<1 | 2 | 3, LessonScenario[]> = {
         { ko: "토요일에 친구들을 집에 초대하기로 했어요.", vi: "Tôi đã quyết định mời bạn bè đến nhà thứ Bảy." },
       ],
       speakingSentences: [
-        { ko: "죄송하지만 이 표현 좀 다시 설명해 주실 수 있어요?", vi: "Xin lỗi, bạn có thể giải thích lại cách diễn đạt này được không?", tipVi: "Nối âm '설명해 → [설명해]'." },
+        { ko: "죄송하지만 이 표현 좀 다시 설명해 주실 수 있어요?", vi: "Xin lỗi, bạn có thể giải thích lại cách diễn đạt này được không?", tipVi: "Đọc mượt cụm kính ngữ '설명해 주실 수 있어요?'." },
         { ko: "가고 싶지만 선약이 있어서 다음에 꼭 참석할게요.", vi: "Tôi rất muốn đi nhưng có hẹn trước rồi, lần sau nhất định tham dự.", tipVi: "Nối âm '선약이 → [서냐기]'." },
         { ko: "도와주신 덕분에 일이 훨씬 빨리 끝났어요!", vi: "Nhờ bạn giúp mà công việc xong nhanh hơn hẳn!", tipVi: "Cấu trúc '-(으)ㄴ 덕분에'." },
       ],
@@ -1553,7 +1553,7 @@ export const LESSON_SCENARIOS: Record<1 | 2 | 3, LessonScenario[]> = {
         { ko: "독서는 어휘력을 넓히는 데 큰 도움이 된다.", vi: "Đọc sách giúp ích rất lớn trong việc mở rộng vốn từ." },
       ],
       speakingSentences: [
-        { ko: "전자책은 가방이 무겁지 않아서 이동 중에 읽기 편하다.", vi: "Sách điện tử không làm nặng cặp nên rất tiện đọc khi di chuyển.", tipVi: "Nối âm '읽기 → [일끼]'." },
+        { ko: "전자책은 가방이 무겁지 않아서 이동 중에 읽기 편하다.", vi: "Sách điện tử không làm nặng cặp nên rất tiện đọc khi di chuyển.", tipVi: "Patchim đôi + căng hóa '읽기 → [일끼]' (ㄺ trước ㄱ đọc ㄹ + ㄲ)." },
         { ko: "화면을 오래 보면 눈이 피로해지기 쉽다.", vi: "Nhìn màn hình lâu thì mắt rất dễ bị mỏi.", tipVi: "Cấu trúc '-기 쉽다'." },
         { ko: "하루 10분이라도 꾸준히 읽는 습관을 들이는 것이 좋다.", vi: "Nên tập thói quen đọc đều dù chỉ 10 phút mỗi ngày.", tipVi: "Nối âm '들이는 → [드리는]'." },
       ],
@@ -1614,7 +1614,7 @@ export const LESSON_SCENARIOS: Record<1 | 2 | 3, LessonScenario[]> = {
         { ko: "가족 형태의 변화가 소비 시장에 영향을 미친다.", vi: "Sự thay đổi mô hình gia đình tác động đến thị trường tiêu dùng." },
       ],
       speakingSentences: [
-        { ko: "최근 1인 가구가 늘어나는 경향이 뚜렷하다.", vi: "Gần đây xu hướng tăng hộ gia đình 1 người rất rõ rệt.", tipVi: "Nối âm '뚜렷하다 → [뚜려타다]'." },
+        { ko: "최근 1인 가구가 늘어나는 경향이 뚜렷하다.", vi: "Gần đây xu hướng tăng hộ gia đình 1 người rất rõ rệt.", tipVi: "Bật hơi hóa '뚜렷하다 → [뚜려타다]' (ㅅ/ㄷ + ㅎ → ㅌ)." },
         { ko: "소포장 제품 덕분에 음식물 쓰레기를 줄일 수 있다.", vi: "Nhờ sản phẩm đóng gói nhỏ có thể giảm rác thực phẩm.", tipVi: "Nối âm '줄일 → [주릴]'." },
         { ko: "기업들은 1인 맞춤형 서비스를 적극 개발하고 있다.", vi: "Các doanh nghiệp đang tích cực phát triển dịch vụ cho cá nhân.", tipVi: "Nối âm '기업들은 → [기업뜨른]'." },
       ],
@@ -1676,7 +1676,7 @@ export const LESSON_SCENARIOS: Record<1 | 2 | 3, LessonScenario[]> = {
       ],
       speakingSentences: [
         { ko: "일회용 컵 대신 개인 텀블러를 사용하는 사람이 늘었다.", vi: "Số người dùng bình cá nhân thay cốc một lần đã tăng.", tipVi: "Nối âm '늘었다 → [느럳따]'." },
-        { ko: "환경도 지키고 비용도 절약할 수 있어서 효과적이다.", vi: "Vừa bảo vệ môi trường vừa tiết kiệm chi phí nên rất hiệu quả.", tipVi: "Nối âm '절약할 → [저랴칼]'." },
+        { ko: "환경도 지키고 비용도 절약할 수 있어서 효과적이다.", vi: "Vừa bảo vệ môi trường vừa tiết kiệm chi phí nên rất hiệu quả.", tipVi: "Nối âm & bật hơi hóa '절약할 → [저랴칼]' (ㄱ + ㅎ → ㅋ)." },
         { ko: "앞으로도 친환경 소비 경향은 지속될 것으로 보인다.", vi: "Xu hướng tiêu dùng xanh dự kiến sẽ tiếp diễn.", tipVi: "Căng hóa '지속될 → [지속뙬]'." },
       ],
       writingSentence: { ko: "개인 텀블러를 사용하면 쓰레기를 줄일 수 있을 뿐만 아니라 할인 혜택도 받을 수 있다.", vi: "Dùng bình cá nhân không chỉ giảm rác thải mà còn nhận được ưu đãi giảm giá." },
@@ -1736,7 +1736,7 @@ export const LESSON_SCENARIOS: Record<1 | 2 | 3, LessonScenario[]> = {
         { ko: "철저히 준비하면 합격 가능성이 높아지기 마련이다.", vi: "Chuẩn bị kỹ lưỡng thì khả năng đỗ ắt hẳn sẽ cao lên." },
       ],
       speakingSentences: [
-        { ko: "목표를 세우면 끝까지 꾸준히 실천하는 것이 저의 강점입니다.", vi: "Lập mục tiêu rồi kiên trì thực hiện tới cùng là điểm mạnh của tôi.", tipVi: "Nối âm '끝까지 → [끋까지]'." },
+        { ko: "목표를 세우면 끝까지 꾸준히 실천하는 것이 저의 강점입니다.", vi: "Lập mục tiêu rồi kiên trì thực hiện tới cùng là điểm mạnh của tôi.", tipVi: "7 âm đại diện patchim '끝까지 → [끋까지]' (ㅌ cuối âm tiết → ㄷ)." },
         { ko: "앞으로 귀사의 발전에 기여할 수 있도록 최선을 다하겠습니다.", vi: "Tôi sẽ nỗ lực hết sức để đóng góp vào sự phát triển của quý công ty.", tipVi: "Mẫu câu phỏng vấn cực ăn điểm!" },
         { ko: "실패를 두려워하지 않고 적극적으로 도전하는 편입니다.", vi: "Tôi thuộc kiểu không sợ thất bại và chủ động thử thách.", tipVi: "Nối âm '적극적으로 → [적끅쩌그로]'." },
       ],
@@ -1798,7 +1798,7 @@ export const LESSON_SCENARIOS: Record<1 | 2 | 3, LessonScenario[]> = {
       ],
       speakingSentences: [
         { ko: "수면 부족은 집중력 저하를 초래할 수 있다.", vi: "Thiếu ngủ có thể dẫn đến suy giảm sự tập trung.", tipVi: "Biến âm '집중력 → [집쭝녁]'." },
-        { ko: "반복해서 복습할수록 기억이 훨씬 오래 남는다.", vi: "Càng ôn lặp lại nhiều thì ký ức càng đọng lại lâu hơn.", tipVi: "Cấu trúc '-(으)ㄹ수록' + biến âm '남는다 → [남는다]'." },
+        { ko: "반복해서 복습할수록 기억이 훨씬 오래 남는다.", vi: "Càng ôn lặp lại nhiều thì ký ức càng đọng lại lâu hơn.", tipVi: "Cấu trúc '-(으)ㄹ수록' + bật hơi hóa '반복해서 → [반보캐서]'." },
         { ko: "뇌는 잠을 자는 동안 낮에 배운 정보를 정리한다.", vi: "Trong lúc ngủ não bộ sắp xếp thông tin đã học ban ngày.", tipVi: "Cấu trúc '-는 동안'." },
       ],
       writingSentence: { ko: "충분한 수면을 유지하는 것이 기억력 향상에 큰 도움이 된다.", vi: "Duy trì giấc ngủ đầy đủ giúp ích rất lớn cho việc nâng cao trí nhớ." },
@@ -1858,7 +1858,7 @@ export const LESSON_SCENARIOS: Record<1 | 2 | 3, LessonScenario[]> = {
         { ko: "주도적인 학습 태도를 유지하는 것이 중요하다.", vi: "Duy trì thái độ học tập chủ động rất quan trọng." },
       ],
       speakingSentences: [
-        { ko: "인공지능 덕분에 독학하는 사람도 실시간 피드백을 받을 수 있다.", vi: "Nhờ AI mà người tự học cũng nhận được phản hồi tức thì.", tipVi: "Nối âm '독학하는 → [도카카는]'." },
+        { ko: "인공지능 덕분에 독학하는 사람도 실시간 피드백을 받을 수 있다.", vi: "Nhờ AI mà người tự học cũng nhận được phản hồi tức thì.", tipVi: "Bật hơi hóa '독학하는 → [도카카는]' (ㄱ + ㅎ → ㅋ)." },
         { ko: "기술에 지나치게 의존하지 말고 스스로 생각하는 힘을 길러야 한다.", vi: "Đừng quá phụ thuộc vào công nghệ mà hãy rèn năng lực tự tư duy.", tipVi: "Nối âm '힘을 → [히믈]'." },
         { ko: "매일 꾸준히 실천한다면 180일 목표를 반드시 달성할 수 있다.", vi: "Nếu thực hành đều đặn mỗi ngày thì chắc chắn đạt mục tiêu 180 ngày.", tipVi: "Đọc chắc '반드시 달성할 수 있다'." },
       ],

@@ -90,7 +90,7 @@ export const CONFUSED_PAIRS: ConfusedPairGuide[] = [
     items: [
       { ko: "가다", romaja: "ga-da", viCue: "Đi (nhẹ)" },
       { ko: "카메라", romaja: "ka-me-ra", viCue: "Máy ảnh (bật hơi)" },
-      { ko: "까페", romaja: "kka-pe", viCue: "Căng họng" },
+      { ko: "까치", romaja: "kka-chi", viCue: "Chim ác là (căng họng)" },
     ],
   },
   {

@@ -77,7 +77,21 @@ export function ReadingSection({
     }
   };
 
-  const warmupVocab = vocab.slice(0, 4);
+  const warmupVocab = useMemo(() => {
+    const picked: VocabItem[] = [];
+    const seen = new Set<string>();
+    const add = (v: VocabItem) => {
+      if (picked.length >= 4 || seen.has(v.korean)) return;
+      seen.add(v.korean);
+      picked.push(v);
+    };
+    for (const v of vocab) {
+      if (v.korean.length > 1 && passageKo.includes(v.korean)) add(v);
+    }
+    for (const v of Object.values(matches)) add(v);
+    for (const v of vocab) add(v);
+    return picked;
+  }, [vocab, passageKo, matches]);
 
   useEffect(() => {
     prefetchKoreanAudio([

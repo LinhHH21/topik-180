@@ -159,25 +159,81 @@ const CORE_VOCAB_BANK: RawVocabSeed[] = [
   { korean: "확인하다", pronunciation: "화긴하다", vietnamese: "Xác nhận, kiểm tra", pos: "verb", level: "TOPIK_3", topic: "Thủ tục", exampleKo: "제출하기 전에 맞춤법을 반드시 확인하십시오.", exampleVi: "Trước khi nộp bài hãy nhất định kiểm tra lỗi chính tả." },
 ];
 
+const vietnameseOverrides: Record<string, string> = {
+  팔십: "tám mươi (Hán-Hàn)",
+  찌개: "canh hầm đặc (jjigae)",
+  시설: "công trình, trang thiết bị, cơ sở vật chất",
+  전문: "chuyên môn, chuyên trách",
+  맨: "(trên, trong, ngoài, cuối...) cùng, (trước) nhất, đầu tiên",
+  그다지: "(không)... lắm, (không)... đến nỗi, (không)... đến mức",
+  서른: "ba mươi (thuần Hàn)",
+  삼십: "ba mươi (Hán-Hàn)",
+  예순: "sáu mươi (thuần Hàn)",
+  육십: "sáu mươi (Hán-Hàn)",
+  일흔: "bảy mươi (thuần Hàn)",
+  칠십: "bảy mươi (Hán-Hàn)",
+  어떤: "nào, như thế nào (định từ + danh từ)",
+  어떻다: "như thế nào (tính từ)",
+  저거: "cái kia (khẩu ngữ)",
+  저것: "cái kia, cái nọ",
+  오랜만: "lâu rồi mới gặp lại (dạng gọn)",
+  오래간만: "lâu rồi mới gặp lại",
+  주변: "xung quanh, khu vực lân cận",
+  주위: "xung quanh, môi trường xung quanh",
+};
+
 const translations: Record<string, [string, string]> = {
   맑다: ["바닥이 보일 정도로 바닷물이 맑았다.", "Nước biển trong đến mức nhìn thấy cả đáy."],
   안녕: ["지수야, 안녕?", "Chào Jisu!"],
   한국: ["저는 한국에 살아요.", "Tôi sống ở Hàn Quốc."],
+  한강: ["주말에 친구와 한강 공원에서 산책해요.", "Cuối tuần tôi đi dạo ở công viên sông Hàn cùng bạn."],
+  크리스마스: ["크리스마스에 가족과 함께 저녁을 먹어요.", "Vào lễ Giáng sinh tôi ăn tối cùng gia đình."],
+  영국: ["제 친구는 영국에서 왔어요.", "Bạn tôi đến từ nước Anh."],
+  러시아: ["러시아는 겨울에 눈이 많이 와요.", "Nước Nga có rất nhiều tuyết vào mùa đông."],
+  남대문: ["주말에 남대문 시장에서 선물을 샀어요.", "Cuối tuần tôi đã mua quà ở chợ Namdaemun."],
+  독일: ["언니는 독일에서 유학하고 있어요.", "Chị gái tôi đang du học ở Đức."],
+  미국: ["내년에 미국으로 출장을 갈 거예요.", "Năm sau tôi sẽ đi công tác sang Mỹ."],
+  부산: ["이번 여름휴가에 부산 바다에 가고 싶어요.", "Kỳ nghỉ hè này tôi muốn đi biển Busan."],
+  인천: ["인천 공항에서 비행기를 탔어요.", "Tôi đã lên máy bay ở sân bay Incheon."],
+  일본: ["지난달에 친구들과 일본 여행을 다녀왔어요.", "Tháng trước tôi đã đi du lịch Nhật Bản cùng bạn bè."],
+  제주도: ["제주도는 경치가 아름다워서 인기가 많아요.", "Đảo Jeju phong cảnh đẹp nên rất được yêu thích."],
+  중국: ["중국 음식을 좋아해서 자주 먹어요.", "Tôi thích đồ ăn Trung Quốc nên ăn rất thường xuyên."],
+  캐나다: ["캐나다는 가을 단풍이 아주 유명해요.", "Canada rất nổi tiếng với lá phong mùa thu."],
+  프랑스: ["프랑스 파리에 꼭 한번 가 보고 싶어요.", "Tôi nhất định muốn đến Paris, Pháp một lần."],
+  설날: ["한국 사람들은 설날에 떡국을 먹어요.", "Người Hàn ăn canh bánh gạo vào dịp Tết Nguyên Đán."],
+  광주: ["이번 주말에 기차를 타고 광주에 갈 예정이에요.", "Cuối tuần này tôi dự định đi tàu hỏa đến Gwangju."],
+  남산: ["남산 타워에서 서울의 야경을 구경했어요.", "Tôi đã ngắm cảnh đêm Seoul từ tháp Namsan."],
+  대구: ["대구는 여름에 날씨가 아주 더운 편이에요.", "Thời tiết ở Daegu vào mùa hè thuộc kiểu rất nóng."],
+  대전: ["서울에서 대전까지 기차로 한 시간쯤 걸려요.", "Từ Seoul đến Daejeon đi tàu mất khoảng một tiếng."],
+  동대문: ["동대문에는 밤늦게까지 여는 옷 가게가 많아요.", "Ở Dongdaemun có nhiều cửa hàng quần áo mở đến khuya."],
+  울산: ["울산에는 큰 공장과 회사가 많이 있어요.", "Ở Ulsan có nhiều nhà máy và công ty lớn."],
+  추석: ["추석 연휴에 고향에 내려가서 가족을 만나요.", "Vào kỳ nghỉ Trung Thu tôi về quê gặp gia đình."],
+  말레이시아: ["말레이시아는 다양한 문화가 공존하는 나라예요.", "Malaysia là đất nước có nhiều nền văn hóa cùng tồn tại."],
+  몽골: ["몽골의 넓은 초원에서 별을 보고 싶어요.", "Tôi muốn ngắm sao trên thảo nguyên rộng lớn ở Mông Cổ."],
+  인도네시아: ["인도네시아에서 온 친구와 한국어를 같이 공부해요.", "Tôi học tiếng Hàn cùng một người bạn đến từ Indonesia."],
+  태국: ["겨울에 따뜻한 태국으로 여행을 떠났어요.", "Vào mùa đông tôi đã đi du lịch đến Thái Lan ấm áp."],
+  대한민국: ["대한민국의 수도는 서울이다.", "Thủ đô của Đại Hàn Dân Quốc là Seoul."],
+  아시아: ["최근 아시아 국가 간의 문화 교류가 활발해졌다.", "Gần đây giao lưu văn hóa giữa các nước châu Á trở nên sôi nổi."],
+  아프리카: ["아프리카에는 다양한 자연환경과 야생 동물이 존재한다.", "Châu Phi có môi trường tự nhiên và động vật hoang dã rất đa dạng."],
+  유럽: ["대학생들은 방학 동안 유럽 배낭여행을 계획하는 경우가 많다.", "Sinh viên đại học thường lập kế hoạch du lịch bụi châu Âu trong kỳ nghỉ."],
 };
 
 const NIKL_TOPIK_VOCAB: RawVocabSeed[] = (
   niklTopikRaw as [string, string, string, string, TopikLevel, string, string, string][]
-).map(([korean, pronunciation, vietnamese, pos, level, topic, exampleKo, definition]) => ({
-  korean,
-  pronunciation: pronunciation || toPhoneticHangul(korean),
-  vietnamese,
-  pos,
-  level,
-  topic,
-  exampleKo: translations[korean]?.[0] ?? (exampleKo === korean + "." ? "오늘 ‘" + korean + "’이라는 단어를 배웠어요." : exampleKo),
-  exampleVi: translations[korean]?.[1] ?? (exampleKo === korean + "." ? "Hôm nay tôi học từ “" + korean + "”." : ""),
-  definitionVi: definition.endsWith("...") ? vietnamese : definition,
-}));
+).map(([korean, pronunciation, vietnamese, pos, level, topic, exampleKo, definition]) => {
+  const cleanVi = vietnameseOverrides[korean] ?? vietnamese;
+  return {
+    korean,
+    pronunciation: pronunciation || toPhoneticHangul(korean),
+    vietnamese: cleanVi,
+    pos,
+    level,
+    topic,
+    exampleKo: translations[korean]?.[0] ?? (exampleKo === korean + "." ? "오늘 ‘" + korean + "’이라는 단어를 배웠어요." : exampleKo),
+    exampleVi: translations[korean]?.[1] ?? (exampleKo === korean + "." ? "Hôm nay tôi học từ “" + korean + "”." : ""),
+    definitionVi: definition.endsWith("...") ? cleanVi : definition,
+  };
+});
 
 function normalizeVocabPronunciation(korean: string, rawPron?: string): string {
   const cleaned = (rawPron ?? "").replace(/\s*\([^)]*\)/g, "").trim();
@@ -201,5 +257,6 @@ export const VOCAB_BANK: RawVocabSeed[] = [
   })
   .map((item) => ({
     ...item,
+    vietnamese: vietnameseOverrides[item.korean] ?? item.vietnamese,
     pronunciation: normalizeVocabPronunciation(item.korean, item.pronunciation),
   }));

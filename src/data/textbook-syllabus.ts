@@ -1,4 +1,7 @@
 import type { TextbookTrack } from "@/types/curriculum";
+import { YONSEI_SCOPE_SEQUENCE, type TextbookScopeSequence } from "./yonsei-scope";
+
+export type { TextbookScopeSequence };
 
 export interface TextbookUnit {
   id: string;
@@ -14,6 +17,7 @@ export interface TextbookUnit {
   grammarFocus: string;
   startDay: number;
   endDay: number;
+  scope?: TextbookScopeSequence;
 }
 
 export interface TextbookTrackMeta {
@@ -42,7 +46,7 @@ export const TEXTBOOK_TRACKS: Record<TextbookTrack, TextbookTrackMeta> = {
     id: "yonsei",
     shortName: "Giáo trình Yonsei 1-1 → 3-2",
     fullName: "Giáo trình Đại học Yonsei (연세 한국어 1-1 đến 3-2)",
-    subtitle: "6 cuốn / 30 chương chia đều 6 ngày/chương — Mạnh về học thuật, bài đọc & từ vựng sát TOPIK II",
+    subtitle: "6 cuốn / 30 chương kèm Scope & Sequence đầy đủ (120 tiết · Từ vựng · Ngữ pháp · Phát âm · Văn hóa)",
     languageNote: "Song ngữ Hàn – Anh",
     totalBooks: "6 cuốn đầu (1-1, 1-2, 2-1, 2-2, 3-1, 3-2)",
     totalUnits: 30,
@@ -119,49 +123,54 @@ const THTH_COMPACT: CompactUnit[] = [
 // ==================== TRACK 2: GIÁO TRÌNH YONSEI 1-1 → 3-2 (30 CHƯƠNG × 6 NGÀY = 180 NGÀY) ====================
 const YONSEI_COMPACT: CompactUnit[] = [
   // Yonsei 1-1 (5 chương: Ngày 1–30 → TOPIK 1 phần 1)
-  ["yonsei-1-1", "Yonsei Korean 1-1 (연세 한국어 1-1)", "TOPIK 1", 1, 1, "Chương 1", "Chào hỏi & Giới thiệu bản thân", "제1과 인사", "은/는, 이에요/예요, 이/가, 입니까/입니다"],
-  ["yonsei-1-1", "Yonsei Korean 1-1 (연세 한국어 1-1)", "TOPIK 1", 1, 2, "Chương 2", "Bạn bè, Lớp học & Đồ dùng", "제2과 친구", "이것/그것/저것, 에 있다/없다, 하고"],
-  ["yonsei-1-1", "Yonsei Korean 1-1 (연세 한국어 1-1)", "TOPIK 1", 1, 3, "Chương 3", "Sinh hoạt hằng ngày & Ăn uống", "제3과 일상생활", "을/를, 에서, -아요/어요, 안 + V"],
-  ["yonsei-1-1", "Yonsei Korean 1-1 (연세 한국어 1-1)", "TOPIK 1", 1, 4, "Chương 4", "Ngày tháng, Giờ giấc & Lịch hẹn", "제4과 날짜와 시간", "Số Hán-Hàn & Thuần Hàn, 부터~까지, 에"],
-  ["yonsei-1-1", "Yonsei Korean 1-1 (연세 한국어 1-1)", "TOPIK 1", 1, 5, "Chương 5", "Cuối tuần & Hoạt động yêu thích", "제5과 주말", "-았/었어요, -고, -(으)ㄹ까요?, -고 싶다"],
+  ["yonsei-1-1", "Yonsei Korean 1-1 (연세 한국어 1-1)", "TOPIK 1", 1, 1, "Chương 1", "Chào hỏi & Giới thiệu", "제1과 인사", "은/는, 이/가, -ㅂ니다/습니다, 이에요/예요, 이/가 아니다"],
+  ["yonsei-1-1", "Yonsei Korean 1-1 (연세 한국어 1-1)", "TOPIK 1", 1, 2, "Chương 2", "Trường học & Nhà cửa", "제2과 학교와 집", "이것/그것/저것, 도, 에 있다/없다, 어디"],
+  ["yonsei-1-1", "Yonsei Korean 1-1 (연세 한국어 1-1)", "TOPIK 1", 1, 3, "Chương 3", "Gia đình & Bạn bè", "제3과 가족과 친구", "을/를, 께서/-(으)시-, -고, 에서"],
+  ["yonsei-1-1", "Yonsei Korean 1-1 (연세 한국어 1-1)", "TOPIK 1", 1, 4, "Chương 4", "Ẩm thực & Gọi món", "제4과 음식", "에 가다, -아요/어요, -고 싶다, -(으)십시오"],
+  ["yonsei-1-1", "Yonsei Korean 1-1 (연세 한국어 1-1)", "TOPIK 1", 1, 5, "Chương 5", "Sinh hoạt hằng ngày", "제5과 하루 생활", "Số thuần Hàn & Hán-Hàn, 에 (thời gian), 하고, -았/었어요"],
 
   // Yonsei 1-2 (5 chương: Ngày 31–60 → TOPIK 1 phần 2)
-  ["yonsei-1-2", "Yonsei Korean 1-2 (연세 한국어 1-2)", "TOPIK 1", 1, 6, "Chương 6", "Gia đình, Nhà cửa & Thời tiết", "제6과 가족과 날씨", "께서/-(으)시-, Bất quy tắc ㅂ, -지만"],
-  ["yonsei-1-2", "Yonsei Korean 1-2 (연세 한국어 1-2)", "TOPIK 1", 1, 7, "Chương 7", "Mua sắm, Giá cả & Chọn đồ", "제7과 쇼핑", "-(으)세요, -아서/어서, -(으)ㄹ 거예요"],
-  ["yonsei-1-2", "Yonsei Korean 1-2 (연세 한국어 1-2)", "TOPIK 1", 1, 8, "Chương 8", "Ẩm thực Hàn Quốc & Đặt món", "제8과 음식", "못 + V, -지 않다, -아/어 보다"],
-  ["yonsei-1-2", "Yonsei Korean 1-2 (연세 한국어 1-2)", "TOPIK 1", 1, 9, "Chương 9", "Giao thông, Hỏi đường & Địa điểm", "제9과 교통", "-(으)로, -(으)면, -지 마세요, -고 있다"],
-  ["yonsei-1-2", "Yonsei Korean 1-2 (연세 한국어 1-2)", "TOPIK 1", 1, 10, "Chương 10", "Điện thoại, Hẹn gặp & Tổng ôn Cấp 1", "제10과 약속과 전화", "-(으)ㄹ게요, -(으)ㄹ 수 있다, -기 전에/(으)ㄴ 후에"],
+  ["yonsei-1-2", "Yonsei Korean 1-2 (연세 한국어 1-2)", "TOPIK 1", 1, 6, "Chương 6", "Mua sắm", "제6과 물건 사기", "-(으)러 가다/오다, 와/과, -지만, Định ngữ -(으)ㄴ/는/(으)ㄹ"],
+  ["yonsei-1-2", "Yonsei Korean 1-2 (연세 한국어 1-2)", "TOPIK 1", 1, 7, "Chương 7", "Giao thông & Hỏi đường", "제7과 교통", "-(으)로 (phương tiện/hướng), 에서~까지, -(으)니까"],
+  ["yonsei-1-2", "Yonsei Korean 1-2 (연세 한국어 1-2)", "TOPIK 1", 1, 8, "Chương 8", "Điện thoại & Liên lạc", "제8과 전화", "-아/어 주세요, -(으)ㄹ게요, -겠-, N 좀 바꿔 주세요"],
+  ["yonsei-1-2", "Yonsei Korean 1-2 (연세 한국어 1-2)", "TOPIK 1", 1, 9, "Chương 9", "Thời tiết & Bốn mùa", "제9과 날씨와 계절", "-(으)ㄹ 수 있다/없다, -(으)ㄴ/는데요, -(으)ㄹ 것 같다, -고 있다"],
+  ["yonsei-1-2", "Yonsei Korean 1-2 (연세 한국어 1-2)", "TOPIK 1", 1, 10, "Chương 10", "Ngày nghỉ & Kỳ nghỉ", "제10과 휴일과 방학", "-(으)려고 하다, -(으)ㄹ 때, 못 + V, -고 나서"],
 
   // Yonsei 2-1 (5 chương: Ngày 61–90 → TOPIK 2 phần 1)
-  ["yonsei-2-1", "Yonsei Korean 2-1 (연세 한국어 2-1)", "TOPIK 2", 2, 1, "Chương 1", "Cuộc sống mới & Giới thiệu sâu", "제1과 새로운 생활", "-(으)ㄴ/는데, -(으)ㄹ 때, -는 것"],
-  ["yonsei-2-1", "Yonsei Korean 2-1 (연세 한국어 2-1)", "TOPIK 2", 2, 2, "Chương 2", "Sở thích, Giải trí & Văn hóa", "제2과 취미와 여가", "-거나/(이)나, -(으)ㄴ 적이 있다, -네요"],
-  ["yonsei-2-1", "Yonsei Korean 2-1 (연세 한국어 2-1)", "TOPIK 2", 2, 3, "Chương 3", "Sức khỏe, Bệnh viện & Lời khuyên", "제3과 건강", "-아/어야 되다, -(으)면 안 되다, -(으)니까"],
-  ["yonsei-2-1", "Yonsei Korean 2-1 (연세 한국어 2-1)", "TOPIK 2", 2, 4, "Chương 4", "Du lịch, Đặt phòng & Trải nghiệm", "제4과 여행", "-(으)려고 하다, -아/어 놓다·두다, -기 때문에"],
-  ["yonsei-2-1", "Yonsei Korean 2-1 (연세 한국어 2-1)", "TOPIK 2", 2, 5, "Chương 5", "Mua sắm, Đổi trả & Dịch vụ công", "제5과 쇼핑과 서비스", "-아/어도 되다, -거든요, -는 동안"],
+  ["yonsei-2-1", "Yonsei Korean 2-1 (연세 한국어 2-1)", "TOPIK 2", 2, 1, "Chương 1", "Giới thiệu nâng cao", "제1과 소개", "-기 때문에, -든지, -(으)ㄴ/는 편이다"],
+  ["yonsei-2-1", "Yonsei Korean 2-1 (연세 한국어 2-1)", "TOPIK 2", 2, 2, "Chương 2", "Ẩm thực Hàn Quốc", "제2과 한국 음식", "-아/어 보다, -(으)ㄴ 적이 있다/없다, -(으)ㄹ 줄 알다/모르다, -(으)면 안 되다"],
+  ["yonsei-2-1", "Yonsei Korean 2-1 (연세 한국어 2-1)", "TOPIK 2", 2, 3, "Chương 3", "Chợ & Mua sắm thông minh", "제3과 시장", "-(으)ㄴ/는 데다가, -(으)ㄹ 만하다, -아/어도 되다, -(으)ㄹ 것 같다"],
+  ["yonsei-2-1", "Yonsei Korean 2-1 (연세 한국어 2-1)", "TOPIK 2", 2, 4, "Chương 4", "Mời khách & Tân gia", "제4과 초대", "-(으)려고 하다, -(으)ㄹ지 모르다, -겠-, -네요"],
+  ["yonsei-2-1", "Yonsei Korean 2-1 (연세 한국어 2-1)", "TOPIK 2", 2, 5, "Chương 5", "Giao thông & Chỉ dẫn", "제5과 교통", "-(으)ㄴ/는지 알다/모르다, -(으)려면, -다가, -아/어 보이다"],
 
   // Yonsei 2-2 (5 chương: Ngày 91–120 → TOPIK 2 phần 2 — Hoàn thành TOPIK I)
-  ["yonsei-2-2", "Yonsei Korean 2-2 (연세 한국어 2-2)", "TOPIK 2", 2, 6, "Chương 6", "Thời trang, Ngoại hình & Tính cách", "제6과 외모와 성격", "-아/어 보이다, -아/어지다, -(으)ㄴ 편이다"],
-  ["yonsei-2-2", "Yonsei Korean 2-2 (연세 한국어 2-2)", "TOPIK 2", 2, 7, "Chương 7", "Giao thông, Lịch trình & Sự cố", "제7과 교통과 생활", "-는 길에, -(으)ㄹ 뻔하다, -아/어 버리다"],
-  ["yonsei-2-2", "Yonsei Korean 2-2 (연세 한국어 2-2)", "TOPIK 2", 2, 8, "Chương 8", "Nhờ vả, Từ chối & Giao tiếp công sở", "제8과 부탁과 거절", "Gián tiếp -ㄴ/는다고 하다, -기로 하다"],
-  ["yonsei-2-2", "Yonsei Korean 2-2 (연세 한국어 2-2)", "TOPIK 2", 2, 9, "Chương 9", "Quê hương, Lễ hội & Giao lưu văn hóa", "제9과 문화와 행사", "-게 되다, -(으)면서, -(으)ㄹ 뿐만 아니라"],
-  ["yonsei-2-2", "Yonsei Korean 2-2 (연세 한국어 2-2)", "TOPIK 2", 2, 10, "Chương 10", "Kế hoạch tương lai & Thi thử TOPIK I", "제10과 계획과 미래", "-기 위해서, -다 보면, Tổng ôn TOPIK I"],
+  ["yonsei-2-2", "Yonsei Korean 2-2 (연세 한국어 2-2)", "TOPIK 2", 2, 6, "Chương 6", "Cơ quan công cộng", "제6과 공공기관", "-는 동안, 에 비해서, -(으)ㄹ지 모르겠다, -아/어 주시겠어요?"],
+  ["yonsei-2-2", "Yonsei Korean 2-2 (연세 한국어 2-2)", "TOPIK 2", 2, 7, "Chương 7", "Điện thoại & Lời nhắn", "제7과 전화", "-(으)ㄴ/는데, -기로 하다, -아/어 놓다"],
+  ["yonsei-2-2", "Yonsei Korean 2-2 (연세 한국어 2-2)", "TOPIK 2", 2, 8, "Chương 8", "Bệnh viện & Sức khỏe", "제8과 병원", "-기 위해(서), -는 게 좋겠다, -아/어야 하다, N(이)나"],
+  ["yonsei-2-2", "Yonsei Korean 2-2 (연세 한국어 2-2)", "TOPIK 2", 2, 9, "Chương 9", "Du lịch & Trải nghiệm", "제9과 여행", "-(으)ㄴ/는/ㄹ 것 같다, -아/어 보이다, -(으)ㄴ 적이 있다, -기로 유명하다"],
+  ["yonsei-2-2", "Yonsei Korean 2-2 (연세 한국어 2-2)", "TOPIK 2", 2, 10, "Chương 10", "Việc nhà & Đời sống", "제10과 집안일", "-(으)면 -(으)ㄹ수록, -(으)ㄴ/는 줄 알다/모르다, N 덕분에"],
 
   // Yonsei 3-1 (5 chương: Ngày 121–150 → TOPIK 3 phần 1)
-  ["yonsei-3-1", "Yonsei Korean 3-1 (연세 한국어 3-1)", "TOPIK 3", 3, 1, "Chương 1", "Con người, Tính cách & Mối quan hệ", "제1과 인간관계", "-(으)면서도, -에 대한/에 대해, -(으)ㄴ/는 셈이다"],
-  ["yonsei-3-1", "Yonsei Korean 3-1 (연세 한국어 3-1)", "TOPIK 3", 3, 2, "Chương 2", "Sức khỏe, Thói quen & Tâm lý", "제2과 건강과 습관", "-는 탓에, -(으)ㄴ 덕분에, -기 마련이다"],
-  ["yonsei-3-1", "Yonsei Korean 3-1 (연세 한국어 3-1)", "TOPIK 3", 3, 3, "Chương 3", "Đời sống đô thị, Giao thông & Môi trường", "제3과 도시와 환경", "-는 바람에, -(으)로 인해(서), -고 말다"],
-  ["yonsei-3-1", "Yonsei Korean 3-1 (연세 한국어 3-1)", "TOPIK 3", 3, 4, "Chương 4", "Truyền thông, Báo chí & Thông tin", "제4과 대중매체", "N + 에 따르면, -는 것으로 나타났다, -을/를 통해"],
-  ["yonsei-3-1", "Yonsei Korean 3-1 (연세 한국어 3-1)", "TOPIK 3", 3, 5, "Chương 5", "Văn hóa truyền thống & Giá trị sống", "제5과 전통과 문화", "-(으)ㅁ에도 불구하고, -에 비해(서), -는 대신에"],
+  ["yonsei-3-1", "Yonsei Korean 3-1 (연세 한국어 3-1)", "TOPIK 3", 3, 1, "Chương 1", "Đời sống sở thích", "제1과 취미 생활", "-던데요, -네요, -(으)ㄴ/는 편이다, -기만 하다, Gián tiếp"],
+  ["yonsei-3-1", "Yonsei Korean 3-1 (연세 한국어 3-1)", "TOPIK 3", 3, 2, "Chương 2", "Sinh hoạt hằng ngày", "제2과 일상생활", "-(으)ㄹ 뻔하다, -아/어다가, -(으)ㄹ 텐데, -기 마련이다"],
+  ["yonsei-3-1", "Yonsei Korean 3-1 (연세 한국어 3-1)", "TOPIK 3", 3, 3, "Chương 3", "Sức khỏe & Lối sống", "제3과 건강", "(이)라든가, -ㄴ/는다고 하던데, -다시피 하다, -는 길에"],
+  ["yonsei-3-1", "Yonsei Korean 3-1 (연세 한국어 3-1)", "TOPIK 3", 3, 4, "Chương 4", "Biểu diễn & Cảm nhận", "제4과 공연과 감상", "-(으)ㄹ 뿐이다, -(으)ㄴ/는 척하다, -(으)ㄹ 겸(해서), -는 둥 마는 둥"],
+  ["yonsei-3-1", "Yonsei Korean 3-1 (연세 한국어 3-1)", "TOPIK 3", 3, 5, "Chương 5", "Con người & Quan hệ", "제5과 사람", "-기 십상이다, -(으)ㄹ 뿐만 아니라, -기 이를 데 없다, -(으)ㄹ 턱이 없다"],
 
   // Yonsei 3-2 (5 chương: Ngày 151–180 → TOPIK 3 phần 2 — Hoàn thành TOPIK 3)
-  ["yonsei-3-2", "Yonsei Korean 3-2 (연세 한국어 3-2)", "TOPIK 3", 3, 6, "Chương 6", "Khoa học, Công nghệ & Đời sống số", "제6과 과학과 디지털", "-(으)ㄴ/는 반면(에), -(으)ㄹ 뿐만 아니라 ~ 까지"],
-  ["yonsei-3-2", "Yonsei Korean 3-2 (연세 한국어 3-2)", "TOPIK 3", 3, 7, "Chương 7", "Công việc, Nghề nghiệp & Email (Câu 51)", "제7과 직업과 사회", "-도록 하겠습니다, -기 위해서는, Viết Câu 51"],
-  ["yonsei-3-2", "Yonsei Korean 3-2 (연세 한국어 3-2)", "TOPIK 3", 3, 8, "Chương 8", "Kinh tế, Tiêu dùng & Biểu đồ (Câu 53)", "제8과 경제와 소비", "-(으)ㄹ 것으로 전망된다, Phân tích biểu đồ Câu 53"],
-  ["yonsei-3-2", "Yonsei Korean 3-2 (연세 한국어 3-2)", "TOPIK 3", 3, 9, "Chương 9", "Giáo dục, Tự học & Giải thích (Câu 52)", "제9과 교육과 학습", "-(으)ㄹ수록, -아/어야만, -는 데, Viết Câu 52"],
-  ["yonsei-3-2", "Yonsei Korean 3-2 (연세 한국어 3-2)", "TOPIK 3", 3, 10, "Chương 10", "Tổng ôn Thực chiến TOPIK II (Cấp 3)", "제10과 토픽 II 총정리", "Giải đề bấm giờ trọn bộ Nghe–Đọc–Viết TOPIK II"],
+  ["yonsei-3-2", "Yonsei Korean 3-2 (연세 한국어 3-2)", "TOPIK 3", 3, 6, "Chương 6", "Văn hóa tụ họp", "제6과 모임 문화", "-기 마련이다, -(으)ㄹ 뿐만 아니라, -는 바람에"],
+  ["yonsei-3-2", "Yonsei Korean 3-2 (연세 한국어 3-2)", "TOPIK 3", 3, 7, "Chương 7", "Sai sót & Xin lỗi", "제7과 실수와 사과", "-ㄴ/는다는 것이, -고 말다, -거든요, -(으)ㄹ까 봐"],
+  ["yonsei-3-2", "Yonsei Korean 3-2 (연세 한국어 3-2)", "TOPIK 3", 3, 8, "Chương 8", "Đời sống học đường", "제8과 학교 생활", "-(으)ㄹ 겸(해서), -(으)ㄴ/는 셈이다, -더라고요"],
+  ["yonsei-3-2", "Yonsei Korean 3-2 (연세 한국어 3-2)", "TOPIK 3", 3, 9, "Chương 9", "Nhờ vả & Từ chối", "제9과 부탁과 거절", "-는 김에, -아/어 주시겠어요?, -(으)ㄹ 수 있을까요?, Gián tiếp từ chối"],
+  ["yonsei-3-2", "Yonsei Korean 3-2 (연세 한국어 3-2)", "TOPIK 3", 3, 10, "Chương 10", "Quá khứ & Hiện tại", "제10과 어제와 오늘", "-던, -았/었던 것 같다, -(으)로 인해, So sánh biến đổi xã hội"],
 ];
 
-function hydrateUnits(track: TextbookTrack, list: CompactUnit[], daysPerUnit: number): TextbookUnit[] {
+function hydrateUnits(
+  track: TextbookTrack,
+  list: CompactUnit[],
+  daysPerUnit: number,
+  scopes?: TextbookScopeSequence[],
+): TextbookUnit[] {
   return list.map(
     ([bookId, bookTitle, bookBadge, phase, unitNumber, unitLabel, titleVi, titleKo, grammarFocus], i) => ({
       id: `${track}-${i + 1}`,
@@ -177,13 +186,14 @@ function hydrateUnits(track: TextbookTrack, list: CompactUnit[], daysPerUnit: nu
       grammarFocus,
       startDay: i * daysPerUnit + 1,
       endDay: (i + 1) * daysPerUnit,
+      scope: scopes?.[i],
     })
   );
 }
 
 export const TEXTBOOK_SYLLABUS: Record<TextbookTrack, TextbookUnit[]> = {
   thth: hydrateUnits("thth", THTH_COMPACT, 4),
-  yonsei: hydrateUnits("yonsei", YONSEI_COMPACT, 6),
+  yonsei: hydrateUnits("yonsei", YONSEI_COMPACT, 6, YONSEI_SCOPE_SEQUENCE),
 };
 
 export interface DayTextbookPlan {
@@ -192,6 +202,8 @@ export interface DayTextbookPlan {
   totalDaysInUnit: number;
   bookStepVi: string;
   webStepVi: string;
+  todaySubUnit?: string;
+  todayFocusLabel?: string;
 }
 
 export function getTextbookMappingForDay(
@@ -207,8 +219,40 @@ export function getTextbookMappingForDay(
 
   let bookStepVi = "";
   let webStepVi = "";
+  let todaySubUnit: string | undefined;
+  let todayFocusLabel: string | undefined;
 
-  if (dayInUnit === 1) {
+  if (unit.scope) {
+    const { subUnits, functionsVi, vocabFocus, pronunciationNote, cultureVi } = unit.scope;
+    if (dayInUnit <= 4) {
+      todaySubUnit = subUnits[dayInUnit - 1];
+      todayFocusLabel = `Tiết ${dayInUnit}/4`;
+    } else if (dayInUnit === 5) {
+      todayFocusLabel = "Văn hóa (문화)";
+    } else {
+      todayFocusLabel = "Tổng ôn chương";
+    }
+
+    if (dayInUnit === 1) {
+      bookStepVi = `Học ${subUnits[0]} trong ${unit.bookTitle} và ôn nhóm từ vựng: ${vocabFocus}`;
+      webStepVi = `Cày 16 thẻ Flashcard SRS + Phản xạ Tai trên web (20p) để nắm từ vựng nền.`;
+    } else if (dayInUnit === 2) {
+      bookStepVi = `Học ${subUnits[1]} và luyện cấu trúc trọng tâm (${unit.grammarFocus}) trong sách (15p).`;
+      webStepVi = `Mở tab Ngữ pháp + Patchim X-Ray + bài tập chia đuôi trên web (25p).`;
+    } else if (dayInUnit === 3) {
+      bookStepVi = `Học ${subUnits[2]} và chú ý quy tắc phát âm: ${pronunciationNote}`;
+      webStepVi = `Luyện tab Nghe (4 bước + chép chính tả) & Nói Shadowing theo đúng biến âm (25p).`;
+    } else if (dayInUnit === 4) {
+      bookStepVi = `Học ${subUnits[3]} và thực hành mục tiêu giao tiếp: ${functionsVi}`;
+      webStepVi = `Làm tab Đọc từng câu + Hội thoại tình huống trên web để vận dụng trọn 4 tiết (25p).`;
+    } else if (dayInUnit === 5) {
+      bookStepVi = `Đọc mục Văn hóa (문화) cuối ${unit.unitLabel}: ${cultureVi}`;
+      webStepVi = `Làm bài Đọc mở rộng + Luyện viết / Tự dịch Việt → Hàn trên web (25p).`;
+    } else {
+      bookStepVi = `Tổng ôn cả 4 tiết của ${unit.unitLabel} (${unit.titleKo}) và rà lỗi sai trong sách bài tập (10p).`;
+      webStepVi = `Chốt tab Viết + Quiz cuối ngày đạt ≥ 80% để hoàn thành trọn ${unit.unitLabel}!`;
+    }
+  } else if (dayInUnit === 1) {
     bookStepVi = `Đọc mục Từ vựng & Hội thoại mở đầu của ${unit.unitLabel} (${unit.bookTitle}) trong 15 phút.`;
     webStepVi = `Học 16 thẻ Flashcard SRS + Phản xạ Tai trên web (20p) để nhớ sâu ngay lập tức.`;
   } else if (dayInUnit === 2) {
@@ -222,7 +266,7 @@ export function getTextbookMappingForDay(
     webStepVi = `Làm tab Nghe (4 bước + chép chính tả) & Đọc từng câu trên web (25p).`;
   }
 
-  return { unit, dayInUnit, totalDaysInUnit, bookStepVi, webStepVi };
+  return { unit, dayInUnit, totalDaysInUnit, bookStepVi, webStepVi, todaySubUnit, todayFocusLabel };
 }
 
 export function getBooksForTrack(track: TextbookTrack) {

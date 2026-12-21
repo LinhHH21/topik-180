@@ -110,7 +110,10 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
         Vào đề thi tháng {lesson.monthNumber} · {lesson.phase === 3 ? "TOPIK II · 100 câu · 130 phút" : "TOPIK I · 70 câu · 100 phút"} · Nghe và Đọc →
       </Link>}
       <details className="rounded-xl border border-sky-500/20 bg-sky-950/20 text-sm text-sky-200">
-        <summary className="p-2.5 cursor-pointer font-semibold">Giáo trình đồng hành · {textbookPlan.unit.unitLabel}</summary>
+        <summary className="p-2.5 cursor-pointer font-semibold">
+          Giáo trình đồng hành · {textbookPlan.unit.unitLabel}
+          {textbookPlan.todayFocusLabel ? ` · ${textbookPlan.todayFocusLabel}` : ""}
+        </summary>
       <div className="rounded-2xl bg-slate-900/70 border border-sky-500/25 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -163,6 +166,32 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
             Xem toàn bộ mục lục giáo trình →
           </Link>
         </div>
+
+        {textbookPlan.unit.scope && (
+          <div className="rounded-xl bg-slate-950/80 border border-slate-800/90 p-3 space-y-2 text-[11px] text-slate-300">
+            <div className="font-bold text-sky-300">
+              Scope &amp; Sequence · {textbookPlan.unit.titleKo} ({textbookPlan.unit.scope.subUnits.length} tiết)
+            </div>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1 list-disc pl-4 text-slate-200">
+              {textbookPlan.unit.scope.subUnits.map((s) => (
+                <li
+                  key={s}
+                  className={`korean-text ${
+                    textbookPlan.todaySubUnit === s ? "text-amber-300 font-bold" : ""
+                  }`}
+                >
+                  {s}{textbookPlan.todaySubUnit === s ? " ← Hôm nay" : ""}
+                </li>
+              ))}
+            </ul>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5 pt-1 border-t border-slate-800/80">
+              <div><strong className="text-emerald-300">Chức năng:</strong> {textbookPlan.unit.scope.functionsVi}</div>
+              <div><strong className="text-sky-300">Từ vựng:</strong> <span className="korean-text">{textbookPlan.unit.scope.vocabFocus}</span></div>
+              <div><strong className="text-amber-300">Phát âm:</strong> <span className="korean-text">{textbookPlan.unit.scope.pronunciationNote}</span></div>
+              <div><strong className="text-purple-300">Văn hóa (문화):</strong> {textbookPlan.unit.scope.cultureVi}</div>
+            </div>
+          </div>
+        )}
       </div>
 
       </details>

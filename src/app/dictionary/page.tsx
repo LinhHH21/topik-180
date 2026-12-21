@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   BookOpen,
@@ -12,15 +12,17 @@ import {
   Trash2,
   Volume2,
 } from "lucide-react";
-import { VOCAB_BANK } from "@/data/vocab-bank";
+import type { RawVocabSeed } from "@/data/vocab-bank";
 import { GRAMMAR_BANK } from "@/data/grammar-bank";
-import { getAllVocabLookup } from "@/data/curriculum";
+
 import { playKoreanAudio } from "@/lib/audio";
 import { analyzeKoreanWordPhonetics, toPhoneticHangul } from "@/lib/korean-phonetics";
 import { romanizeHangul } from "@/lib/romanize";
 import { useStore } from "@/lib/store";
 import type { TopikLevel } from "@/types/curriculum";
 
+type Entry = RawVocabSeed & { id?: string; search: string; romaja: string; keywords: string };
+const pageSize = 8;
 type TabFilter = "vocab" | "grammar" | "custom";
 
 export default function DictionaryPage() {
@@ -39,7 +41,24 @@ export default function DictionaryPage() {
   const [addedToast, setAddedToast] = useState("");
   const [queuedKeys, setQueuedKeys] = useState<Record<string, boolean>>({});
 
-  const vocabLookup = useMemo(() => getAllVocabLookup(), []);
+  const [words, setWords] = useState<Entry[]>([]);
+  const [page, setPage] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setFailed(false);
+    fetch("/api/dictionary", { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw Error();
+        return response.json();
+      })
+      .then((data: Omit<Entry, "keywords">[]) => setWords(data.map(v => ({
+        ...v, keywords: [v.korean, v.vietnamese, v.topic].join("\n").normalize("NFC").toLowerCase(),
+      }))))
+      .catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    return () => controller.abort();
+  }, [attempt]);
   const customVocab = useMemo(() => state.customVocab ?? [], [state.customVocab]);
 
   const normalizedQuery = query.trim().normalize("NFC").toLowerCase();
@@ -50,13 +69,13 @@ export default function DictionaryPage() {
     let t1 = 0;
     let t2 = 0;
     let t3 = 0;
-    for (const v of VOCAB_BANK) {
+    for (const v of words) {
       if (v.level === "TOPIK_1") t1++;
       else if (v.level === "TOPIK_2") t2++;
       else t3++;
     }
     return { t1, t2, topikI: t1 + t2, t3, total: t1 + t2 + t3 };
-  }, []);
+  }, [words]);
 
   const livePhonetic = useMemo(() => {
     const trimmed = query.trim();
@@ -74,24 +93,12 @@ export default function DictionaryPage() {
   }, [query, hasHangulInQuery]);
 
   const filteredVocab = useMemo(() => {
-    const matches: typeof VOCAB_BANK = [];
-    for (const v of VOCAB_BANK) {
-      if (levelFilter !== "ALL" && v.level !== levelFilter) continue;
-      if (normalizedQuery) {
-        const directMatch =
-          v.korean.toLowerCase().includes(normalizedQuery) ||
-          v.vietnamese.toLowerCase().includes(normalizedQuery) ||
-          v.topic.toLowerCase().includes(normalizedQuery);
-        if (!directMatch) {
-          if (!isAsciiQuery) continue;
-          if (!romanizeHangul(v.korean).toLowerCase().includes(normalizedQuery)) continue;
-        }
-      }
-      matches.push(v);
-      if (matches.length >= 80) break;
-    }
-    return matches;
-  }, [isAsciiQuery, levelFilter, normalizedQuery]);
+    const latin = normalizedQuery.replaceAll("-", "");
+    return words.filter(v =>
+      (levelFilter === "ALL" || v.level === levelFilter) &&
+      (!normalizedQuery || v.keywords.includes(normalizedQuery) || (isAsciiQuery && latin && v.search.includes(latin)))
+    );
+  }, [words, isAsciiQuery, levelFilter, normalizedQuery]);
 
   const filteredGrammar = useMemo(() => {
     return GRAMMAR_BANK.filter((g) => {
@@ -142,8 +149,8 @@ export default function DictionaryPage() {
   };
 
   const handleQueueBuiltInWord = (korean: string, vietnamese: string, level: TopikLevel, exampleKo: string, exampleVi: string) => {
-    const existing = vocabLookup.get(korean) ?? customVocab.find(v=>v.korean===korean && v.vietnamese===vietnamese);
-    if (existing) {
+    const existing = words.find(v => v.korean === korean && v.id) ?? customVocab.find(v=>v.korean===korean && v.vietnamese===vietnamese);
+    if (existing?.id) {
       queueVocabForSrs(existing.id);
     } else {
       addCustomVocab({ korean, vietnamese, level, exampleKo, exampleVi });
@@ -162,7 +169,7 @@ export default function DictionaryPage() {
             <Search className="w-6 h-6 text-sky-400" /> Từ điển Tra cứu &amp; Sổ từ SRS Cá nhân
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            Tra nhanh <strong>{VOCAB_BANK.length} từ vựng</strong> +{" "}
+            Tra nhanh <strong>{words.length} từ vựng</strong> +{" "}
             <strong>{GRAMMAR_BANK.length} ngữ pháp</strong> chuẩn TOPIK I–II, xem cách đọc nối âm{" "}
             <code className="text-emerald-300">[...]</code> và tự thêm từ gặp ngoài đời vào lịch ôn FSRS.
           </p>
@@ -177,7 +184,7 @@ export default function DictionaryPage() {
             <Plus className="w-4 h-4" /> Thêm từ của riêng tôi
           </button>
           <Link
-            href="/review"
+            prefetch={false} href="/review"
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold transition"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Ôn tập SRS →
@@ -232,7 +239,7 @@ export default function DictionaryPage() {
           <input
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => { setQuery(e.target.value); setPage(0); }}
             placeholder="Nhập tiếng Hàn (VD: 읽어요, 감사합니다), tiếng Việt (VD: thư viện, giảm giá) hoặc Romaja..."
             className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-500 focus:outline-none text-sm text-white placeholder:text-slate-500"
           />
@@ -288,7 +295,7 @@ export default function DictionaryPage() {
           <div className="flex flex-wrap gap-1.5">
             {(
               [
-                { id: "vocab", label: `Từ vựng (${VOCAB_BANK.length})` },
+                { id: "vocab", label: `Từ vựng (${words.length})` },
                 { id: "grammar", label: `Ngữ pháp (${GRAMMAR_BANK.length})` },
                 { id: "custom", label: `Sổ từ của tôi (${customVocab.length})` },
               ] as { id: TabFilter; label: string }[]
@@ -296,7 +303,7 @@ export default function DictionaryPage() {
               <button
                 key={t.id}
                 type="button"
-                onClick={() => setTab(t.id)}
+                onClick={() => { setTab(t.id); setPage(0); }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                   tab === t.id
                     ? "bg-indigo-600 text-white"
@@ -313,7 +320,7 @@ export default function DictionaryPage() {
               <button
                 key={lv}
                 type="button"
-                onClick={() => setLevelFilter(lv)}
+                onClick={() => { setLevelFilter(lv); setPage(0); }}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${
                   levelFilter === lv
                     ? "bg-sky-600 text-white"
@@ -424,13 +431,20 @@ export default function DictionaryPage() {
       {tab === "vocab" && (
         <div className="space-y-3">
           <div className="text-xs text-slate-400">
-            Đang hiển thị <strong>{filteredVocab.length}</strong> từ khớp
-            {filteredVocab.length === 80 && " (gõ thêm từ khóa để lọc chính xác hơn)"}
+            {failed ? <button onClick={() => retry(n => n + 1)}>Không tải được từ điển · Thử lại</button>
+              : !words.length ? "Đang tải từ điển…" : <>Tìm thấy <strong>{filteredVocab.length}</strong> từ khớp</>}
+            {filteredVocab.length > pageSize && (
+              <div className="flex items-center gap-3 mt-2">
+                <button disabled={!page} onClick={() => setPage(page - 1)} className="rounded-lg p-2 bg-slate-800 disabled:opacity-50">Trang trước</button>
+                <span aria-live="polite">Trang {page + 1} / {Math.ceil(filteredVocab.length / pageSize)}</span>
+                <button disabled={(page + 1) * pageSize >= filteredVocab.length} onClick={() => setPage(page + 1)} className="rounded-lg p-2 bg-slate-800 disabled:opacity-50">Trang sau</button>
+              </div>
+            )}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {filteredVocab.map((v) => {
-              const phonetic = toPhoneticHangul(v.korean);
-              const romaja = romanizeHangul(phonetic, { hyphenate: true, raw: true });
+            {filteredVocab.slice(page * pageSize, (page + 1) * pageSize).map((v) => {
+              const phonetic = v.pronunciation;
+              const romaja = v.romaja;
               const isQueued = queuedKeys[v.korean];
               return (
                 <div

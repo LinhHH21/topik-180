@@ -133,7 +133,10 @@ test("recommendations link to weak skills, and writing quality affects readiness
       localStorage.topik180_state_v1 = JSON.stringify(s);
     }, score);
     await page.goto("/analytics");
-    await expect(page.getByText(/Mức sẵn sàng TOPIK 3/).locator("..")).toContainText(score === 2 ? "3%" : "15%");
+    const readiness = page.locator("main").getByText(/Mức sẵn sàng TOPIK 3/).locator("..");
+    // Wait for the server placeholder to be replaced before asserting a single score.
+    await expect(readiness).toHaveCount(1);
+    await expect(readiness).toHaveText([score === 2 ? /TOPIK 3\s*3%/ : /TOPIK 3\s*15%/]);
   }
 });
 

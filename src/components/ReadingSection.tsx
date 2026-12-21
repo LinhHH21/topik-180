@@ -3,12 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { BookOpen, CheckCircle2, Eye, EyeOff, Sparkles, Volume2 } from "lucide-react";
 import type { QuestionItem, VocabItem } from "@/types/curriculum";
-import { getAllVocabLookup } from "@/data/curriculum";
 import { playKoreanAudio, prefetchKoreanAudio, stopKoreanAudio } from "@/lib/audio";
 import { romanizeHangul, romanizeVocab } from "@/lib/romanize";
 import { useStore } from "@/lib/store";
 
 interface Props {
+  matches: Record<string, VocabItem>;
   titleKo: string;
   passageKo: string;
   translationVi: string;
@@ -27,6 +27,7 @@ function cleanRomaja(ko: string): string {
 }
 
 export function ReadingSection({
+  matches,
   titleKo,
   passageKo,
   translationVi,
@@ -50,7 +51,6 @@ export function ReadingSection({
     return () => stopKoreanAudio();
   }, []);
 
-  const vocabMap = useMemo(() => getAllVocabLookup(), []);
   const sentenceList = useMemo(
     () =>
       sentences && sentences.length > 0
@@ -65,17 +65,7 @@ export function ReadingSection({
     setShowTranslation(isBeginner);
   };
 
-  const matchVocab = (rawToken: string): VocabItem | undefined => {
-    const clean = rawToken.replace(/[.,?!'"()]/g, "");
-    if (!clean) return undefined;
-    if (vocabMap.has(clean)) return vocabMap.get(clean);
-    for (const [key, item] of vocabMap.entries()) {
-      if (key.length >= 2 && clean.startsWith(key)) {
-        return item;
-      }
-    }
-    return undefined;
-  };
+  const matchVocab = (token: string) => matches[token];
 
   const handleAnswer = (qId: string, opt: string) => {
     const next = { ...answers, [qId]: opt };

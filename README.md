@@ -54,6 +54,7 @@ Copy `.env.example` to `.env.local` and optionally fill in:
 - **M5 — Analytics & PWA:** Learning Analytics Dashboard (`/analytics`) with 90-day Activity Heatmap, 5-Skill Accuracy Breakdown, 7-day SRS Forecast, TOPIK 2/3 Readiness Predictor, PWA manifest (`public/manifest.json`), and Browser Study Reminders.
 
 ## Documentation & Project Board
+- [Performance checks and opt-in metrics](docs/performance.md)
 - [GitHub Project Kanban Board](https://github.com/users/LinhHH21/projects/2)
 - [180-Day Curriculum & Engineering Roadmap](docs/ROADMAP.md)
 - [Database Schema & Data Pipeline Spec](docs/DATA_SCHEMA.md)

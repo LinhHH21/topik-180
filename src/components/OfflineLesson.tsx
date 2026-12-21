@@ -1,4 +1,5 @@
 "use client";
+import { lessonModules } from "@/lib/lesson-modules";
 import { useEffect, useState } from "react";
 
 export function OfflineLesson({ day, src }: { day: number; src: string }) {
@@ -34,7 +35,13 @@ export function OfflineLesson({ day, src }: { day: number; src: string }) {
         .map((el) => el.getAttribute("src") || el.getAttribute("href") || "")
         .filter((url) => url.startsWith("/_next/static/"));
       if (!assets.length) throw Error();
-      await cache.addAll([...new Set([...assets, src])]);
+      // Include chunks for tabs the learner has not opened yet.
+      await Promise.all(Object.values(lessonModules).map(load => load()));
+      const chunks = performance.getEntriesByType("resource")
+        .map(entry => new URL(entry.name))
+        .filter(url => url.origin === location.origin && url.pathname.startsWith("/_next/static/chunks/"))
+        .map(url => url.pathname + url.search);
+      await cache.addAll([...new Set([...assets, ...chunks, src])]);
       await cache.put(path, response);
       setStatus("ready");
     } catch {

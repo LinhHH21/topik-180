@@ -95,7 +95,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="p-5 border-b border-slate-800/80">
           <Link href="/" className="flex items-center gap-3 group">
             <img
-              src="/icons/icon-192.png?v=3d"
+              src="/icons/icon-64.png?v=3d"
               alt="TOPIK 180 Logo"
               width={40}
               height={40}
@@ -198,7 +198,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-2 min-[420px]:px-4 pb-3 pwa-safe-top bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
         <Link href="/" className="flex items-center gap-2">
           <img
-            src="/icons/icon-192.png?v=3d"
+            src="/icons/icon-64.png?v=3d"
             alt="TOPIK 180 Logo"
             width={32}
             height={32}

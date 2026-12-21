@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { RotateCcw, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { getLessonByDay, getVocabById } from "@/data/curriculum";
 import type { VocabItem } from "@/types/curriculum";
 import { VocabFlashcardPlayer } from "@/components/VocabFlashcardPlayer";
 
@@ -13,27 +12,41 @@ export default function ReviewPage() {
   // Snapshot the active review session so grading cards does not shrink `items` mid-session
   const [sessionQueue, setSessionQueue] = useState<VocabItem[] | null>(null);
 
-  const dueItems = useMemo(() => {
-    const customMap = new Map((state.customVocab ?? []).map((v) => [v.id, v]));
-    const items: VocabItem[] = [];
-    for (const id of dueSrsIds) {
-      const v = customMap.get(id) ?? getVocabById(id);
-      if (v) items.push(v);
-    }
-    return items;
-  }, [dueSrsIds, state.customVocab]);
+  const [starterItems, setStarterItems] = useState<VocabItem[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const day = state.settings.currentDay;
+  const custom = useMemo(() => new Map(state.customVocab?.map(v => [v.id, v])), [state.customVocab]);
+  const due = useMemo(() => dueSrsIds.filter(id => custom.has(id) || /^v-d\d{3}-\d+$/.test(id)), [dueSrsIds, custom]);
+  const starter = !due.length && practiceStarterDeck;
 
   useEffect(() => {
-    if (!hydrated) return;
-    if (sessionQueue === null && dueItems.length > 0) {
-      setSessionQueue(dueItems);
+    if (!hydrated || sessionQueue || (!due.length && !starter)) return;
+    const controller = new AbortController();
+    async function load() {
+      setFailed(false);
+      const ids = due.filter(id => !custom.has(id));
+      let cards: VocabItem[] = [];
+      if (starter || ids.length) {
+        const response = await fetch("/api/review", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify(starter ? { day } : { ids }),
+        });
+        if (!response.ok) throw Error();
+        cards = await response.json();
+      }
+      if (controller.signal.aborted) return;
+      if (starter) return setStarterItems(cards);
+      const lookup = new Map(cards.map(v => [v.id, v]));
+      const deck = due.map(id => custom.get(id) ?? lookup.get(id)).filter((v): v is VocabItem => !!v);
+      if (!deck.length) throw Error();
+      setSessionQueue(deck);
     }
-  }, [hydrated, dueItems, sessionQueue]);
-
-  const starterItems = useMemo(
-    () => getLessonByDay(state.settings.currentDay).vocab,
-    [state.settings.currentDay]
-  );
+    load().catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    return () => controller.abort();
+  }, [custom, day, due, hydrated, retry, sessionQueue, starter]);
 
   const totalLearned = Object.values(state.srs).filter((card) => card.reps > 0).length;
   const matureCount = Object.values(state.srs).filter(
@@ -57,7 +70,7 @@ export default function ReviewPage() {
         <div className="flex gap-3 text-xs">
           <div className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800">
             <span className="text-slate-400">Đến hạn: </span>
-            <strong className="text-rose-300">{dueItems.length}</strong>
+            <strong className="text-rose-300">{due.length}</strong>
           </div>
           <div className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800">
             <span className="text-slate-400">Tổng đã học: </span>
@@ -75,7 +88,11 @@ export default function ReviewPage() {
           items={activeDueDeck}
           title={`Hàng đợi ôn tập SRS hôm nay (${activeDueDeck.length} thẻ)`}
         />
-      ) : practiceStarterDeck ? (
+      ) : failed ? (
+        <button onClick={() => setRetry(n => n + 1)}>Không tải được thẻ · Thử lại</button>
+      ) : due.length || (starter && !starterItems.length) ? (
+        <p role="status">Đang tải thẻ…</p>
+      ) : starter ? (
         <VocabFlashcardPlayer
           items={starterItems}
           title={`Luyện nhanh từ vựng Ngày ${state.settings.currentDay}`}

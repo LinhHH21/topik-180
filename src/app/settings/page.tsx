@@ -1,5 +1,7 @@
 "use client";
 
+import { PerformancePreference } from "@/components/BrowserMetrics";
+
 import { useEffect, useState } from "react";
 import {
   Bell,
@@ -228,6 +230,7 @@ export default function SettingsPage() {
         className="rounded-2xl bg-slate-900/70 border border-slate-800 p-6 space-y-5"
       >
         <h2 className="font-bold text-white text-lg">Hồ sơ & Lộ trình</h2>
+        <PerformancePreference />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>

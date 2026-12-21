@@ -22,6 +22,8 @@ test("downloaded day and Seoul recording survive offline navigation", async ({ p
   const audio = region.locator("audio");
   await audio.evaluate((el: HTMLAudioElement) => el.play());
   await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime)).toBeGreaterThan(0);
+  await page.goto("/day/1?tab=grammar");
+  await expect(page.getByPlaceholder(/Hoặc tự gõ/).first()).toBeVisible();
   await page.getByRole("button", { name: "Từ vựng SRS" }).click();
   await page.keyboard.press("Space");
   await page.keyboard.press("3");

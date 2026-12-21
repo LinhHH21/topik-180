@@ -5,16 +5,17 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, RotateCcw, Trophy, Volume2, XCircle } from "lucide-react";
 import type { QuestionItem, TestAttemptRecord } from "@/types/curriculum";
 import { playKoreanAudio, prefetchKoreanAudio } from "@/lib/audio";
-import { getLessonByDay, pickQuizWords } from "@/data/curriculum";
+import { pickQuizWords } from "@/lib/quiz-words";
 import { useStore } from "@/lib/store";
 
 interface Props {
   dayNumber: number;
   questions: QuestionItem[];
+  quiz: QuestionItem[];
   isReviewDay?: boolean;
 }
 
-export function DailyQuizSection({ dayNumber, questions: initial, isReviewDay }: Props) {
+export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReviewDay }: Props) {
   const { submitQuizAttempt, state } = useStore();
   // Freeze each paper through scoring and "Làm lại". Returning to the tab starts a new paper.
   const [questions] = useState(() => {
@@ -22,7 +23,6 @@ export function DailyQuizSection({ dayNumber, questions: initial, isReviewDay }:
     const rounds = state.attempts.filter(a => a.dayNumber === dayNumber).length;
     if (!rounds) return initial;
     const wrong = Object.values(state.mistakes).filter(m => !m.resolved).map(m => m.questionId);
-    const quiz = getLessonByDay(dayNumber).vocabQuiz;
     return [...pickQuizWords(quiz, dayNumber - 1 + rounds, wrong), ...initial.filter(q => q.skill !== "vocab")];
   });
   const isPreview = dayNumber > state.settings.currentDay;

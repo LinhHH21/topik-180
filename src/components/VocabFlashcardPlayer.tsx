@@ -16,7 +16,6 @@ import {
   XCircle,
 } from "lucide-react";
 import type { RomanizationMode, VocabItem } from "@/types/curriculum";
-import { VOCAB_BANK } from "@/data/vocab-bank";
 import {
   decomposeKoreanWordToSyllables,
   explainPronunciationRulesVi,
@@ -184,10 +183,10 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
         distractors.push(it.vietnamese);
       }
     }
-    for (const raw of VOCAB_BANK) {
+    for (const meaning of ["học sinh", "gia đình", "trường học", "bạn bè", "thư viện", "công việc", "nhà hàng"]) {
       if (distractors.length >= 6) break;
-      if (raw.vietnamese !== quizCurrent.vietnamese && !distractors.includes(raw.vietnamese)) {
-        distractors.push(raw.vietnamese);
+      if (meaning !== quizCurrent.vietnamese && !distractors.includes(meaning)) {
+        distractors.push(meaning);
       }
     }
     const picked = deterministicShuffle(distractors, quizIdx * 17 + quizCurrent.korean.charCodeAt(0)).slice(0, 3);
@@ -209,8 +208,8 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
   // Prefetch current + next 3 cards & examples so clicking "Nghe" plays in <10ms
   useEffect(() => {
     if (done || activeItems.length === 0) return;
-    const upcoming = activeItems.slice(safeIndex, safeIndex + 4);
-    prefetchKoreanAudio(upcoming.flatMap((it) => [it.korean, it.exampleKo]));
+    const upcoming = activeItems.slice(safeIndex, safeIndex + 2);
+    prefetchKoreanAudio(upcoming.map((it) => it.korean));
   }, [done, activeItems, safeIndex]);
 
   // Prefetch matching board words

@@ -186,6 +186,10 @@ async function drainPrefetchQueue() {
 
 export function prefetchKoreanAudio(texts: (string | undefined | null)[]) {
   if (typeof window === "undefined") return;
+  const connection = (navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string };
+  }).connection;
+  if (connection?.saveData || connection?.effectiveType?.includes("2g") || !navigator.onLine) return;
   const uniqueUrls: string[] = [];
   for (const raw of texts) {
     const trimmed = (raw ?? "").trim();
@@ -197,7 +201,7 @@ export function prefetchKoreanAudio(texts: (string | undefined | null)[]) {
   }
   if (uniqueUrls.length === 0) return;
   // Cap queue size so we never flood mobile bandwidth
-  prefetchQueue = [...prefetchQueue, ...uniqueUrls].slice(-12);
+  prefetchQueue = [...prefetchQueue, ...uniqueUrls.slice(0, 3)].slice(-4);
   void drainPrefetchQueue();
 }
 

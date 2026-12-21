@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { StoreProvider } from "@/lib/store";
 import { AppShell } from "@/components/AppShell";
+import { BrowserMetrics } from "@/components/BrowserMetrics";
 import { PwaRegistrar } from "@/components/PwaRegistrar";
 
 export const metadata: Metadata = {
@@ -43,15 +44,12 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap"
-          rel="stylesheet"
-        />
       </head>
       <body className="min-h-screen font-sans">
         <StoreProvider>
           <AppShell>{children}</AppShell>
           <PwaRegistrar />
+          <BrowserMetrics />
         </StoreProvider>
       </body>
     </html>

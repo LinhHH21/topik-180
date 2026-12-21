@@ -209,7 +209,7 @@ export interface WritingGradeResult {
 }
 
 export type RomanizationMode = "off" | "back" | "both";
-export type TextbookTrack = "thth" | "yonsei";
+export type TextbookTrack = "thth" | "yonsei" | "seoul";
 
 export interface UserSettings {
   sessionMinutes?: 15 | 30 | 60;

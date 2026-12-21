@@ -332,6 +332,9 @@ export default function SettingsPage() {
               <option value="yonsei">
                 Giáo trình Đại học Yonsei 1-1 → 3-2 (6 cuốn / 30 chương • Hàn–Anh • Mạnh học thuật TOPIK II)
               </option>
+              <option value="seoul">
+                Giáo trình ĐH Quốc gia Seoul 1A → 3B (6 cuốn / 53 bài • Bản 2013 • Khớp 88 track audio Seoul 1A)
+              </option>
             </select>
           </div>
         </div>

@@ -132,7 +132,7 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
           </div>
 
           <div className="inline-flex items-center gap-1 rounded-lg bg-slate-950 border border-slate-800 p-0.5 text-[11px]">
-            {(["thth", "yonsei"] as TextbookTrack[]).map((tr) => (
+            {(["thth", "yonsei", "seoul"] as TextbookTrack[]).map((tr) => (
               <button
                 key={tr}
                 type="button"
@@ -143,7 +143,7 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
                     : "text-slate-400 hover:text-slate-200"
                 }`}
               >
-                {TEXTBOOK_TRACKS[tr].id === "thth" ? "Tổng Hợp 1–3" : "Yonsei 1–3"}
+                {tr === "thth" ? "Tổng Hợp 1–3" : tr === "yonsei" ? "Yonsei 1–3" : "Seoul 1A–3B"}
               </button>
             ))}
           </div>

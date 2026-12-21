@@ -32,7 +32,7 @@ export const backupSchema: z.ZodType<LocalStoreState> = z.object({
     currentDay: day, streakCount: count, longestStreak: count,
     lastStudyDate: z.iso.date().optional(), reminderTime: z.iso.time({ precision: -1 }),
     romanizationMode: z.enum(["off", "back", "both"]).optional(),
-    textbookTrack: z.enum(["thth", "yonsei"]).optional(),
+    textbookTrack: z.enum(["thth", "yonsei", "seoul"]).optional(),
   }),
   srs: z.record(id, z.object({
     vocabId: id, state: count.max(3), stability: z.number(), difficulty: z.number(),

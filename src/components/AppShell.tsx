@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { AppIcon } from "./AppIcon";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -95,11 +95,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 border-r border-slate-800/80 bg-slate-900/70 backdrop-blur-xl">
         <div className="p-5 border-b border-slate-800/80">
           <Link href="/" className="flex items-center gap-3 group">
-            <Image unoptimized
-              src="/icons/icon-64.png?v=3d"
-              alt="TOPIK 180 Logo"
-              width={40}
-              height={40}
+            <AppIcon size={40}
               className="w-10 h-10 rounded-xl object-cover shadow-lg shadow-sky-500/20 border border-sky-400/30 shrink-0"
             />
             <div className="font-extrabold text-lg tracking-tight text-white group-hover:text-indigo-300 transition">
@@ -198,11 +194,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Top Header (with iOS PWA safe-area-inset-top padding) */}
       <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-2 min-[420px]:px-4 pb-3 pwa-safe-top bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
         <Link href="/" className="flex items-center gap-2">
-          <Image unoptimized
-            src="/icons/icon-64.png?v=3d"
-            alt="TOPIK 180 Logo"
-            width={32}
-            height={32}
+          <AppIcon size={32}
             className="w-8 h-8 rounded-lg object-cover shadow shadow-sky-500/20 border border-sky-400/30 shrink-0"
           />
           <span className="hidden min-[480px]:inline font-bold text-white">TOPIK 180</span>

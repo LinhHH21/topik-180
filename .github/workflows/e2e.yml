@@ -34,6 +34,7 @@ jobs:
         run: |
           pnpm exec playwright test e2e/regression.spec.ts --grep "mobile hydration" --browser=firefox --workers=2
           pnpm exec playwright test e2e/regression.spec.ts --grep "mobile hydration" --browser=webkit --workers=2
+          pnpm exec playwright test e2e/safari-recovery.spec.ts --browser=webkit
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

@@ -10,15 +10,16 @@ export function generateStaticParams() {
 export default async function DayStudyPage({ params }: { params: Promise<{ day: string }> }) {
   const lesson = getLessonByDay(Number((await params).day) || 1);
   const lookup = getAllVocabLookup();
-  const candidates = Array.from(lookup.values());
   const matches: Record<string, VocabItem> = {};
   const { sentences, passageKo } = lesson.reading;
   const passage = sentences?.length ? sentences.map(s => s.ko).join(" ") : passageKo;
   for (const token of new Set(passage.split(/\s+/))) {
     const clean = token.replace(/[.,?!'"()]/g, "");
-    const word = lookup.get(clean) ?? candidates.find(
-      item => item.korean.length >= 2 && clean.startsWith(item.korean)
-    );
+    // Prefer the full compound before a shorter stem (기차표에 → 기차표, not 기차).
+    let word = lookup.get(clean);
+    for (let end = clean.length - 1; end >= 2 && !word; end--) {
+      word = lookup.get(clean.slice(0, end));
+    }
     if (word) matches[token] = word;
   }
   const paper = lesson.isReviewDay

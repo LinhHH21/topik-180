@@ -39,12 +39,12 @@ export function ReadingSection({
   questions,
   onComplete,
 }: Props) {
-  const { recordVocabReview } = useStore();
+  const { queueVocabForSrs } = useStore();
   // Default Beginner Mode ON for Phase 1 so newcomers immediately understand each sentence
   const [beginnerMode, setBeginnerMode] = useState(phase === 1);
   const [showTranslation, setShowTranslation] = useState(phase === 1);
   const [showRomaja, setShowRomaja] = useState(phase === 1);
-  const [selectedVocab, setSelectedVocab] = useState<VocabItem | null>(null);
+  const [selection, setSelection] = useState<{ sentence: number; word: VocabItem } | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [addedMsg, setAddedMsg] = useState("");
   const [activeSentenceIdx, setActiveSentenceIdx] = useState<number | null>(null);
@@ -206,6 +206,7 @@ export function ReadingSection({
         {/* Individual Sentence Cards */}
         <div className="space-y-3">
           {sentenceList.map((sent, sIdx) => {
+            const selectedVocab = selection?.sentence === sIdx ? selection.word : null;
             const tokens = sent.ko.split(/(\s+)/);
             const isPlayingThis = activeSentenceIdx === sIdx;
             return (
@@ -235,7 +236,7 @@ export function ReadingSection({
                             key={i}
                             type="button"
                             onClick={() => {
-                              setSelectedVocab(matched);
+                              setSelection({ sentence: sIdx, word: matched });
                               setAddedMsg("");
                               playKoreanAudio(matched.korean, { rate: 0.85 });
                             }}
@@ -287,61 +288,60 @@ export function ReadingSection({
                     </button>
                   </div>
                 </div>
+                {/* Click-to-lookup Popover Card */}
+                {selectedVocab && (
+                  <div role="region" aria-label="Từ đang tra" className="rounded-xl bg-sky-950/40 border border-sky-500/40 p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 [overflow-wrap:anywhere]">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="korean-text text-lg font-bold text-white">
+                          {selectedVocab.korean}
+                        </span>
+                        <NaverLookup word={selectedVocab.korean} />
+                        <span className="text-xs text-amber-300">
+                          [{selectedVocab.pronunciation}]
+                        </span>
+                        <span className="text-xs text-sky-300 italic">
+                          /{romanizeVocab(selectedVocab.korean, selectedVocab.pronunciation)}/
+                        </span>
+                      </div>
+                      <div className="text-sm font-semibold text-emerald-300">
+                        {selectedVocab.vietnamese}
+                      </div>
+                      <div className="text-xs text-slate-400">
+                        Ví dụ: <span className="korean-text text-slate-200">{selectedVocab.exampleKo}</span> —{" "}
+                        {selectedVocab.exampleVi || (selectedVocab.definitionVi && "Giải thích nghĩa · " + selectedVocab.definitionVi)}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          queueVocabForSrs(selectedVocab.id);
+                          setAddedMsg("Đã thêm vào hàng đợi SRS!");
+                        }}
+                        className="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold"
+                      >
+                        + Thêm vào SRS
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelection(null)}
+                        className="px-2.5 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs"
+                      >
+                        Đóng
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {selectedVocab && addedMsg && (
+                  <p role="status" className="text-xs text-emerald-300 flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> {addedMsg}
+                  </p>
+                )}
               </div>
             );
           })}
         </div>
-
-        {/* Click-to-lookup Popover Card */}
-        {selectedVocab && (
-          <div className="rounded-xl bg-sky-950/40 border border-sky-500/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="korean-text text-lg font-bold text-white">
-                  {selectedVocab.korean}
-                </span>
-                <NaverLookup word={selectedVocab.korean} />
-                <span className="text-xs text-amber-300">
-                  [{selectedVocab.pronunciation}]
-                </span>
-                <span className="text-xs text-sky-300 italic">
-                  /{romanizeVocab(selectedVocab.korean, selectedVocab.pronunciation)}/
-                </span>
-              </div>
-              <div className="text-sm font-semibold text-emerald-300">
-                {selectedVocab.vietnamese}
-              </div>
-              <div className="text-xs text-slate-400">
-                Ví dụ: <span className="korean-text text-slate-200">{selectedVocab.exampleKo}</span> —{" "}
-                {selectedVocab.exampleVi || (selectedVocab.definitionVi && "Giải thích nghĩa · " + selectedVocab.definitionVi)}
-              </div>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  recordVocabReview(selectedVocab.id, "again");
-                  setAddedMsg("Đã thêm vào hàng đợi SRS!");
-                }}
-                className="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold"
-              >
-                + Thêm vào SRS
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedVocab(null)}
-                className="px-2.5 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs"
-              >
-                Đóng
-              </button>
-            </div>
-          </div>
-        )}
-        {addedMsg && (
-          <p className="text-xs text-emerald-300 flex items-center gap-1">
-            <CheckCircle2 className="w-3.5 h-3.5" /> {addedMsg}
-          </p>
-        )}
       </div>
 
       {/* Step 3: Comprehension Questions */}

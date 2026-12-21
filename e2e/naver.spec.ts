@@ -57,3 +57,35 @@ test("NAVER dialog leaves the flashcard and SRS grade unchanged", async ({ page 
   await expect(page.getByText(/Thẻ 1 \/ 8/)).toBeVisible();
   expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.topik180_state_v1).srs))).toHaveLength(0);
 });
+
+test("NAVER waits for connectivity, retries and restores the same search", async ({ page, context }) => {
+  await page.goto("/dictionary");
+  const input = page.getByRole("textbox", { name: "Tra từ điển" });
+  await input.fill("학생");
+  await expect(page.getByRole("button", { name: "Nghe 학생", exact: true })).toBeVisible();
+  await context.setOffline(true);
+  await input.press("Enter");
+  await expect(page.getByText("Bạn đang ngoại tuyến")).toBeVisible();
+  await expect(page.locator("dialog iframe")).toHaveCount(0);
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Tải lại", exact: true }).click();
+  await checkDialog(page, "학생");
+  await expect(input).toHaveValue("학생");
+});
+
+test("reading lookup selects compound nouns and queues without a wrong answer", async ({ page }) => {
+  for (const [day, token, word] of [[5, "점심시간에", "점심시간"], [36, "사이즈에", "사이즈"], [47, "기차표에", "기차표"]] as const) {
+    await page.goto("/day/" + day + "?tab=reading");
+    const tokenButton = page.getByRole("button", { name: token, exact: true }).first();
+    await tokenButton.click();
+    const panel = page.getByRole("region", { name: "Từ đang tra" });
+    await expect(panel.getByText(word, { exact: true })).toBeVisible();
+    await panel.getByRole("button", { name: "Tra NAVER: " + word }).click();
+    await checkDialog(page, word);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await panel.getByRole("button", { name: /Thêm vào SRS/ }).click();
+    await expect.poll(() => page.evaluate(() =>
+      Object.values<{ reps: number }>(JSON.parse(localStorage.topik180_state_v1).srs).map(v => v.reps)
+    )).toEqual(Array([5, 36, 47].indexOf(day) + 1).fill(0));
+  }
+});

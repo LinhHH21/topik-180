@@ -6,6 +6,8 @@ import { ExternalLink, X } from "lucide-react";
 
 export function NaverDialog({ word, onClose }: { word: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [online, setOnline] = useState(() => navigator.onLine);
+  const [attempt, setAttempt] = useState(0);
   const term = word.trim().normalize("NFC");
   const url = "https://korean.dict.naver.com/kovidict/vietnamese/#/search?query=" + encodeURIComponent(term);
 
@@ -14,7 +16,14 @@ export function NaverDialog({ word, onClose }: { word: string; onClose: () => vo
     if (!dialog.open) dialog.showModal();
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previous; };
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener("offline", update);
+    window.addEventListener("online", update);
+    return () => {
+      window.removeEventListener("offline", update);
+      window.removeEventListener("online", update);
+      document.body.style.overflow = previous;
+    };
   }, []);
 
   return createPortal(
@@ -37,12 +46,23 @@ export function NaverDialog({ word, onClose }: { word: string; onClose: () => vo
           <button type="button" aria-label="Đóng từ điển" onClick={() => ref.current?.close()}
             className="rounded-lg p-3 hover:bg-slate-700"><X size={20} /></button>
         </div>
-        <iframe title="Từ điển Hàn Việt NAVER" src={url} referrerPolicy="no-referrer"
-          sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
-          className="min-h-0 w-full flex-1 border-0 bg-white" />
-        <p className="px-3 py-2 text-xs text-slate-300">
-          Nếu không thấy kết quả, hãy kiểm tra mạng hoặc chọn “Mở riêng”.
-        </p>
+        {online ? (
+          <>
+            <iframe key={attempt} title="Từ điển Hàn Việt NAVER" src={url} referrerPolicy="no-referrer"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+              className="min-h-0 w-full flex-1 border-0 bg-white" />
+            <div className="flex items-center justify-between gap-2 px-3 py-2 text-xs text-slate-300">
+              <span>Nếu không thấy kết quả, hãy tải lại hoặc chọn “Mở riêng”.</span>
+              <button type="button" onClick={() => setAttempt(n => n + 1)}
+                className="shrink-0 rounded-lg bg-slate-800 px-3 py-3 text-emerald-200">Tải lại</button>
+            </div>
+          </>
+        ) : (
+          <div role="status" className="m-auto p-5 text-center">
+            <p className="font-semibold">Bạn đang ngoại tuyến</p>
+            <p className="mt-2 text-sm text-slate-300">NAVER cần kết nối mạng. Từ đang tra sẽ tự tải lại khi có mạng.</p>
+          </div>
+        )}
       </div>
     </dialog>,
     document.body

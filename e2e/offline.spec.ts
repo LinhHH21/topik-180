@@ -22,6 +22,9 @@ test("downloaded day and Seoul recording survive offline navigation", async ({ p
   const audio = region.locator("audio");
   await audio.evaluate((el: HTMLAudioElement) => el.play());
   await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime)).toBeGreaterThan(0);
+  await page.goto("/day/172");
+  await page.getByRole("link", { name: "Ngày 1", exact: true }).click();
+  await expect(page.getByText(/Thẻ 1 \/ 8/)).toBeVisible();
   await page.goto("/day/1?tab=grammar");
   await expect(page.getByPlaceholder(/Hoặc tự gõ/).first()).toBeVisible();
   await page.getByRole("button", { name: "Từ vựng SRS" }).click();
@@ -30,4 +33,25 @@ test("downloaded day and Seoul recording survive offline navigation", async ({ p
   await expect
     .poll(() => page.evaluate(() => Object.keys(JSON.parse(localStorage.topik180_state_v1).srs).length))
     .toBe(1);
+});
+
+test("offline cache misses provide a recovery page and retry without losing progress", async ({ page, context }) => {
+  await context.route("https://**", route => route.abort());
+  await page.goto("/settings", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await page.evaluate(async () => {
+    localStorage.setItem("offline-test", "saved");
+    for (const key of await caches.keys()) await caches.delete(key);
+  });
+  await context.setOffline(true);
+  for (const url of ["/", "/day/171?tab=reading", "/review"]) {
+    const response = await page.goto(url, { waitUntil: "domcontentloaded" });
+    expect(response?.status()).toBe(503);
+    await expect(page.getByRole("heading", { name: "Chưa thể tải trang" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Thử lại" })).toBeVisible();
+  }
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Thử lại" }).click();
+  await expect(page.locator("main h1")).toContainText("Ôn tập");
+  expect(await page.evaluate(() => localStorage.getItem("offline-test"))).toBe("saved");
 });

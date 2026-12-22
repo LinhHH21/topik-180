@@ -11,6 +11,7 @@ const practiceResult = z.object({ correct: count, total: z.int().positive(), mis
 const question = z.object({
   id, dayNumber: day.optional(), examId: id.optional(), skill,
   questionType: z.enum(["mcq", "fill_blank", "order", "dictation", "essay"]),
+  grammarId: id.optional(), grammarHint: z.string().optional(),
   prompt: z.string(), contextKo: z.string().optional(), options: z.array(z.string()).optional(),
   answer: z.string(), explanationVi: z.string(), audioText: z.string().optional(),
   audioUrl: z.string().optional(), points: count.optional(),
@@ -40,6 +41,7 @@ export const backupSchema: z.ZodType<LocalStoreState> = z.object({
   srs: z.record(id, z.object({
     vocabId: id, state: count.max(3), stability: z.number(), difficulty: z.number(),
     learningSteps: count.optional(), elapsedDays: z.number(), scheduledDays: z.number(), reps: count, lapses: count,
+    grammarReview: z.object({ example: count, delayed: count, recalled: count }).optional(),
     dueAt: timestamp, lastReviewAt: timestamp.optional(), firstReviewedOn: z.iso.date().optional(),
   })).refine((cards) => Object.entries(cards).every(([key, card]) => key === card.vocabId)),
   progress: z.record(z.string(), z.object({

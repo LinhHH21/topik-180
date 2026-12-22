@@ -22,7 +22,7 @@ import { useStore } from "@/lib/store";
 import type { TextbookTrack, StudyTab as TabId } from "@/types/curriculum";
 import { VocabFlashcardPlayer } from "@/components/VocabFlashcardPlayer";
 import { Conversation } from "@/components/Conversation";
-import { CompareGrammar, Translate, ContextPractice } from "@/components/ExtraPractice";
+import { CompareGrammar, GrammarSkills, Translate, ContextPractice } from "@/components/ExtraPractice";
 
 
 const loading = () => <p role="status" className="p-4 text-slate-400">Đang tải bài tập…</p>;
@@ -235,7 +235,7 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
         })}
       </div>
 
-      {activeTab === "grammar" && <CompareGrammar />}
+      {activeTab === "grammar" && <><GrammarSkills key={dayNumber} lesson={lesson} /><CompareGrammar key={lesson.grammar[0].id} lesson={lesson} /></>}
       {activeTab === "writing" && <Translate lesson={lesson} />}
       {activeTab === "speaking" && <Conversation />}
       {/* Tab Content */}

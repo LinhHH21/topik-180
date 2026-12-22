@@ -20,7 +20,7 @@ function paperSignature(paper: QuestionItem[]) {
 }
 
 export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReviewDay }: Props) {
-  const { submitQuizAttempt, state } = useStore();
+  const { submitQuizAttempt, recordVocabReview, state } = useStore();
   const draftKey = "topik180_quiz_v1_" + dayNumber;
   const rounds = state.attempts.filter(a => a.dayNumber === dayNumber).length;
   function makePaper() {
@@ -30,6 +30,7 @@ export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReview
   }
   const [draft] = useState(() => {
     const answers: Record<string, string> = {};
+    const hints: Record<string, boolean> = {};
     try {
       const saved = JSON.parse(sessionStorage.getItem(draftKey) ?? "null");
       if (saved && Number.isFinite(saved.startedAt)) {
@@ -40,13 +41,14 @@ export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReview
         if (paper.length === initial.length && paperSignature(paper) === saved.signature) {
           for (const q of paper) {
             const choice = saved.answers?.[q.id];
-            if (typeof choice === "string" && q.options?.includes(choice)) answers[q.id] = choice;
+            if (typeof choice === "string" && (q.grammarId || q.options?.includes(choice))) answers[q.id] = choice;
+            if (q.grammarId && saved.hints?.[q.id] === true) hints[q.id] = true;
           }
-          return { paper, answers, startedAt: Math.min(Date.now(), saved.startedAt) };
+          return { paper, answers, hints, startedAt: Math.min(Date.now(), saved.startedAt) };
         }
       }
     } catch { /* An unavailable or outdated draft starts a fresh paper. */ }
-    return { paper: makePaper(), answers, startedAt: Date.now() };
+    return { paper: makePaper(), answers, hints, startedAt: Date.now() };
   });
   const [questions, setQuestions] = useState(draft.paper);
   const signature = paperSignature(questions);
@@ -54,6 +56,7 @@ export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReview
   const isReview = dayNumber < state.settings.currentDay;
   const [practiceOnly, setPracticeOnly] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
+  const [hints, setHints] = useState(draft.hints);
   const [answers, setAnswers] = useState(draft.answers);
   const [result, setResult] = useState<TestAttemptRecord | null>(null);
   const [startedAt, setStartedAt] = useState(draft.startedAt);
@@ -61,9 +64,9 @@ export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReview
   useEffect(() => {
     try {
       if (result) sessionStorage.removeItem(draftKey);
-      else sessionStorage.setItem(draftKey, JSON.stringify({ signature, answers, startedAt }));
+      else sessionStorage.setItem(draftKey, JSON.stringify({ signature, answers, hints, startedAt }));
     } catch { /* Keep the quiz usable without storage. */ }
-  }, [answers, draftKey, result, signature, startedAt]);
+  }, [answers, hints, draftKey, result, signature, startedAt]);
 
   useEffect(() => {
     if (result) {
@@ -76,11 +79,20 @@ export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReview
     prefetchKoreanAudio(questions.map((q) => q.audioText).filter(Boolean));
   }, [questions]);
 
-  const answeredCount = Object.keys(answers).length;
+  const answeredCount = Object.values(answers).filter(value => value.trim()).length;
 
   const handleSubmit = () => {
     setPracticeOnly(isPreview || isReview);
     const durationSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+    const ratings = new Map<string, "again" | "hard" | "good">();
+    for (const q of questions) {
+      if (!q.grammarId) continue;
+      const prior = ratings.get(q.grammarId);
+      const correct = answers[q.id]?.trim() === q.answer.trim();
+      const rating = !correct || prior === "again" ? "again" : hints[q.id] || prior === "hard" ? "hard" : "good";
+      ratings.set(q.grammarId, rating);
+    }
+    ratings.forEach((rating, id) => recordVocabReview("grammar:" + id, rating));
     const attempt = submitQuizAttempt({
       dayNumber,
       questions,
@@ -94,6 +106,7 @@ export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReview
     setQuestions(makePaper());
     setStartedAt(Date.now());
     setAnswers({});
+    setHints({});
     setResult(null);
   };
 
@@ -175,7 +188,8 @@ export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReview
       {/* Question List */}
       <div className="space-y-4">
         {questions.map((q, idx) => {
-          const chosen = answers[q.id];
+          const chosen = answers[q.id]?.trim();
+          const recall = q.grammarId && /_{2,}|\(\s*\)/.test(q.prompt);
           const isCorrect = result ? chosen === q.answer : undefined;
           return (
             <div
@@ -202,7 +216,19 @@ export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReview
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {recall && !result && (
+                <label className="block space-y-2 text-sm">Điền phần còn thiếu
+                  <input className="practice-choice block w-full" value={answers[q.id] ?? ""} lang="ko"
+                    onChange={e => setAnswers(prev => ({ ...prev, [q.id]: e.target.value.normalize() }))} />
+                </label>
+              )}
+              {q.grammarId && !result && (
+                <button className="practice-choice" disabled={hints[q.id]}
+                  onClick={() => setHints(prev => ({ ...prev, [q.id]: true }))}>
+                  {hints[q.id] ? q.grammarHint : "Gợi ý"}
+                </button>
+              )}
+              {(!recall || hints[q.id] || result) && <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {(q.options ?? []).map((opt) => {
                   let cls =
                     chosen === opt
@@ -228,7 +254,7 @@ export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReview
                     </button>
                   );
                 })}
-              </div>
+              </div>}
 
               {result && (
                 <div
@@ -243,7 +269,7 @@ export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReview
                   ) : (
                     <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   )}
-                  <span>{q.explanationVi}</span>
+                  <span>{recall && isCorrect && (hints[q.id] ? "Đúng sau gợi ý. " : "Tự điền đúng. ")}{q.explanationVi}</span>
                 </div>
               )}
             </div>

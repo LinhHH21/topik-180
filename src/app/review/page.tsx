@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { RotateCcw, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
 import type { VocabItem } from "@/types/curriculum";
 import { VocabFlashcardPlayer } from "@/components/VocabFlashcardPlayer";
+
+const GrammarReview = dynamic(() => import("@/components/GrammarReview"));
 
 export default function ReviewPage() {
   const { state, hydrated, dueSrsIds } = useStore();
@@ -48,8 +51,9 @@ export default function ReviewPage() {
     return () => controller.abort();
   }, [custom, day, due, hydrated, retry, sessionQueue, starter]);
 
-  const totalLearned = Object.values(state.srs).filter((card) => card.reps > 0).length;
-  const matureCount = Object.values(state.srs).filter(
+  const vocabCards = Object.values(state.srs).filter(card => !card.vocabId.startsWith("grammar:"));
+  const totalLearned = vocabCards.filter((card) => card.reps > 0).length;
+  const matureCount = vocabCards.filter(
     (c) => Number.isFinite(c.scheduledDays) && c.scheduledDays >= 7
   ).length;
 
@@ -82,6 +86,8 @@ export default function ReviewPage() {
           </div>
         </div>
       </div>
+
+      <GrammarReview />
 
       {activeDueDeck ? (
         <VocabFlashcardPlayer

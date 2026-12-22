@@ -205,7 +205,7 @@ interface StoreContextValue {
   rememberPosition: (day: number, position: Omit<StudyPosition, "updatedAt">) => void;
   setTextbookPart: (key: string, done: boolean) => void;
   markSeoulCorrect: (track: number) => void;
-  recordVocabReview: (vocabId: string, rating: ReviewRating) => void;
+  recordVocabReview: (vocabId: string, rating: ReviewRating, example?: number) => void;
   markDayStep: (
     dayNumber: number,
     step: keyof Pick<DayProgressRecord, "vocabDone" | "grammarDone" | "readingDone" | "listeningDone" | "speakingDone" | "writingDone">,
@@ -505,10 +505,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     });
   }, [setState]);
 
-  const recordVocabReview = useCallback((vocabId: string, rating: ReviewRating) => {
+  const recordVocabReview = useCallback((vocabId: string, rating: ReviewRating, example?: number) => {
     setState((prev) => {
       const previous = prev.srs[vocabId];
       const updatedCard = reviewSrsCard(vocabId, previous, rating);
+      if (example !== undefined || previous?.grammarReview) {
+        const prior = previous?.grammarReview;
+        const delayed = example !== undefined && !!previous?.lastReviewAt &&
+          example !== prior?.example && Date.now() - Date.parse(previous.lastReviewAt) >= 7 * 86400000;
+        updatedCard.grammarReview = {
+          example: example ?? prior!.example,
+          delayed: (prior?.delayed ?? 0) + Number(delayed),
+          recalled: (prior?.recalled ?? 0) + Number(delayed && rating === "good"),
+        };
+      }
       updatedCard.firstReviewedOn = previous?.reps ? previous.firstReviewedOn : getTodayHanoi();
       return {
         ...prev,

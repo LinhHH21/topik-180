@@ -33,15 +33,37 @@ test("two tabs preserve reviewed cards and the personal daily goal", async ({ pa
   await expect(page.getByText(/Đã học tổng 1 từ/)).toBeVisible();
 });
 
+test("grammar review rotates contexts and counts unaided recall after seven days", async ({ page }) => {
+  await visit(page, "/review");
+  const item = getLessonByDay(1).grammar[0];
+  const key = "grammar:" + item.baseId;
+  await page.evaluate(key => {
+    const state = JSON.parse(localStorage.topik180_state_v1);
+    const past = new Date(Date.now() - 8 * 86400000).toISOString();
+    state.srs[key] = { vocabId: key, state: 2, reps: 2, lapses: 0, stability: 2, difficulty: 4,
+      elapsedDays: 2, scheduledDays: 7, dueAt: past, lastReviewAt: past,
+      grammarReview: { example: 0, delayed: 0, recalled: 0 } };
+    localStorage.topik180_state_v1 = JSON.stringify(state);
+  }, key);
+  await page.reload();
+  const example = item.examples.filter(e => e.highlight && e.ko.includes(e.highlight))[1];
+  await expect(page.getByText(example.vi, {exact:true})).toBeVisible();
+  await page.getByLabel("Điền ngữ pháp").fill(example.highlight!);
+  await page.getByRole("button", {name: "Kiểm tra", exact:true}).click();
+  await expect(page.getByText(/Tự trả lời đúng/)).toBeVisible();
+  await expect(page.getByText(/ít nhất 7 ngày: 1\/1 lượt/)).toBeVisible();
+});
+
 async function answerQuiz(page: Page, day: number, correctCount: number) {
   const lesson = getLessonByDay(day);
   const pool = new Map([...lesson.dailyQuiz, ...lesson.vocabQuiz].map(q => [q.id, q]));
   const draft = await page.evaluate(day => JSON.parse(sessionStorage.getItem("topik180_quiz_v1_" + day) ?? "null"), day);
   const questions = draft ? (JSON.parse(draft.signature) as [string][]).map(([id]) => pool.get(id)!) : lesson.dailyQuiz;
-  const groups = page.locator("div.grid:has(> button.korean-text)");
-  await expect(groups).toHaveCount(questions.length);
+  const groups = page.locator("div.rounded-2xl").filter({ has: page.locator("span.uppercase", { hasText: /^Câu / }) });
   for (const [i, q] of questions.entries()) {
     const choice = i < correctCount ? q.answer : q.options!.find((opt) => opt !== q.answer)!;
+    const input = groups.nth(i).getByRole("textbox");
+    if (await input.count()) { await input.fill(choice); continue; }
     await groups.nth(i).getByRole("button", { name: choice, exact: true }).click();
   }
   await page.getByRole("button", { name: /Nộp bài kiểm tra/ }).click();

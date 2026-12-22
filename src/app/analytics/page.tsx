@@ -52,7 +52,7 @@ export default function AnalyticsPage() {
     return totals;
   }, [state.attempts, state.writingHistory]);
 
-  const srsCards = Object.values(state.srs);
+  const srsCards = Object.values(state.srs).filter(card => !card.vocabId.startsWith("grammar:"));
   const totalVocabLearned = srsCards.filter((card) => card.reps > 0).length;
   const matureCards = srsCards.filter((c) => c.scheduledDays >= 7).length;
   const retentionRate =

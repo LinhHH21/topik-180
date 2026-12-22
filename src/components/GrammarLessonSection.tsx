@@ -142,7 +142,7 @@ function GrammarSandbox({ item }: { item: GrammarItem }) {
 }
 
 export function GrammarLessonSection({ items, onComplete }: Props) {
-  const { state } = useStore();
+  const { state, recordVocabReview } = useStore();
   const [showTranslations, setShowTranslations] = useState(true);
   const [showChunks, setShowChunks] = useState(true);
   const [showPatchimTrainer, setShowPatchimTrainer] = useState(false);
@@ -154,6 +154,10 @@ export function GrammarLessonSection({ items, onComplete }: Props) {
   const allCorrect = allDrills.length > 0 && correctCount === allDrills.length;
 
   const handleSelect = (drillId: string, option: string) => {
+    const item = items.find(g => g.drills.some(d => d.id === drillId));
+    if (item?.baseId && !selectedAnswers[drillId] && item.drills.find(d => d.id === drillId)?.answer !== option) {
+      recordVocabReview("grammar:" + item.baseId, "again");
+    }
     const next = { ...selectedAnswers, [drillId]: option };
     setSelectedAnswers(next);
     if (allDrills.every((d) => next[d.id] === d.answer)) {

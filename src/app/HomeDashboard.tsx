@@ -60,7 +60,7 @@ export default function HomeDashboard({ lessons }: { lessons: LessonSummary[] })
   ] as const;
   const resume =
     sections.find(([tab, done]) => tab === position?.tab && !done) ?? sections.find(([, done]) => !done);
-  const cards = Object.values(state.srs);
+  const cards = Object.values(state.srs).filter(card => !card.vocabId.startsWith("grammar:"));
   const learnedVocabCount = cards.filter((card) => card.reps > 0).length;
   const newWordsToday = cards.filter((card) => card.firstReviewedOn === today).length;
   const plan = hydrated ? studyPlan(state.settings.startDate, today, completedDaysCount) : null;

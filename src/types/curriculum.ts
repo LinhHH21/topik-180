@@ -90,6 +90,8 @@ export interface WritingPrompt {
 }
 
 export interface QuestionItem {
+  grammarId?: string;
+  grammarHint?: string;
   id: string;
   dayNumber?: number;
   examId?: string;
@@ -169,6 +171,7 @@ export interface SrsCardRecord {
   dueAt: string;
   lastReviewAt?: string;
   firstReviewedOn?: string;
+  grammarReview?: { example: number; delayed: number; recalled: number };
 }
 
 export interface PracticeScore {

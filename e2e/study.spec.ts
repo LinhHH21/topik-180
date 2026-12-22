@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { getLessonByDay, getWeeklyReviewQuestions } from "../src/data/curriculum";
+import { GRAMMAR_BANK } from "../src/data/grammar-bank";
 import { MOCK_EXAMS } from "../src/data/mock-exams";
 import type { LocalStoreState } from "../src/types/curriculum";
 
@@ -31,6 +32,13 @@ test("two tabs preserve reviewed cards and the personal daily goal", async ({ pa
   await visit(page, "/");
   await expect(page.getByText("Từ mới hôm nay 1/8")).toBeVisible();
   await expect(page.getByText(/Đã học tổng 1 từ/)).toBeVisible();
+});
+
+test("each grammar pattern has at least two distinct cloze contexts", () => {
+  for (const item of GRAMMAR_BANK) {
+    const examples = item.examples.filter(e => e.highlight && e.ko.includes(e.highlight));
+    expect(new Set(examples.map(e => e.ko)).size, item.id).toBeGreaterThanOrEqual(2);
+  }
 });
 
 test("a grammar hint and typed response survive a quiz reload", async ({ page }) => {

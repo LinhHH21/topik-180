@@ -33,6 +33,18 @@ test("two tabs preserve reviewed cards and the personal daily goal", async ({ pa
   await expect(page.getByText(/Đã học tổng 1 từ/)).toBeVisible();
 });
 
+test("a grammar hint and typed response survive a quiz reload", async ({ page }) => {
+  await visit(page, "/day/1?tab=quiz");
+  const q = getLessonByDay(1).dailyQuiz.find(q => q.grammarId && /_{2,}|\(\s*\)/.test(q.prompt))!;
+  const box = page.locator("div.rounded-2xl").filter({ has: page.getByText(q.prompt, { exact: true }) }).last();
+  await expect(box.getByRole("button", { name: q.answer, exact: true })).toHaveCount(0);
+  await box.getByRole("textbox").fill(q.answer);
+  await box.getByRole("button", { name: "Gợi ý" }).click();
+  await page.reload();
+  await expect(box.getByRole("textbox")).toHaveValue(q.answer);
+  await expect(box.getByRole("button", { name: q.grammarHint, exact: true })).toBeDisabled();
+});
+
 test("grammar review rotates contexts and counts unaided recall after seven days", async ({ page }) => {
   await visit(page, "/review");
   const item = getLessonByDay(1).grammar[0];

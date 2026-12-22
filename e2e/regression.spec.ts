@@ -112,6 +112,7 @@ for (const day of [1, 7]) {
     await expect(page.getByText(/Đã chọn 0 \//)).toBeVisible();
     await page.goto(path);
     await expect(page.getByText(/Đã chọn 1 \//)).toBeVisible();
+    for (const input of await page.getByLabel("Điền phần còn thiếu").all()) await input.fill("에서");
     for (const row of await choices.all()) await row.locator("button").first().click();
     await page.getByRole("button", { name: /Nộp bài kiểm tra/ }).click();
     await expect(page.getByRole("region", { name: "Kết quả kiểm tra" })).toBeVisible();

@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-import { GRAMMAR_BANK } from "@/data/grammar-bank";
+import { useEffect, useState } from "react";
+import type { RawGrammarSeed } from "@/data/grammar-bank";
 import { useStore } from "@/lib/store";
 
 export default function GrammarReview() {
@@ -10,7 +10,30 @@ export default function GrammarReview() {
   const [hint, setHint] = useState(false);
   const due = dueSrsIds.filter(id => id.startsWith("grammar:"));
   const id = due[0];
-  const seed = GRAMMAR_BANK.find(g => "grammar:" + g.id === id);
+  const [loaded, setLoaded] = useState<{ id: string; seed: Pick<RawGrammarSeed, "examples" | "drills" | "pattern" | "meaningVi"> }>();
+  const [failed, setFailed] = useState("");
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    if (!id) return;
+    const controller = new AbortController();
+    setHint(false);
+    setAnswer("");
+    setFailed("");
+    async function load() {
+      try {
+        const response = await fetch("/api/review", { method: "POST", signal: controller.signal,
+          headers: { "Content-Type": "application/json" }, body: JSON.stringify({ grammarId: id.slice(8) }) });
+        if (!response.ok) throw Error();
+        const seed = await response.json();
+        if (!controller.signal.aborted) setLoaded({ id, seed });
+      } catch {
+        if (!controller.signal.aborted) setFailed(id);
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [id, retry]);
+  const seed = loaded && loaded.id === id ? loaded.seed : undefined;
   const examples = seed?.examples.filter(ex => ex.highlight && ex.ko.includes(ex.highlight)) ?? [];
   const statistics = Object.values(state.srs).reduce((sum, card) => ({
     correct: sum.correct + (card.grammarReview?.recalled ?? 0),
@@ -40,6 +63,6 @@ export default function GrammarReview() {
       <button className="practice-choice" type="button" onClick={() => setHint(true)}>Gợi ý</button>
       {hint && <p>{seed.pattern} · {seed.meaningVi}</p>}
       <button className="practice-choice" disabled={!answer.trim()}>Kiểm tra</button>
-    </form> : <p className="text-sm text-slate-400">Khi bạn làm quiz hoặc trả lời sai trong bài ngữ pháp, mẫu cần ôn sẽ được lên lịch ở đây.</p>}
+    </form> : id ? failed === id ? <button className="practice-choice" onClick={() => setRetry(n => n + 1)}>Không tải được mẫu · Thử lại</button> : <p role="status">Đang tải câu ôn…</p> : <p className="text-sm text-slate-400">Khi bạn làm quiz hoặc trả lời sai trong bài ngữ pháp, mẫu cần ôn sẽ được lên lịch ở đây.</p>}
   </section>;
 }

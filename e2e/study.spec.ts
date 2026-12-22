@@ -143,11 +143,10 @@ test("draft survives reload, confirmation can be cancelled and expiry submits on
   expect(await page.evaluate(() => sessionStorage.getItem("topik180_exam_v1"))).toBeNull();
 });
 
-test("all TOPIK II papers score listening and reading out of 200", async ({ page }) => {
-  await visit(page, "/mock-exams");
-  for (const [i, exam] of MOCK_EXAMS.entries()) {
-    if (exam.examType !== "TOPIK_II") continue;
-    await page.getByRole("button", { name: "Bắt đầu thi thử" }).nth(i).click();
+for (const exam of MOCK_EXAMS.filter(e => e.examType === "TOPIK_II")) {
+  test(exam.id + " scores listening and reading out of 200", async ({ page }) => {
+    await visit(page, "/mock-exams");
+    await page.locator("#" + exam.id).getByRole("button").click();
     for (const q of exam.questions) {
       await page.locator('[id="q-' + q.id + '"] button.korean-text').filter({ hasText: q.answer }).first().click();
     }
@@ -155,8 +154,8 @@ test("all TOPIK II papers score listening and reading out of 200", async ({ page
     await expect(page.getByText(/200 \/ 200 điểm/)).toBeVisible();
     await expect(page.getByText("100/100", { exact: true })).toHaveCount(2);
     await page.getByRole("button", { name: "Chọn đề khác" }).click();
-  }
-});
+  });
+}
 
 test("backup rejects invalid data and restores an exported snapshot after confirmation", async ({ page }) => {
   await visit(page, "/day/1?tab=listening");

@@ -14,24 +14,14 @@ import {
   XCircle,
 } from "lucide-react";
 import { ExamWritingReview } from "@/components/ExamWritingReview";
-import { TOPIK2_WRITING_PROMPTS } from "@/data/writing-prompts";
-import { MOCK_EXAMS } from "@/data/mock-exams";
+import { fullPaper, papers } from "@/data/mock-exams";
 import { questionKind } from "@/data/long-papers";
 import type { MockExam } from "@/types/curriculum";
 import { playKoreanAudio, prefetchKoreanAudio, stopKoreanAudio } from "@/lib/audio";
+import { examPoints } from "@/lib/exam-score";
 import { formatDuration } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 
-const fullPaper: MockExam = {
-  ...MOCK_EXAMS.find((e) => e.id === "topik-2-long-1")!,
-  id: "topik-2-complete",
-  title: "TOPIK II · Nghe, Đọc và Viết",
-  durationMinutes: 180,
-  writingPrompts: [51, 52, 53, 54].map(
-    (n) => TOPIK2_WRITING_PROMPTS.find((p) => p.questionNumber === n)!,
-  ),
-};
-const papers = [...MOCK_EXAMS, fullPaper];
 const essays = (exam: MockExam) => (exam.id === fullPaper.id ? (exam.writingPrompts ?? []) : []);
 const DRAFT_KEY = "topik180_exam_v1";
 const draftSchema = z.object({
@@ -114,6 +104,7 @@ export default function MockExamsPage() {
     stopKoreanAudio();
     const attempt=submitQuizAttempt({
       examId: activeExam.id,
+      examPoints: examPoints(activeExam, q => answers[q.id] === q.answer),
       questions: activeExam.questions,
       answers,
       durationSec: Math.max(1, activeExam.durationMinutes * 60 - remaining),
@@ -201,7 +192,8 @@ export default function MockExamsPage() {
                     : "Thang " + exam.totalScore + " điểm"}
                 </span>
                 <h2 className="text-lg font-bold text-white">{exam.title}</h2>
-                {exam.questions.length >= 70 && (
+                {exam.id.startsWith("assessment-") && <p className="text-xs text-sky-300">Ngữ liệu riêng cho đề đánh giá · Đã nộp {state.attempts.filter(a => a.examId === exam.id).length} lần</p>}
+                {exam.questions.length >= 70 && !exam.id.startsWith("assessment-") && (
                   <p className="text-xs text-sky-300">
                     Đề luyện theo số câu PBT, gồm câu mới và câu ôn từ bài học, đề ngắn. Các phần dùng
                     chung đồng hồ.
@@ -235,17 +227,8 @@ export default function MockExamsPage() {
   }
 
   // Compute score on official scale
-  const earnedScore = activeExam.questions.reduce((acc, q) => {
-    const pts = q.points ?? Math.round(activeExam.totalScore / activeExam.questions.length);
-    return acc + (answers[q.id] === q.answer ? pts : 0);
-  }, 0);
-
-  const listeningScore = activeExam.questions
-    .filter((q) => q.skill === "listening")
-    .reduce((acc, q) => acc + (answers[q.id] === q.answer ? (q.points ?? 20) : 0), 0);
-  const readingScore = activeExam.questions
-    .filter((q) => q.skill === "reading")
-    .reduce((acc, q) => acc + (answers[q.id] === q.answer ? (q.points ?? 20) : 0), 0);
+  const { listening: listeningScore, reading: readingScore } = examPoints(activeExam, q => answers[q.id] === q.answer);
+  const earnedScore = listeningScore + readingScore;
 
   const achievedThreshold = [...activeExam.passThresholds]
     .reverse()
@@ -334,6 +317,7 @@ export default function MockExamsPage() {
               </span>
             )}
           </div>
+          {activeExam.id.startsWith("assessment-") && <p>Đã nộp đề này {state.attempts.filter(a => a.examId === activeExam.id).length} lần</p>}
           {submittedAttempt?.writingAnswers && <ExamWritingReview attempt={submittedAttempt} prompts={essays(activeExam)} />}
           <h2 className="pt-2 text-white font-semibold">Kết quả theo dạng bài</h2>
           <div className="grid gap-2 sm:grid-cols-2">

@@ -49,6 +49,7 @@ export const backupSchema: z.ZodType<LocalStoreState> = z.object({
   attempts: z.array(z.object({
     id, dayNumber: day.optional(), examId: id.optional(), score: count,
     totalQuestions: z.int().positive(), percentage: count.max(100), wrongQuestionIds: z.array(id),
+    examPoints: z.object({ listening: count.max(100), reading: count.max(100) }).optional(),
     skillAccuracy: z.partialRecord(skill, z.object({ correct: count, total: count })),
     writingMarks: z.record(id,count.max(50)).optional(), writingMarkedAt: count.optional(),
     durationSec: count, createdAt: timestamp, writingAnswers: z.record(id,z.string()).optional(),

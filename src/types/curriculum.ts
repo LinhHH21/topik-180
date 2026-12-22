@@ -190,6 +190,7 @@ export interface TestAttemptRecord {
   totalQuestions: number;
   percentage: number;
   wrongQuestionIds: string[];
+  examPoints?: { listening: number; reading: number };
   writingAnswers?: Record<string,string>;
   writingMarks?: Record<string,number>;
   writingMarkedAt?: number;

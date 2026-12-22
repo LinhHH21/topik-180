@@ -125,7 +125,7 @@ function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): 
   }
   const mergedAttempts = Array.from(attemptsMap.values())
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, 100);
+    .filter((a, index) => index < 100 || a.examId);
 
   const writingMap = new Map<string, LocalStoreState["writingHistory"][number]>();
   for (const w of [...(remote.writingHistory ?? []), ...local.writingHistory]) {
@@ -199,6 +199,7 @@ interface StoreContextValue {
   submitQuizAttempt: (params: {
     dayNumber?: number;
     examId?: string;
+    examPoints?: TestAttemptRecord["examPoints"];
     questions: QuestionItem[];
     answers: Record<string, string>;
     durationSec: number;
@@ -549,12 +550,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     ({
       dayNumber,
       examId,
+      examPoints,
       questions,
       answers,
       durationSec,
     }: {
       dayNumber?: number;
       examId?: string;
+      examPoints?: TestAttemptRecord["examPoints"];
       questions: QuestionItem[];
       answers: Record<string, string>;
       durationSec: number;
@@ -585,6 +588,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         id: `att-${Date.now()}`,
         dayNumber,
         examId,
+        ...(examPoints ? { examPoints } : {}),
         score: correctCount,
         totalQuestions,
         percentage,
@@ -644,7 +648,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           settings: nextSettings,
           progress: nextProgress,
           mistakes: nextMistakes,
-          attempts: [attempt, ...prev.attempts].slice(0, 100),
+          attempts: [attempt, ...prev.attempts].filter((a, index) => index < 100 || a.examId),
         };
       });
 

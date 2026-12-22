@@ -250,7 +250,7 @@ test("assessment results survive reload, repeat and a later quiz", async ({ page
 test("the flashcard and dictionary translate the same sense of 정말", async ({ page }) => {
   const sentence = "Thầy hỏi tôi liệu tin đồn bố mẹ tôi đã ly hôn có đúng không.";
   await page.goto("/day/11");
-  await page.getByRole("button", { name: "Lật thẻ", exact: true }).click();
+  await page.getByRole("button", { name: "Xem nghĩa của 정말" }).click();
   await expect(page.getByText(sentence, { exact: true })).toBeVisible();
   await page.goto("/dictionary");
   await page.getByRole("textbox", { name: "Tra từ điển" }).fill("정말");

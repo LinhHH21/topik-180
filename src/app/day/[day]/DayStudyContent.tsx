@@ -22,7 +22,7 @@ import { useStore } from "@/lib/store";
 import type { TextbookTrack, StudyTab as TabId } from "@/types/curriculum";
 import { VocabFlashcardPlayer } from "@/components/VocabFlashcardPlayer";
 import { Conversation } from "@/components/Conversation";
-import { CompareGrammar, Translate, ContextPractice } from "@/components/ExtraPractice";
+import { CompareGrammar, GrammarSkills, Translate, ContextPractice } from "@/components/ExtraPractice";
 
 
 const loading = () => <p role="status" className="p-4 text-slate-400">Đang tải bài tập…</p>;
@@ -235,7 +235,7 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
         })}
       </div>
 
-      {activeTab === "grammar" && <CompareGrammar />}
+      {activeTab === "grammar" && <><GrammarSkills key={dayNumber} lesson={lesson} /><CompareGrammar key={lesson.grammar[0].id} lesson={lesson} /></>}
       {activeTab === "writing" && <Translate lesson={lesson} />}
       {activeTab === "speaking" && <Conversation />}
       {/* Tab Content */}
@@ -269,7 +269,8 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
             questions={lesson.listening.questions}
             vocab={lesson.vocab}
             phase={lesson.phase}
-            onComplete={() => markDayStep(dayNumber, "listeningDone")}
+            lastScore={prog?.listeningResult}
+            onComplete={(score) => markDayStep(dayNumber, "listeningDone", score)}
           />
         )}
 
@@ -283,7 +284,8 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
             vocab={lesson.vocab}
             phase={lesson.phase}
             questions={lesson.reading.questions}
-            onComplete={() => markDayStep(dayNumber, "readingDone")}
+            lastScore={prog?.readingResult}
+            onComplete={(score) => markDayStep(dayNumber, "readingDone", score)}
           />
         )}
 

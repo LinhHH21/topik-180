@@ -17,6 +17,7 @@ import {
 import type {
   DialogueLine,
   ListeningWordWarmup,
+  PracticeScore,
   QuestionItem,
   VocabItem,
 } from "@/types/curriculum";
@@ -26,6 +27,8 @@ import { romanizeHangul, romanizeVocab } from "@/lib/romanize";
 import { computeCharSimilarity } from "@/lib/utils";
 import { VirtualKoreanKeyboard } from "@/components/VirtualKoreanKeyboard";
 import { SeoulListening } from "@/components/SeoulListening";
+
+import { useComprehension } from "./use-comprehension";
 
 interface Props {
   dayNumber: number;
@@ -37,7 +40,8 @@ interface Props {
   questions: QuestionItem[];
   vocab?: VocabItem[];
   phase?: 1 | 2 | 3;
-  onComplete?: () => void;
+  lastScore?: PracticeScore;
+  onComplete?: (score?: PracticeScore) => void;
 }
 
 const SPEEDS = [0.75, 0.85, 1.0, 1.15];
@@ -114,6 +118,7 @@ export function ListeningSection({
   questions,
   vocab = [],
   phase = 1,
+  lastScore,
   onComplete,
 }: Props) {
   const [beginnerMode, setBeginnerMode] = useState(phase === 1);
@@ -132,7 +137,7 @@ export function ListeningSection({
   const [playlistIdx, setPlaylistIdx] = useState<number>(0);
   const [playlistPhase, setPlaylistPhase] = useState<"word" | "example">("word");
 
-  const [mcqAnswers, setMcqAnswers] = useState<Record<string, string>>({});
+  const { answers: mcqAnswers, select: handleSelectMcq, retryMissed } = useComprehension(questions, lastScore, onComplete);
   const [dictationInputs, setDictationInputs] = useState<Record<number, string>>({});
   const [checkedDictation, setCheckedDictation] = useState<Record<number, boolean>>({});
   const [focusedDictationIdx, setFocusedDictationIdx] = useState<number>(0);
@@ -301,13 +306,6 @@ export function ListeningSection({
     }
   };
 
-  const handleSelectMcq = (qId: string, opt: string) => {
-    const next = { ...mcqAnswers, [qId]: opt };
-    setMcqAnswers(next);
-    if (questions.every((q) => Boolean(next[q.id]))) {
-      onComplete?.();
-    }
-  };
 
   const handleVirtualKey = (jamo: string) => {
     setDictationInputs((prev) => ({
@@ -693,6 +691,10 @@ export function ListeningSection({
       {/* Listening MCQ */}
       <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 sm:p-6 space-y-4">
         <h2 className="text-lg font-bold text-white">2. Trắc nghiệm Nghe dạng TOPIK</h2>
+        {lastScore && <div className="flex items-center gap-3 text-sm" role="status">
+          <span>Lượt gần nhất: đúng {lastScore.correct}/{lastScore.total} câu</span>
+          {lastScore.missedIds.length > 0 && <button onClick={retryMissed} className="text-sky-300 underline">Làm lại các câu sai</button>}
+        </div>}
         {questions.map((q, idx) => {
           const chosen = mcqAnswers[q.id];
           return (

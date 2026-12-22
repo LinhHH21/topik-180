@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { getLessonByDay, getWeeklyReviewQuestions } from "../src/data/curriculum";
+import { GRAMMAR_BANK } from "../src/data/grammar-bank";
 import { MOCK_EXAMS } from "../src/data/mock-exams";
 import type { LocalStoreState } from "../src/types/curriculum";
 
@@ -33,12 +34,56 @@ test("two tabs preserve reviewed cards and the personal daily goal", async ({ pa
   await expect(page.getByText(/Đã học tổng 1 từ/)).toBeVisible();
 });
 
+test("each grammar pattern has at least two distinct cloze contexts", () => {
+  for (const item of GRAMMAR_BANK) {
+    const examples = item.examples.filter(e => e.highlight && e.ko.includes(e.highlight));
+    expect(new Set(examples.map(e => e.ko)).size, item.id).toBeGreaterThanOrEqual(2);
+  }
+});
+
+test("a grammar hint and typed response survive a quiz reload", async ({ page }) => {
+  await visit(page, "/day/1?tab=quiz");
+  const q = getLessonByDay(1).dailyQuiz.find(q => q.grammarId && /_{2,}|\(\s*\)/.test(q.prompt))!;
+  const box = page.locator("div.rounded-2xl").filter({ has: page.getByText(q.prompt, { exact: true }) }).last();
+  await expect(box.getByRole("button", { name: q.answer, exact: true })).toHaveCount(0);
+  await box.getByRole("textbox").fill(q.answer);
+  await box.getByRole("button", { name: "Gợi ý" }).click();
+  await page.reload();
+  await expect(box.getByRole("textbox")).toHaveValue(q.answer);
+  await expect(box.getByRole("button", { name: q.grammarHint, exact: true })).toBeDisabled();
+});
+
+test("grammar review rotates contexts and counts unaided recall after seven days", async ({ page }) => {
+  await visit(page, "/review");
+  const item = getLessonByDay(1).grammar[0];
+  const key = "grammar:" + item.baseId;
+  await page.evaluate(key => {
+    const state = JSON.parse(localStorage.topik180_state_v1);
+    const past = new Date(Date.now() - 8 * 86400000).toISOString();
+    state.srs[key] = { vocabId: key, state: 2, reps: 2, lapses: 0, stability: 2, difficulty: 4,
+      elapsedDays: 2, scheduledDays: 7, dueAt: past, lastReviewAt: past,
+      grammarReview: { example: 0, delayed: 0, recalled: 0 } };
+    localStorage.topik180_state_v1 = JSON.stringify(state);
+  }, key);
+  await page.reload();
+  const example = item.examples.filter(e => e.highlight && e.ko.includes(e.highlight))[1];
+  await expect(page.getByText(example.vi, {exact:true})).toBeVisible();
+  await page.getByLabel("Điền ngữ pháp").fill(example.highlight!);
+  await page.getByRole("button", {name: "Kiểm tra", exact:true}).click();
+  await expect(page.getByText(/Tự trả lời đúng/)).toBeVisible();
+  await expect(page.getByText(/ít nhất 7 ngày: 1\/1 lượt/)).toBeVisible();
+});
+
 async function answerQuiz(page: Page, day: number, correctCount: number) {
-  const questions = getLessonByDay(day).dailyQuiz;
-  const groups = page.locator("div.grid:has(> button.korean-text)");
-  await expect(groups).toHaveCount(questions.length);
+  const lesson = getLessonByDay(day);
+  const pool = new Map([...lesson.dailyQuiz, ...lesson.vocabQuiz].map(q => [q.id, q]));
+  const draft = await page.evaluate(day => JSON.parse(sessionStorage.getItem("topik180_quiz_v1_" + day) ?? "null"), day);
+  const questions = draft ? (JSON.parse(draft.signature) as [string][]).map(([id]) => pool.get(id)!) : lesson.dailyQuiz;
+  const groups = page.locator("div.rounded-2xl").filter({ has: page.locator("span.uppercase", { hasText: /^Câu / }) });
   for (const [i, q] of questions.entries()) {
     const choice = i < correctCount ? q.answer : q.options!.find((opt) => opt !== q.answer)!;
+    const input = groups.nth(i).getByRole("textbox");
+    if (await input.count()) { await input.fill(choice); continue; }
     await groups.nth(i).getByRole("button", { name: choice, exact: true }).click();
   }
   await page.getByRole("button", { name: /Nộp bài kiểm tra/ }).click();
@@ -67,6 +112,12 @@ test("preview never skips days, retry resets the timer and 80% opens day 2", asy
   await answerQuiz(page, 1, 7);
   await expect(page.getByText(/Chưa đạt mốc/)).toBeVisible();
   await page.getByRole("button", { name: "Làm lại" }).click();
+  const first = page.locator("div.grid:has(> button.korean-text)").first();
+  await first.locator("button").first().click();
+  const beforeReload = await first.innerText();
+  await page.reload();
+  await expect(page.getByText(/Đã chọn 1 \//)).toBeVisible();
+  expect(await first.innerText()).toBe(beforeReload);
   await answerQuiz(page, 1, 8);
   await expect.poll(async () => (await snapshot(page)).settings.currentDay).toBe(2);
   const saved = await snapshot(page);
@@ -143,11 +194,10 @@ test("draft survives reload, confirmation can be cancelled and expiry submits on
   expect(await page.evaluate(() => sessionStorage.getItem("topik180_exam_v1"))).toBeNull();
 });
 
-test("all TOPIK II papers score listening and reading out of 200", async ({ page }) => {
-  await visit(page, "/mock-exams");
-  for (const [i, exam] of MOCK_EXAMS.entries()) {
-    if (exam.examType !== "TOPIK_II") continue;
-    await page.getByRole("button", { name: "Bắt đầu thi thử" }).nth(i).click();
+for (const exam of MOCK_EXAMS.filter(e => e.examType === "TOPIK_II")) {
+  test(exam.id + " scores listening and reading out of 200", async ({ page }) => {
+    await visit(page, "/mock-exams");
+    await page.locator("#" + exam.id).getByRole("button").click();
     for (const q of exam.questions) {
       await page.locator('[id="q-' + q.id + '"] button.korean-text').filter({ hasText: q.answer }).first().click();
     }
@@ -155,8 +205,8 @@ test("all TOPIK II papers score listening and reading out of 200", async ({ page
     await expect(page.getByText(/200 \/ 200 điểm/)).toBeVisible();
     await expect(page.getByText("100/100", { exact: true })).toHaveCount(2);
     await page.getByRole("button", { name: "Chọn đề khác" }).click();
-  }
-});
+  });
+}
 
 test("backup rejects invalid data and restores an exported snapshot after confirmation", async ({ page }) => {
   await visit(page, "/day/1?tab=listening");

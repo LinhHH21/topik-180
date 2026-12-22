@@ -3,6 +3,10 @@ import { toPhoneticHangul } from "@/lib/korean-phonetics";
 import { EXTENDED_VOCAB_BANK } from "./vocab-bank-extended";
 import niklTopikRaw from "./vocab-nikl-topik.json";
 
+import exampleTranslations from "./example-translations-vi.json";
+
+const translationsBySense: Record<string, Record<string, string>> = exampleTranslations;
+
 export interface RawVocabSeed {
   korean: string;
   pronunciation: string;
@@ -193,6 +197,8 @@ const translations: Record<string, [string, string]> = {
   남대문: ["주말에 남대문 시장에서 선물을 샀어요.", "Cuối tuần tôi đã mua quà ở chợ Namdaemun."],
   독일: ["언니는 독일에서 유학하고 있어요.", "Chị gái tôi đang du học ở Đức."],
   미국: ["내년에 미국으로 출장을 갈 거예요.", "Năm sau tôi sẽ đi công tác sang Mỹ."],
+  환자: ["병실에는 환자들이 창가의 침대에 누워 있었다.", "Trong phòng bệnh, các bệnh nhân đang nằm trên những chiếc giường cạnh cửa sổ."],
+  똑바로: ["아기는 백일이 지나면 고개를 어느 정도 똑바로 들 수 있게 된다.", "Sau khi được một trăm ngày tuổi, em bé đã có thể tự ngẩng thẳng đầu được phần nào."],
   부산: ["이번 여름휴가에 부산 바다에 가고 싶어요.", "Kỳ nghỉ hè này tôi muốn đi biển Busan."],
   인천: ["인천 공항에서 비행기를 탔어요.", "Tôi đã lên máy bay ở sân bay Incheon."],
   일본: ["지난달에 친구들과 일본 여행을 다녀왔어요.", "Tháng trước tôi đã đi du lịch Nhật Bản cùng bạn bè."],
@@ -230,7 +236,7 @@ const NIKL_TOPIK_VOCAB: RawVocabSeed[] = (
     level,
     topic,
     exampleKo: translations[korean]?.[0] ?? (exampleKo === korean + "." ? "오늘 ‘" + korean + "’이라는 단어를 배웠어요." : exampleKo),
-    exampleVi: translations[korean]?.[1] ?? (exampleKo === korean + "." ? "Hôm nay tôi học từ “" + korean + "”." : ""),
+    exampleVi: translations[korean]?.[1] ?? translationsBySense[korean]?.[exampleKo] ?? (exampleKo === korean + "." ? "Hôm nay tôi học từ “" + korean + "”." : ""),
     definitionVi: definition.endsWith("...") ? cleanVi : definition,
   };
 });

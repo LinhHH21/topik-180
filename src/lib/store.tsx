@@ -11,6 +11,7 @@ import React, {
 } from "react";
 import type {
   DayProgressRecord,
+  PracticeScore,
   LocalStoreState,
   QuestionItem,
   SkillType,
@@ -68,7 +69,7 @@ function withStudyStreak(state: LocalStoreState): LocalStoreState {
   };
 }
 
-function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): LocalStoreState {
+export function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): LocalStoreState {
   const remoteSettings = remote.settings ?? ({} as Partial<UserSettings>);
   const mergedProgress: Record<number, DayProgressRecord> = { ...local.progress };
   for (const [dayKey, rProg] of Object.entries(remote.progress ?? {})) {
@@ -85,7 +86,9 @@ function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): 
         listeningDone: lProg.listeningDone || rProg.listeningDone,
         speakingDone: lProg.speakingDone || rProg.speakingDone,
         writingDone: lProg.writingDone || rProg.writingDone,
-        quizScore: Math.max(lProg.quizScore ?? 0, rProg.quizScore ?? 0) || undefined,
+        readingResult: (lProg.readingResult?.updatedAt ?? -1) >= (rProg.readingResult?.updatedAt ?? -1) ? lProg.readingResult : rProg.readingResult,
+        listeningResult: (lProg.listeningResult?.updatedAt ?? -1) >= (rProg.listeningResult?.updatedAt ?? -1) ? lProg.listeningResult : rProg.listeningResult,
+        quizScore: lProg.quizScore === undefined ? rProg.quizScore : Math.max(lProg.quizScore, rProg.quizScore ?? 0),
         completedAt: lProg.completedAt ?? rProg.completedAt,
       };
     }
@@ -109,11 +112,14 @@ function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): 
     if (!lM) {
       mergedMistakes[id] = rM;
     } else {
+      const localTime = lM.updatedAt ?? Date.parse(lM.lastWrongAt);
+      const remoteTime = rM.updatedAt ?? Date.parse(rM.lastWrongAt);
+      const newest = remoteTime === localTime
+        ? (rM.consecutiveCorrect > lM.consecutiveCorrect ? rM : lM)
+        : (remoteTime > localTime ? rM : lM);
       mergedMistakes[id] = {
-        ...lM,
+        ...newest,
         wrongCount: Math.max(lM.wrongCount, rM.wrongCount),
-        consecutiveCorrect: Math.max(lM.consecutiveCorrect, rM.consecutiveCorrect),
-        resolved: lM.resolved || rM.resolved,
       };
     }
   }
@@ -125,7 +131,7 @@ function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): 
   }
   const mergedAttempts = Array.from(attemptsMap.values())
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, 100);
+    .filter((a, index) => index < 100 || a.examId);
 
   const writingMap = new Map<string, LocalStoreState["writingHistory"][number]>();
   for (const w of [...(remote.writingHistory ?? []), ...local.writingHistory]) {
@@ -143,6 +149,14 @@ function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): 
   const customVocabMap = new Map<string, VocabItem>();
   for (const cv of [...(remote.customVocab ?? []), ...(local.customVocab ?? [])]) {
     customVocabMap.set(cv.id, cv);
+  }
+  const deletedVocab = { ...local.deletedVocab };
+  for (const [id, at] of Object.entries(remote.deletedVocab ?? {})) {
+    deletedVocab[id] = Math.max(at, deletedVocab[id] ?? 0);
+  }
+  for (const id of Object.keys(deletedVocab)) {
+    customVocabMap.delete(id);
+    delete mergedSrs[id];
   }
   const mergedCustomVocab = Array.from(customVocabMap.values());
   const positions = { ...local.positions };
@@ -172,6 +186,7 @@ function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): 
     writingHistory: mergedWriting,
     studyDates: mergedStudyDates,
     customVocab: mergedCustomVocab,
+    deletedVocab,
   };
 }
 
@@ -190,15 +205,17 @@ interface StoreContextValue {
   rememberPosition: (day: number, position: Omit<StudyPosition, "updatedAt">) => void;
   setTextbookPart: (key: string, done: boolean) => void;
   markSeoulCorrect: (track: number) => void;
-  recordVocabReview: (vocabId: string, rating: ReviewRating) => void;
+  recordVocabReview: (vocabId: string, rating: ReviewRating, example?: number) => void;
   markDayStep: (
     dayNumber: number,
-    step: keyof Omit<DayProgressRecord, "dayNumber" | "quizScore" | "completedAt">
+    step: keyof Pick<DayProgressRecord, "vocabDone" | "grammarDone" | "readingDone" | "listeningDone" | "speakingDone" | "writingDone">,
+    result?: PracticeScore
   ) => void;
   setWritingMark: (attemptId:string,promptId:string,mark:number|undefined)=>void;
   submitQuizAttempt: (params: {
     dayNumber?: number;
     examId?: string;
+    examPoints?: TestAttemptRecord["examPoints"];
     questions: QuestionItem[];
     answers: Record<string, string>;
     durationSec: number;
@@ -488,10 +505,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     });
   }, [setState]);
 
-  const recordVocabReview = useCallback((vocabId: string, rating: ReviewRating) => {
+  const recordVocabReview = useCallback((vocabId: string, rating: ReviewRating, example?: number) => {
     setState((prev) => {
       const previous = prev.srs[vocabId];
       const updatedCard = reviewSrsCard(vocabId, previous, rating);
+      if (example !== undefined || previous?.grammarReview) {
+        const prior = previous?.grammarReview;
+        const delayed = example !== undefined && !!previous?.lastReviewAt &&
+          example !== prior?.example && Date.now() - Date.parse(previous.lastReviewAt) >= 7 * 86400000;
+        updatedCard.grammarReview = {
+          example: example ?? prior!.example,
+          delayed: (prior?.delayed ?? 0) + Number(delayed),
+          recalled: (prior?.recalled ?? 0) + Number(delayed && rating === "good"),
+        };
+      }
       updatedCard.firstReviewedOn = previous?.reps ? previous.firstReviewedOn : getTodayHanoi();
       return {
         ...prev,
@@ -507,7 +534,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const markDayStep = useCallback(
     (
       dayNumber: number,
-      step: keyof Omit<DayProgressRecord, "dayNumber" | "quizScore" | "completedAt">
+      step: keyof Pick<DayProgressRecord, "vocabDone" | "grammarDone" | "readingDone" | "listeningDone" | "speakingDone" | "writingDone">,
+      result?: PracticeScore
     ) => {
       setState((prev) => {
         const existing: DayProgressRecord = prev.progress[dayNumber] ?? {
@@ -526,7 +554,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             ...prev.progress,
             [dayNumber]: {
               ...existing,
-              [step]: true,
+              [step]: existing[step] || !result || result.correct === result.total,
+              ...(result && step === "readingDone" ? { readingResult: { ...result, updatedAt: Date.now() } } : {}),
+              ...(result && step === "listeningDone" ? { listeningResult: { ...result, updatedAt: Date.now() } } : {}),
             },
           },
         };
@@ -549,23 +579,30 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     ({
       dayNumber,
       examId,
+      examPoints,
       questions,
       answers,
       durationSec,
     }: {
       dayNumber?: number;
       examId?: string;
+      examPoints?: TestAttemptRecord["examPoints"];
       questions: QuestionItem[];
       answers: Record<string, string>;
       durationSec: number;
     }): TestAttemptRecord => {
       let correctCount = 0;
+      const skippedQuestionIds: string[] = [];
       const wrongQuestionIds: string[] = [];
       const wrongQuestions: QuestionItem[] = [];
       const skillAccuracy: Partial<Record<SkillType, { correct: number; total: number }>> = {};
 
       for (const q of questions) {
         const userAns = (answers[q.id] ?? "").trim();
+        if (!userAns) {
+          skippedQuestionIds.push(q.id);
+          continue;
+        }
         const isCorrect = userAns === q.answer.trim();
         const currentSkill = skillAccuracy[q.skill] ?? { correct: 0, total: 0 };
         currentSkill.total += 1;
@@ -582,13 +619,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const totalQuestions = Math.max(1, questions.length);
       const percentage = Math.round((correctCount / totalQuestions) * 100);
       const attempt: TestAttemptRecord = {
-        id: `att-${Date.now()}`,
+        id: "att-" + (globalThis.crypto?.randomUUID?.() ?? Date.now() + "-" + Math.random().toString(36).slice(2)),
         dayNumber,
         examId,
+        ...(examPoints ? { examPoints } : {}),
         score: correctCount,
         totalQuestions,
         percentage,
         wrongQuestionIds,
+        ...(examId ? { skippedQuestionIds } : {}),
         ...(examId === "topik-2-complete" ? {
           writingAnswers: Object.fromEntries(Object.entries(answers).filter(([key])=>key.startsWith("w-q"))),
         } : {}),
@@ -607,7 +646,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             wrongCount: (old?.wrongCount ?? 0) + 1,
             consecutiveCorrect: 0,
             resolved: false,
-            lastWrongAt: new Date().toISOString(),
+            updatedAt: Date.now(),
+            lastWrongAt: attempt.createdAt,
           };
         }
 
@@ -644,7 +684,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           settings: nextSettings,
           progress: nextProgress,
           mistakes: nextMistakes,
-          attempts: [attempt, ...prev.attempts].slice(0, 100),
+          attempts: [attempt, ...prev.attempts].filter((a, index) => index < 100 || a.examId),
         };
       });
 
@@ -667,6 +707,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             ...entry,
             consecutiveCorrect: consecutive,
             resolved: consecutive >= 2,
+            updatedAt: Date.now(),
+            lastWrongAt: isCorrect ? entry.lastWrongAt : new Date().toISOString(),
             wrongCount: isCorrect ? entry.wrongCount : entry.wrongCount + 1,
           },
         },
@@ -757,6 +799,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       delete nextSrs[vocabId];
       return {
         ...prev,
+        deletedVocab: { ...prev.deletedVocab, [vocabId]: Date.now() },
         customVocab: (prev.customVocab ?? []).filter((v) => v.id !== vocabId),
         srs: nextSrs,
       };

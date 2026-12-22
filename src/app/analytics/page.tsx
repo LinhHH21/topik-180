@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { BarChart3, Flame, Sparkles, Target, TrendingUp } from "lucide-react";
+import { papers } from "@/data/mock-exams";
+import { historicalPoints } from "@/lib/exam-score";
 import { useStore } from "@/lib/store";
 import type { SkillType } from "@/types/curriculum";
 
@@ -16,6 +18,10 @@ const SKILL_META: { key: SkillType; label: string; color: string }[] = [
 
 export default function AnalyticsPage() {
   const { state, completedDaysCount, dueSrsIds, currentStreak, today, hydrated } = useStore();
+
+  const lastExam = state.attempts.filter(a => a.examId).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
+  const paper = lastExam && papers.find(p => p.id === lastExam.examId);
+  const points = lastExam && historicalPoints(lastExam, paper);
 
   const skillStats = useMemo(() => {
     const totals: Record<SkillType, { correct: number; total: number }> = {
@@ -46,7 +52,7 @@ export default function AnalyticsPage() {
     return totals;
   }, [state.attempts, state.writingHistory]);
 
-  const srsCards = Object.values(state.srs);
+  const srsCards = Object.values(state.srs).filter(card => !card.vocabId.startsWith("grammar:"));
   const totalVocabLearned = srsCards.filter((card) => card.reps > 0).length;
   const matureCards = srsCards.filter((c) => c.scheduledDays >= 7).length;
   const retentionRate =
@@ -60,17 +66,17 @@ export default function AnalyticsPage() {
 
   // 7-day SRS due forecast
   const forecast = useMemo(() => {
-    const now = Date.now();
+    const midnight = Date.parse(today + "T00:00:00+07:00");
     return Array.from({ length: 7 }, (_, i) => {
-      const start = now + i * 86400000;
+      const start = midnight + i * 86400000;
       const end = start + 86400000;
       const count = srsCards.filter((c) => {
         const due = new Date(c.dueAt).getTime();
-        return i === 0 ? due <= end : due > start && due <= end;
+        return due < end && (i === 0 || due >= start);
       }).length;
       return { label: i === 0 ? "Hôm nay" : `+${i} ngày`, count };
     });
-  }, [srsCards]);
+  }, [srsCards, today]);
 
   // Last 90 days heatmap cells aligned with Asia/Ho_Chi_Minh timezone
   const heatmapDays = useMemo(() => {
@@ -153,12 +159,19 @@ export default function AnalyticsPage() {
         </p>}
       </section>
 
-      {/* Readiness Predictor Cards */}
+      {hydrated && <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-2">
+        <h2 className="font-bold text-white">Kết quả thi thử gần nhất</h2>
+        {lastExam ? <>
+          <p>{paper?.title ?? lastExam.examId} · {new Date(lastExam.createdAt).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })} · {lastExam.totalQuestions} câu trắc nghiệm</p>
+          <p>{points ? "Nghe " + points.listening + "/100 · Đọc " + points.reading + "/100" : "Thiếu dữ liệu để tính điểm từng kỹ năng."}</p>
+        </> : <p>Chưa có kết quả thi thử</p>}
+        <Link className="text-sky-300" href="/mock-exams">Vào phòng thi →</Link>
+      </section>}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="rounded-2xl bg-gradient-to-br from-emerald-950/50 to-slate-900 border border-emerald-500/30 p-5 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase text-emerald-300 flex items-center gap-1.5">
-              <Target className="w-4 h-4" /> Mức sẵn sàng TOPIK 2
+              <Target className="w-4 h-4" /> Tiến độ mục tiêu TOPIK 2
             </span>
             <span className="text-2xl font-black text-white">{readinessTopik2}%</span>
           </div>
@@ -169,7 +182,7 @@ export default function AnalyticsPage() {
             />
           </div>
           <p className="text-xs text-slate-400">
-            Tính từ tiến độ 120 ngày sơ cấp ({Math.min(120, completedDaysCount)}/120) và điểm trung bình bài kiểm tra ({avgQuiz}%).
+            55% từ tiến độ 120 ngày sơ cấp ({Math.min(120, completedDaysCount)}/120) và 45% từ điểm trung bình bài kiểm tra ({avgQuiz}%).
           </p>
         </div>
 
@@ -244,7 +257,7 @@ export default function AnalyticsPage() {
             </div>
           </div>
           <div className="text-xs text-slate-400">
-            Cần ôn hôm nay: <strong className="text-rose-300">{dueSrsIds.length} thẻ</strong>
+            Đến hạn ngay lúc này: <strong className="text-rose-300">{dueSrsIds.length} thẻ</strong>
           </div>
         </div>
 
@@ -260,7 +273,7 @@ export default function AnalyticsPage() {
                   <div className="w-full bg-slate-800 rounded-t-md h-16 flex items-end overflow-hidden">
                     <div
                       className="w-full bg-indigo-500 rounded-t-md transition-all"
-                      style={{ height: `${Math.max(8, hPct)}%` }}
+                      style={{ height: `${hPct}%` }}
                     />
                   </div>
                   <span className="text-[10px] text-slate-400 truncate">{f.label}</span>

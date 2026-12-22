@@ -1,10 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import GrammarReview from "@/components/GrammarReview";
 import { RotateCcw, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
 import type { VocabItem } from "@/types/curriculum";
-import { VocabFlashcardPlayer } from "@/components/VocabFlashcardPlayer";
+import dynamic from "next/dynamic";
+
+const VocabFlashcardPlayer = dynamic(() => import("@/components/VocabFlashcardPlayer").then(m => m.VocabFlashcardPlayer), {
+  loading: () => <p role="status">Đang tải thẻ…</p>,
+});
 
 export default function ReviewPage() {
   const { state, hydrated, dueSrsIds } = useStore();
@@ -48,8 +53,9 @@ export default function ReviewPage() {
     return () => controller.abort();
   }, [custom, day, due, hydrated, retry, sessionQueue, starter]);
 
-  const totalLearned = Object.values(state.srs).filter((card) => card.reps > 0).length;
-  const matureCount = Object.values(state.srs).filter(
+  const vocabCards = Object.values(state.srs).filter(card => !card.vocabId.startsWith("grammar:"));
+  const totalLearned = vocabCards.filter((card) => card.reps > 0).length;
+  const matureCount = vocabCards.filter(
     (c) => Number.isFinite(c.scheduledDays) && c.scheduledDays >= 7
   ).length;
 
@@ -60,20 +66,20 @@ export default function ReviewPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-white flex items-center gap-2">
-            <RotateCcw className="w-6 h-6 text-sky-400" /> Ôn tập từ vựng SRS (FSRS)
+            <RotateCcw className="w-6 h-6 text-sky-400" /> Ôn tập từ vựng và ngữ pháp
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            Ôn đúng lúc sắp quên giúp ghi nhớ hàng nghìn từ vựng TOPIK trong 6 tháng với thời gian ngắn nhất.
+            Ôn mẫu ngữ pháp bằng cách tự điền vào câu. Phần thẻ từ vựng bên dưới có lịch ôn riêng.
           </p>
         </div>
 
         <div className="flex gap-3 text-xs">
           <div className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800">
-            <span className="text-slate-400">Đến hạn: </span>
+            <span className="text-slate-400">Từ đến hạn: </span>
             <strong className="text-rose-300">{due.length}</strong>
           </div>
           <div className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800">
-            <span className="text-slate-400">Tổng đã học: </span>
+            <span className="text-slate-400">Từ đã học: </span>
             <strong className="text-sky-300">{totalLearned}</strong>
           </div>
           <div className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800">
@@ -82,6 +88,8 @@ export default function ReviewPage() {
           </div>
         </div>
       </div>
+
+      <GrammarReview />
 
       {activeDueDeck ? (
         <VocabFlashcardPlayer
@@ -102,7 +110,7 @@ export default function ReviewPage() {
           <Sparkles className="w-10 h-10 text-indigo-400 mx-auto" />
           <div>
             <h2 className="text-lg font-bold text-white">
-              Hiện chưa có thẻ SRS nào đến hạn ôn!
+              Hiện chưa có thẻ từ vựng nào đến hạn ôn!
             </h2>
             <p className="text-sm text-slate-400 mt-1">
               Mỗi từ bạn học trong bài ngày hoặc bấm &quot;+ Thêm vào SRS&quot; ở bài đọc sẽ tự động lên lịch tại đây.

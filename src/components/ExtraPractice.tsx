@@ -42,8 +42,11 @@ const comparisons = [
   ],
 ];
 
-export function CompareGrammar() {
-  const [index, setIndex] = useState(0);
+export function CompareGrammar({ lesson }: { lesson: DailyLesson }) {
+  const patterns = lesson.grammar.map(g => g.pattern).join(" ");
+  const pairs = [["은/는", "이/가"], ["에서"], ["안 ", "못 "], ["부터", "까지"]];
+  const preferred = pairs.findIndex(parts => parts.some(part => patterns.includes(part)));
+  const [index, setIndex] = useState(Math.max(0, preferred));
   const [choice, setChoice] = useState("");
   const [, note, example, q, answer, wrong, why] = comparisons[index];
   return (
@@ -64,8 +67,7 @@ export function CompareGrammar() {
           </option>
         ))}
       </select>
-      <p>{note}</p>
-      <p className="text-sm text-slate-300">{example}</p>
+
       <p>{q}</p>
       {[answer, wrong].sort().map((x) => (
         <button key={x} className="practice-choice" onClick={() => setChoice(x)}>
@@ -75,11 +77,32 @@ export function CompareGrammar() {
       {choice && (
         <p role="status">
           {choice === answer ? "Đúng! " : "Thử lại. "}
-          {why}
+          {why}<br />{note}<br />{example}
         </p>
       )}
     </details>
   );
+}
+
+export function GrammarSkills({ lesson }: { lesson: DailyLesson }) {
+  const [index, setIndex] = useState(0);
+  const [choice, setChoice] = useState("");
+  const item = lesson.grammar[index];
+  const example = item.examples[0];
+  const options = lesson.grammar.map(g => g.examples[0].vi);
+  return <details className="rounded-2xl bg-slate-900 p-4 space-y-3">
+    <summary className="cursor-pointer font-bold text-sky-300">Luyện nghe, đọc, nói và viết với mẫu hôm nay</summary>
+    <p>Nghe câu tiếng Hàn rồi chọn nghĩa phù hợp.</p>
+    <button className="practice-choice" onClick={() => playKoreanAudio(example.ko)}>Nghe câu</button>
+    {options.map(vi => <button key={vi} className="practice-choice" onClick={() => setChoice(vi)}>{vi}</button>)}
+    {choice && (choice !== example.vi ? <p role="status">Hãy nghe lại và thử một lần nữa.</p> :
+      <div className="space-y-3">
+        <p lang="ko">{example.ko}</p><p>{item.pattern} · {item.meaningVi}</p>
+        <p>Đọc câu trên, rồi thay một chi tiết để nói một câu về bản thân. Viết lại câu bạn vừa nói.</p>
+        <textarea key={item.id} className="practice-choice w-full" aria-label="Câu của bạn" />
+        <button className="practice-choice" onClick={() => { setChoice(""); setIndex((index + 1) % lesson.grammar.length); }}>Luyện mẫu tiếp theo</button>
+      </div>)}
+  </details>;
 }
 
 function normalize(text: string) {

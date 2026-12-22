@@ -697,6 +697,7 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
           { ko: "들어야 해요", vi: "phải nghe" },
         ],
       },
+      { ko: "주말에 친구를 만나려고 해요.", vi: "Cuối tuần tôi định gặp bạn.", highlight: "만나려고 해요" },
     ],
     drills: [
       {
@@ -743,6 +744,7 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
           { ko: "여행한 적이 있어요", vi: "đã từng du lịch", isGrammar: true },
         ],
       },
+      { ko: "저는 한복을 입어 본 적이 없어요.", vi: "Tôi chưa từng mặc thử hanbok.", highlight: "입어 본 적이 없어요" },
     ],
     drills: [
       {
@@ -790,6 +792,7 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
           { ko: "올 것 같아요", vi: "có vẻ sẽ rơi", isGrammar: true },
         ],
       },
+      { ko: "밖이 조용한 걸 보니 수업이 끝난 것 같아요.", vi: "Thấy bên ngoài yên lặng, tôi đoán buổi học đã kết thúc.", highlight: "끝난 것 같아요" },
     ],
     drills: [
       {
@@ -835,6 +838,7 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
           { ko: "일하게 되었어요", vi: "được sắp xếp làm việc", isGrammar: true },
         ],
       },
+      { ko: "이사한 후에 지하철로 출근하게 됐어요.", vi: "Sau khi chuyển nhà, tôi bắt đầu đi làm bằng tàu điện ngầm.", highlight: "출근하게 됐어요" },
     ],
     drills: [
       {
@@ -881,6 +885,7 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
           { ko: "산책해요", vi: "vừa đi dạo" },
         ],
       },
+      { ko: "저는 아침을 먹으면서 뉴스를 들어요.", vi: "Tôi vừa ăn sáng vừa nghe tin tức.", highlight: "먹으면서" },
     ],
     drills: [
       {
@@ -929,6 +934,7 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
           { ko: "온라인 학습을 선호했다", vi: "ưa chuộng học online" },
         ],
       },
+      { ko: "기상청 발표에 따르면 내일부터 기온이 떨어진다.", vi: "Theo thông báo của cơ quan khí tượng, nhiệt độ sẽ giảm từ ngày mai.", highlight: "에 따르면" },
     ],
     drills: [
       {
@@ -976,6 +982,7 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
           { ko: "감소했다", vi: "đã giảm" },
         ],
       },
+      { ko: "형은 말이 많은 반면 동생은 조용하다.", vi: "Anh trai nói nhiều, còn người em thì ít nói.", highlight: "많은 반면" },
     ],
     drills: [
       {
@@ -1023,6 +1030,7 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
           { ko: "줄어들었다", vi: "đã giảm đi" },
         ],
       },
+      { ko: "폭설로 인해 일부 열차가 지연되었다.", vi: "Một số chuyến tàu bị chậm do tuyết rơi dày.", highlight: "로 인해" },
     ],
     drills: [
       {
@@ -1070,6 +1078,7 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
           { ko: "도움이 된다", vi: "có ích" },
         ],
       },
+      { ko: "이 도서관은 넓을 뿐만 아니라 밤늦게까지 문을 연다.", vi: "Thư viện này vừa rộng vừa mở cửa đến khuya.", highlight: "넓을 뿐만 아니라" },
     ],
     drills: [
       {
@@ -1118,6 +1127,7 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
           { ko: "온다고 했어요", vi: "nói rằng sẽ rơi", isGrammar: true },
         ],
       },
+      { ko: "동생은 매일 자전거로 학교에 간다고 했어요.", vi: "Em tôi nói rằng em đi học bằng xe đạp hằng ngày.", highlight: "간다고 했어요" },
     ],
     drills: [
       {
@@ -1164,6 +1174,7 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
           { ko: "늘기 마련이다", vi: "ắt hẳn sẽ tăng", isGrammar: true },
         ],
       },
+      { ko: "처음 배우는 일은 어렵기 마련이다.", vi: "Việc mới học lần đầu thường khó.", highlight: "어렵기 마련이다" },
     ],
     drills: [
       {

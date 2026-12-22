@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { getAllLessons, pickQuizWords } from "../src/data/curriculum";
+import { MOCK_EXAMS } from "../src/data/mock-exams";
+import { historicalPoints } from "../src/lib/exam-score";
 import { localRubricGrade } from "../src/lib/writing-check";
 import { recommendation, weeklyDays, sessionPlan } from "../src/lib/session-plan";
 import { TOPIK2_WRITING_PROMPTS } from "../src/data/writing-prompts";
@@ -21,6 +23,7 @@ test("180 lessons have practice variants, stable word IDs and balanced quizzes",
   expect(days[17].vocab.filter((v) => v.supplemental).map((v) => v.korean)).toContain("젓가락");
   expect(days[7].vocab.find((v) => v.korean === "맑다")?.exampleVi).toContain("Nước biển");
   expect(days[10].vocab.find((v) => v.korean === "한국")?.exampleVi).toBe("Tôi sống ở Hàn Quốc.");
+  expect(days.slice(0, 60).flatMap(d => d.vocab).filter(v => v.exampleVi.trim())).toHaveLength(960);
   const vocab = days.flatMap((d) => d.vocab);
   expect(new Set(vocab.map((v) => v.id)).size).toBe(2880);
   expect(vocab.every((v) => v.exampleKo !== v.korean + "." && !!(v.exampleVi || v.definitionVi))).toBe(
@@ -168,4 +171,88 @@ test("monthly link and complete exam preserve writing through reload and submiss
   await expect(page.getByText(/Tổng tham khảo 20\/300/)).toBeVisible();
   await page.getByLabel("Điểm viết câu 54").selectOption("");
   await expect(page.getByText(/chưa tính tổng/)).toBeVisible();
+});
+
+test("assessment materials are independent of lessons and practice papers", () => {
+  const materials = new Set<string>();
+  const normalize = (s: string) => s.normalize("NFC").replace(/[\p{P}\s]/gu, "");
+  for (const day of getAllLessons()) {
+    materials.add(normalize(day.reading.passageKo));
+    materials.add(normalize(day.listening.dialogue.map(l => l.ko).join(" ")));
+    for (const q of [...day.reading.questions, ...day.listening.questions, ...day.dailyQuiz]) {
+      materials.add(normalize(q.contextKo ?? q.audioText ?? ""));
+    }
+  }
+  for (const exam of MOCK_EXAMS.filter(e => !e.id.startsWith("assessment-"))) {
+    for (const q of exam.questions) materials.add(normalize(q.audioText ?? q.contextKo ?? ""));
+  }
+  for (const exam of MOCK_EXAMS.filter(e => e.id.startsWith("assessment-"))) {
+    const texts = new Set(exam.questions.map(q => normalize(q.audioText ?? q.contextKo ?? "")));
+    expect(texts.size).toBe(exam.questions.length / 2);
+    for (const material of texts) {
+      expect(material).toBeTruthy();
+      expect(materials.has(material)).toBe(false);
+      materials.add(material);
+    }
+  }
+});
+
+test("placement checks the missed skill and resets both answers", async ({ page }) => {
+  await page.goto("/placement");
+  const choose = async (answers: number[]) => {
+    for (const index of answers) await page.locator("main button.practice-choice").nth(index).click();
+  };
+  for (const [answers, extra, day] of [
+    [[0,2,0,1,2,0,1,0,2], [1,0], 121],
+    [[0,2,0,1,2,0,1,0,2], [0,0], 1],
+    [[1,2,0,0,2,0,1,0,0], [1,2], 121],
+    [[1,2,0,0,2,0,1,0,0], [1,0], 31],
+    [[0,1,2,2,0,2,0,2,1], [], 1],
+  ] as const) {
+    await choose([...answers]);
+    if (extra.length) await expect(page.getByText(/Xác nhận 1\/2/)).toBeVisible();
+    await choose([...extra]);
+    await expect(page.getByRole("heading", {name: "Gợi ý bắt đầu từ ngày " + day, exact: true})).toBeVisible();
+    await page.getByRole("button", {name:"Thử lại"}).click();
+  }
+});
+
+test("assessment results survive reload, repeat and a later quiz", async ({ page }) => {
+  const exam = MOCK_EXAMS.find(e => e.id === "assessment-i-1")!;
+  await page.goto("/analytics");
+  await expect(page.getByText("Chưa có kết quả thi thử")).toBeVisible();
+  await page.goto("/mock-exams");
+  page.on("dialog", d => d.accept());
+  const q = exam.questions[1];
+  for (const count of [1, 2]) {
+    await page.locator("#" + exam.id).getByRole("button").click();
+    await page.locator("#q-" + q.id).locator("button.korean-text").filter({ hasText: q.answer }).click();
+    await page.reload();
+    await expect(page.getByText("Đã trả lời 1/70 câu")).toBeVisible();
+    await page.getByRole("button", {name:"Nộp bài thi"}).click();
+    await expect(page.getByText("Đã nộp đề này " + count + " lần")).toBeVisible();
+    await page.getByRole("button", {name:"Chọn đề khác"}).click();
+  }
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.topik180_state_v1);
+    const recent = {...state.attempts[0], id: "daily", dayNumber: 1, examId: undefined, createdAt: new Date(Date.now()+10000).toISOString()};
+    state.attempts.unshift(recent);
+    localStorage.topik180_state_v1 = JSON.stringify(state);
+  });
+  await page.goto("/analytics");
+  await expect(page.getByText("Nghe " + q.points + "/100 · Đọc 0/100")).toBeVisible();
+  const attempt = await page.evaluate(() => JSON.parse(localStorage.topik180_state_v1).attempts.find((a: {examId?: string}) => a.examId));
+  delete attempt.examPoints;
+  expect(historicalPoints(attempt, exam)).toEqual({listening:q.points, reading:0});
+  expect(historicalPoints({...attempt,wrongQuestionIds:[],skippedQuestionIds:[]}, exam)).toBeUndefined();
+});
+
+test("the flashcard and dictionary translate the same sense of 정말", async ({ page }) => {
+  const sentence = "Thầy hỏi tôi liệu tin đồn bố mẹ tôi đã ly hôn có đúng không.";
+  await page.goto("/day/11");
+  await page.getByRole("button", { name: "Xem nghĩa của 정말" }).click();
+  await expect(page.getByText(sentence, { exact: true })).toBeVisible();
+  await page.goto("/dictionary");
+  await page.getByRole("textbox", { name: "Tra từ điển" }).fill("정말");
+  await expect(page.getByText(sentence, { exact: true })).toBeVisible();
 });

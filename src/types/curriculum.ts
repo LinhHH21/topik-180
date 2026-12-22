@@ -90,6 +90,8 @@ export interface WritingPrompt {
 }
 
 export interface QuestionItem {
+  grammarId?: string;
+  grammarHint?: string;
   id: string;
   dayNumber?: number;
   examId?: string;
@@ -161,6 +163,7 @@ export interface SrsCardRecord {
   state: number;
   stability: number;
   difficulty: number;
+  learningSteps?: number;
   elapsedDays: number;
   scheduledDays: number;
   reps: number;
@@ -168,6 +171,17 @@ export interface SrsCardRecord {
   dueAt: string;
   lastReviewAt?: string;
   firstReviewedOn?: string;
+  grammarReview?: { example: number; delayed: number; recalled: number };
+}
+
+export interface PracticeScore {
+  correct: number;
+  total: number;
+  missedIds: string[];
+}
+
+export interface PracticeResult extends PracticeScore {
+  updatedAt: number;
 }
 
 export interface DayProgressRecord {
@@ -178,6 +192,8 @@ export interface DayProgressRecord {
   listeningDone: boolean;
   speakingDone: boolean;
   writingDone: boolean;
+  readingResult?: PracticeResult;
+  listeningResult?: PracticeResult;
   quizScore?: number;
   completedAt?: string;
 }
@@ -189,7 +205,9 @@ export interface TestAttemptRecord {
   score: number;
   totalQuestions: number;
   percentage: number;
+  skippedQuestionIds?: string[];
   wrongQuestionIds: string[];
+  examPoints?: { listening: number; reading: number };
   writingAnswers?: Record<string,string>;
   writingMarks?: Record<string,number>;
   writingMarkedAt?: number;
@@ -232,6 +250,7 @@ export interface MistakeEntry {
   wrongCount: number;
   consecutiveCorrect: number;
   resolved: boolean;
+  updatedAt?: number;
   lastWrongAt: string;
 }
 
@@ -264,5 +283,6 @@ export interface LocalStoreState {
     createdAt: string;
   }[];
   studyDates: Record<string, number>; // YYYY-MM-DD -> minutes/actions count
+  deletedVocab?: Record<string, number>;
   customVocab?: VocabItem[]; // User-added personal SRS vocabulary
 }

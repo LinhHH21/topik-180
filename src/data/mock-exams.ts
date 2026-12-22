@@ -2,6 +2,8 @@ import type { MockExam } from "@/types/curriculum";
 import { TOPIK2_WRITING_PROMPTS } from "./writing-prompts";
 import { longPaper } from "./long-papers";
 
+import { assessmentPaper } from "./assessment/papers";
+
 const shortPapers: MockExam[] = [
   {
     id: "topik-1-mock-1",
@@ -939,4 +941,17 @@ export const MOCK_EXAMS = [
   ...shortPapers,
   longPaper(shortPapers, "TOPIK_I"),
   longPaper(shortPapers, "TOPIK_II"),
+  assessmentPaper(shortPapers[0]),
+  assessmentPaper(shortPapers.find((paper) => paper.examType === "TOPIK_II")!),
 ];
+
+export const fullPaper: MockExam = {
+  ...MOCK_EXAMS.find((e) => e.id === "topik-2-long-1")!,
+  id: "topik-2-complete",
+  title: "TOPIK II · Nghe, Đọc và Viết",
+  durationMinutes: 180,
+  writingPrompts: [51, 52, 53, 54].map(
+    (n) => TOPIK2_WRITING_PROMPTS.find((p) => p.questionNumber === n)!,
+  ),
+};
+export const papers = [...MOCK_EXAMS, fullPaper];

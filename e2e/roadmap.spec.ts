@@ -120,6 +120,11 @@ test("recommendations link to weak skills, and writing quality affects readiness
   await expect(page.getByText(/Chưa có bài viết đã chấm/)).toBeVisible();
   await page.goto("/mock-exams");
   await page.getByRole("button", { name: "Bắt đầu thi thử" }).first().click();
+  const listening = MOCK_EXAMS[0].questions.filter(q => q.skill === "listening");
+  for (const q of listening) {
+    const wrong = q.options!.find(option => option !== q.answer)!;
+    await page.locator("#q-" + q.id).locator("button.korean-text").nth(q.options!.indexOf(wrong)).click();
+  }
   page.once("dialog", d => d.accept());
   await page.getByRole("button", { name: "Nộp bài thi" }).click();
   await expect.poll(async () => (await snapshot(page)).attempts.length).toBe(1);

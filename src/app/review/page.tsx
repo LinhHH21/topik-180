@@ -5,7 +5,11 @@ import GrammarReview from "@/components/GrammarReview";
 import { RotateCcw, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
 import type { VocabItem } from "@/types/curriculum";
-import { VocabFlashcardPlayer } from "@/components/VocabFlashcardPlayer";
+import dynamic from "next/dynamic";
+
+const VocabFlashcardPlayer = dynamic(() => import("@/components/VocabFlashcardPlayer").then(m => m.VocabFlashcardPlayer), {
+  loading: () => <p role="status">Đang tải thẻ…</p>,
+});
 
 export default function ReviewPage() {
   const { state, hydrated, dueSrsIds } = useStore();

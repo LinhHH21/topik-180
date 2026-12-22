@@ -16,7 +16,7 @@ import {
 import { ExamWritingReview } from "@/components/ExamWritingReview";
 import { fullPaper, papers } from "@/data/mock-exams";
 import { questionKind } from "@/data/long-papers";
-import type { MockExam } from "@/types/curriculum";
+import type { MockExam, TestAttemptRecord } from "@/types/curriculum";
 import { playKoreanAudio, prefetchKoreanAudio, stopKoreanAudio } from "@/lib/audio";
 import { examPoints } from "@/lib/exam-score";
 import { formatDuration } from "@/lib/utils";
@@ -33,6 +33,38 @@ const draftSchema = z.object({
 
 function timeLeft(deadline: number) {
   return Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+}
+
+function SkippedExamReview({ attempts }: { attempts: TestAttemptRecord[] }) {
+  const [opened, setOpened] = useState(false);
+  const [selectedId, setSelectedId] = useState("");
+  const history = attempts.filter(a => a.skippedQuestionIds?.length);
+  const attempt = history.find(a => a.id === selectedId) ?? history[0];
+  if (!attempt) return null;
+  const paper = papers.find(p => p.id === attempt.examId);
+  const skipped = new Set(attempt.skippedQuestionIds);
+  return (
+    <details className="rounded-xl bg-slate-900 p-4" onToggle={e => setOpened(e.currentTarget.open)}>
+      <summary className="cursor-pointer text-sky-300">Ôn câu bỏ trống</summary>
+      {opened && <>
+        <label className="mt-3 block">Chọn lượt thi
+          <select className="ml-2 max-w-full rounded bg-slate-800 p-2" value={attempt.id} onChange={e => setSelectedId(e.target.value)}>
+            {history.map(a => <option key={a.id} value={a.id}>
+              {papers.find(p => p.id === a.examId)?.title ?? a.examId} · {new Date(a.createdAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })} · {a.skippedQuestionIds?.length} câu
+            </option>)}
+          </select>
+        </label>
+        {!paper && <p>Không tìm thấy nội dung của đề này.</p>}
+        {paper?.questions.map((q, i) => skipped.has(q.id) && <details key={attempt.id + q.id} className="mt-3 rounded-lg border border-slate-700 p-3">
+          <summary className="cursor-pointer">Câu {i + 1} · {q.prompt}</summary>
+          {q.audioText && <button onClick={() => playKoreanAudio(q.audioText!)} className="text-sky-300">Nghe lại</button>}
+          {q.contextKo && <p className="whitespace-pre-wrap">{q.contextKo}</p>}
+          <ol className="ml-6 list-decimal">{q.options?.map(opt => <li key={opt}>{opt}</li>)}</ol>
+          <details><summary className="cursor-pointer">Xem đáp án</summary><p>{q.answer} · {q.explanationVi}</p></details>
+        </details>)}
+      </>}
+    </details>
+  );
 }
 
 export default function MockExamsPage() {
@@ -132,6 +164,14 @@ export default function MockExamsPage() {
     return () => stopKoreanAudio();
   }, []);
 
+  const cancelExam = () => {
+    if (!window.confirm("Hủy lượt thi và bỏ các câu trả lời của lượt này?")) return;
+    submittedRef.current = true;
+    try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* Storage can be disabled. */ }
+    stopKoreanAudio();
+    setActiveExam(null);
+  };
+
   const startExam = (exam: MockExam) => {
     setActiveExam(exam);
     setAnswers({});
@@ -162,6 +202,7 @@ export default function MockExamsPage() {
           </a>
         </div>
 
+        <SkippedExamReview attempts={state.attempts} />
         {lastWriting && lastAttempt && (
           <details className="rounded-xl bg-slate-900 p-4">
             <summary className="cursor-pointer text-sky-300">Xem lại bài viết gần nhất</summary>
@@ -258,7 +299,7 @@ export default function MockExamsPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <div
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-mono text-sm font-bold border ${
               secondsLeft < 180
@@ -269,6 +310,7 @@ export default function MockExamsPage() {
             <Clock className="w-4 h-4" /> {formatDuration(secondsLeft)}
           </div>
 
+          {!submitted && <button className="text-sm text-slate-300" onClick={cancelExam}>Hủy lượt thi</button>}
           {!submitted ? (
             <button
               onClick={handleSubmit}
@@ -319,6 +361,7 @@ export default function MockExamsPage() {
           </div>
           {activeExam.id.startsWith("assessment-") && <p>Đã nộp đề này {state.attempts.filter(a => a.examId === activeExam.id).length} lần</p>}
           {submittedAttempt?.writingAnswers && <ExamWritingReview attempt={submittedAttempt} prompts={essays(activeExam)} />}
+          {!!submittedAttempt?.skippedQuestionIds?.length && <p>Bỏ trống {submittedAttempt.skippedQuestionIds.length} câu trắc nghiệm · Sai {submittedAttempt.wrongQuestionIds.length} câu đã chọn.</p>}
           <h2 className="pt-2 text-white font-semibold">Kết quả theo dạng bài</h2>
           <div className="grid gap-2 sm:grid-cols-2">
             {[...breakdown]
@@ -333,7 +376,7 @@ export default function MockExamsPage() {
                   </div>
                   {!!group.missed.length && (
                     <div className="flex flex-wrap gap-2 items-center mt-2 text-amber-300">
-                      Xem lại
+                      Xem lại câu sai hoặc bỏ trống
                       {group.missed.map((i) => (
                         <a
                           key={i}
@@ -395,7 +438,7 @@ export default function MockExamsPage() {
             ? "bg-indigo-600 text-white border-indigo-500"
             : "bg-slate-900 text-slate-400 border-slate-800";
           if (isFlag && !submitted) cls = "bg-amber-500/20 text-amber-300 border-amber-500";
-          if (submitted) {
+          if (submitted && isAns) {
             cls = isCorrect
               ? "bg-emerald-500/20 text-emerald-300 border-emerald-500"
               : "bg-rose-500/20 text-rose-300 border-rose-500";
@@ -404,6 +447,7 @@ export default function MockExamsPage() {
             <a
               key={q.id}
               href={`#q-${q.id}`}
+              aria-label={submitted && !isAns ? "Câu bỏ trống " + (idx + 1) : undefined}
               className={`w-9 h-9 rounded-lg border flex items-center justify-center text-xs font-bold ${cls}`}
             >
               {idx + 1}
@@ -496,15 +540,15 @@ export default function MockExamsPage() {
               {submitted && (
                 <div
                   className={`flex items-start gap-2 rounded-xl p-3 text-xs ${
-                    isCorrect ? "bg-emerald-500/10 text-emerald-300" : "bg-rose-500/10 text-rose-300"
+                    !chosen ? "bg-slate-800 text-slate-300" : isCorrect ? "bg-emerald-500/10 text-emerald-300" : "bg-rose-500/10 text-rose-300"
                   }`}
                 >
-                  {isCorrect ? (
+                  {chosen && (isCorrect ? (
                     <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   ) : (
                     <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                  )}
-                  <span>{q.explanationVi}</span>
+                  ))}
+                  <span>{!chosen && "Bỏ trống · "}{q.explanationVi}</span>
                 </div>
               )}
             </div>

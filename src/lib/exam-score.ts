@@ -13,7 +13,7 @@ export function examPoints(exam: MockExam, correct: (question: QuestionItem) => 
 export function historicalPoints(attempt: TestAttemptRecord, exam?: MockExam) {
   if (attempt.examPoints) return attempt.examPoints;
   if (!exam || exam.questions.length !== attempt.totalQuestions || !Array.isArray(attempt.wrongQuestionIds)) return;
-  const missed = new Set(attempt.wrongQuestionIds);
+  const missed = new Set([...attempt.wrongQuestionIds, ...(attempt.skippedQuestionIds ?? [])]);
   if (missed.size !== attempt.totalQuestions - attempt.score ||
       exam.questions.filter(q => missed.has(q.id)).length !== missed.size) return;
   return examPoints(exam, q => !missed.has(q.id));

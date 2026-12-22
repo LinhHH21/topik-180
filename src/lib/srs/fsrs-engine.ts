@@ -37,7 +37,7 @@ function toFsrsCard(record?: SrsCardRecord, now = new Date()): Card {
     difficulty: safeNum(record.difficulty, 0),
     elapsed_days: safeNum(record.elapsedDays, 0),
     scheduled_days: safeNum(record.scheduledDays, 0),
-    learning_steps: 0,
+    learning_steps: Math.max(0, Math.trunc(safeNum(record.learningSteps))),
     reps: safeNum(record.reps, 0),
     lapses: safeNum(record.lapses, 0),
     state: validState,
@@ -59,6 +59,7 @@ export function reviewSrsCard(
     return {
       vocabId,
       state: Number(next.state),
+      learningSteps: safeNum(next.learning_steps),
       stability: safeNum(next.stability, 0),
       difficulty: safeNum(next.difficulty, 0),
       elapsedDays: safeNum(next.elapsed_days, 0),
@@ -74,6 +75,7 @@ export function reviewSrsCard(
     return {
       vocabId,
       state: Number(next.state),
+      learningSteps: safeNum(next.learning_steps),
       stability: next.stability,
       difficulty: next.difficulty,
       elapsedDays: next.elapsed_days,

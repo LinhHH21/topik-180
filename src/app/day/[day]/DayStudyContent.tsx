@@ -269,7 +269,8 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
             questions={lesson.listening.questions}
             vocab={lesson.vocab}
             phase={lesson.phase}
-            onComplete={() => markDayStep(dayNumber, "listeningDone")}
+            lastScore={prog?.listeningResult}
+            onComplete={(score) => markDayStep(dayNumber, "listeningDone", score)}
           />
         )}
 
@@ -283,7 +284,8 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
             vocab={lesson.vocab}
             phase={lesson.phase}
             questions={lesson.reading.questions}
-            onComplete={() => markDayStep(dayNumber, "readingDone")}
+            lastScore={prog?.readingResult}
+            onComplete={(score) => markDayStep(dayNumber, "readingDone", score)}
           />
         )}
 

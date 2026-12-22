@@ -34,7 +34,10 @@ test("two tabs preserve reviewed cards and the personal daily goal", async ({ pa
 });
 
 async function answerQuiz(page: Page, day: number, correctCount: number) {
-  const questions = getLessonByDay(day).dailyQuiz;
+  const lesson = getLessonByDay(day);
+  const pool = new Map([...lesson.dailyQuiz, ...lesson.vocabQuiz].map(q => [q.id, q]));
+  const draft = await page.evaluate(day => JSON.parse(sessionStorage.getItem("topik180_quiz_v1_" + day) ?? "null"), day);
+  const questions = draft ? (JSON.parse(draft.signature) as [string][]).map(([id]) => pool.get(id)!) : lesson.dailyQuiz;
   const groups = page.locator("div.grid:has(> button.korean-text)");
   await expect(groups).toHaveCount(questions.length);
   for (const [i, q] of questions.entries()) {
@@ -67,6 +70,12 @@ test("preview never skips days, retry resets the timer and 80% opens day 2", asy
   await answerQuiz(page, 1, 7);
   await expect(page.getByText(/Chưa đạt mốc/)).toBeVisible();
   await page.getByRole("button", { name: "Làm lại" }).click();
+  const first = page.locator("div.grid:has(> button.korean-text)").first();
+  await first.locator("button").first().click();
+  const beforeReload = await first.innerText();
+  await page.reload();
+  await expect(page.getByText(/Đã chọn 1 \//)).toBeVisible();
+  expect(await first.innerText()).toBe(beforeReload);
   await answerQuiz(page, 1, 8);
   await expect.poll(async () => (await snapshot(page)).settings.currentDay).toBe(2);
   const saved = await snapshot(page);

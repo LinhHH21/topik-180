@@ -15,43 +15,52 @@ interface Props {
   isReviewDay?: boolean;
 }
 
+function paperSignature(paper: QuestionItem[]) {
+  return JSON.stringify(paper.map(q => [q.id, q.prompt, q.options]));
+}
+
 export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReviewDay }: Props) {
   const { submitQuizAttempt, state } = useStore();
-  // Freeze each paper through scoring and "Làm lại". Returning to the tab starts a new paper.
-  const [questions] = useState(() => {
-    if (isReviewDay) return initial;
-    const rounds = state.attempts.filter(a => a.dayNumber === dayNumber).length;
-    if (!rounds) return initial;
+  const draftKey = "topik180_quiz_v1_" + dayNumber;
+  const rounds = state.attempts.filter(a => a.dayNumber === dayNumber).length;
+  function makePaper() {
+    if (isReviewDay || !rounds) return initial;
     const wrong = Object.values(state.mistakes).filter(m => !m.resolved).map(m => m.questionId);
     return [...pickQuizWords(quiz, dayNumber - 1 + rounds, wrong), ...initial.filter(q => q.skill !== "vocab")];
+  }
+  const [draft] = useState(() => {
+    const answers: Record<string, string> = {};
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(draftKey) ?? "null");
+      if (saved && Number.isFinite(saved.startedAt)) {
+        // Older drafts already include each question ID in their signature.
+        const rows = JSON.parse(saved.signature) as [string, string, string[]][];
+        const pool = new Map([...quiz, ...initial].map(q => [q.id, q]));
+        const paper = rows.map(([id]) => pool.get(id)).filter((q): q is QuestionItem => !!q);
+        if (paper.length === initial.length && paperSignature(paper) === saved.signature) {
+          for (const q of paper) {
+            const choice = saved.answers?.[q.id];
+            if (typeof choice === "string" && q.options?.includes(choice)) answers[q.id] = choice;
+          }
+          return { paper, answers, startedAt: Math.min(Date.now(), saved.startedAt) };
+        }
+      }
+    } catch { /* An unavailable or outdated draft starts a fresh paper. */ }
+    return { paper: makePaper(), answers, startedAt: Date.now() };
   });
+  const [questions, setQuestions] = useState(draft.paper);
+  const signature = paperSignature(questions);
   const isPreview = dayNumber > state.settings.currentDay;
   const isReview = dayNumber < state.settings.currentDay;
   const [practiceOnly, setPracticeOnly] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
-  const draftKey = "topik180_quiz_v1_" + dayNumber;
-  const signature = JSON.stringify(questions.map(q => [q.id, q.prompt, q.options]));
-  const [draft] = useState(() => {
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(draftKey) ?? "null");
-      if (saved?.signature === signature && Number.isFinite(saved.startedAt)) {
-        const answers: Record<string, string> = {};
-        for (const q of questions) {
-          const choice = saved.answers?.[q.id];
-          if (typeof choice === "string" && q.options?.includes(choice)) answers[q.id] = choice;
-        }
-        return { answers, startedAt: Math.min(Date.now(), saved.startedAt) };
-      }
-    } catch { /* Storage may be disabled. */ }
-    return { answers: {} as Record<string, string>, startedAt: Date.now() };
-  });
   const [answers, setAnswers] = useState(draft.answers);
   const [result, setResult] = useState<TestAttemptRecord | null>(null);
   const [startedAt, setStartedAt] = useState(draft.startedAt);
 
   useEffect(() => {
     try {
-      if (result || !Object.keys(answers).length) sessionStorage.removeItem(draftKey);
+      if (result) sessionStorage.removeItem(draftKey);
       else sessionStorage.setItem(draftKey, JSON.stringify({ signature, answers, startedAt }));
     } catch { /* Keep the quiz usable without storage. */ }
   }, [answers, draftKey, result, signature, startedAt]);
@@ -82,6 +91,7 @@ export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReview
   };
 
   const handleRetry = () => {
+    setQuestions(makePaper());
     setStartedAt(Date.now());
     setAnswers({});
     setResult(null);

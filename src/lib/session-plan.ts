@@ -29,7 +29,19 @@ export function recommendation(state: LocalStoreState) {
     .filter((h) => h.errors.length || h.accuracy < 80)
     .sort((a, b) => b.errors.length - a.errors.length || a.accuracy - b.accuracy);
   const first = hits[0];
-  if (!first) return null;
+  if (!first) {
+    const pending = Object.values(state.progress).flatMap(day =>
+      (["reading", "listening"] as const).flatMap(skill => {
+        const score = skill === "reading" ? day.readingResult : day.listeningResult;
+        return score && score.correct < score.total ? [{ day: day.dayNumber, skill, score }] : [];
+      })
+    ).sort((a, b) => b.score.updatedAt - a.score.updatedAt)[0];
+    if (!pending) return null;
+    return {
+      label: "Ôn lại " + skills[pending.skill] + " ngày " + pending.day + " · đúng " + pending.score.correct + "/" + pending.score.total,
+      href: "/day/" + pending.day + "?tab=" + pending.skill,
+    };
+  }
   const { skill, errors, accuracy } = first;
   return {
     label:
@@ -60,6 +72,10 @@ export function sessionPlan(state: LocalStoreState, due: number, remaining: numb
   if (tip) add(tip.label, tip.href, 5);
   const lesson = (tab: StudyTab, label: string, time: number) =>
     add(label, "/day/" + day + "?tab=" + tab, time);
+  for (const skill of ["reading", "listening"] as const) {
+    const score = skill === "reading" ? progress?.readingResult : progress?.listeningResult;
+    if (score && score.correct < score.total) lesson(skill, "Ôn lại " + skills[skill] + " · đúng " + score.correct + "/" + score.total, 5);
+  }
   if (remaining) lesson("vocab", remaining + " thẻ còn lại", Math.min(15, Math.ceil(remaining / 2) * 2));
   if (!progress?.grammarDone) lesson("grammar", "Ngữ pháp", 10);
   if (!progress?.listeningDone) lesson("listening", "Nghe · Seoul 1A", 10);

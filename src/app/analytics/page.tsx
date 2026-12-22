@@ -66,17 +66,17 @@ export default function AnalyticsPage() {
 
   // 7-day SRS due forecast
   const forecast = useMemo(() => {
-    const now = Date.now();
+    const midnight = Date.parse(today + "T00:00:00+07:00");
     return Array.from({ length: 7 }, (_, i) => {
-      const start = now + i * 86400000;
+      const start = midnight + i * 86400000;
       const end = start + 86400000;
       const count = srsCards.filter((c) => {
         const due = new Date(c.dueAt).getTime();
-        return i === 0 ? due <= end : due > start && due <= end;
+        return due < end && (i === 0 || due >= start);
       }).length;
       return { label: i === 0 ? "Hôm nay" : `+${i} ngày`, count };
     });
-  }, [srsCards]);
+  }, [srsCards, today]);
 
   // Last 90 days heatmap cells aligned with Asia/Ho_Chi_Minh timezone
   const heatmapDays = useMemo(() => {
@@ -257,7 +257,7 @@ export default function AnalyticsPage() {
             </div>
           </div>
           <div className="text-xs text-slate-400">
-            Cần ôn hôm nay: <strong className="text-rose-300">{dueSrsIds.length} thẻ</strong>
+            Đến hạn ngay lúc này: <strong className="text-rose-300">{dueSrsIds.length} thẻ</strong>
           </div>
         </div>
 
@@ -273,7 +273,7 @@ export default function AnalyticsPage() {
                   <div className="w-full bg-slate-800 rounded-t-md h-16 flex items-end overflow-hidden">
                     <div
                       className="w-full bg-indigo-500 rounded-t-md transition-all"
-                      style={{ height: `${Math.max(8, hPct)}%` }}
+                      style={{ height: `${hPct}%` }}
                     />
                   </div>
                   <span className="text-[10px] text-slate-400 truncate">{f.label}</span>

@@ -4,10 +4,12 @@ import { NaverLookup } from "./NaverDictionary";
 
 import { useEffect, useMemo, useState } from "react";
 import { BookOpen, CheckCircle2, Eye, EyeOff, Sparkles, Volume2 } from "lucide-react";
-import type { QuestionItem, VocabItem } from "@/types/curriculum";
+import type { PracticeScore, QuestionItem, VocabItem } from "@/types/curriculum";
 import { playKoreanAudio, prefetchKoreanAudio, stopKoreanAudio } from "@/lib/audio";
 import { romanizeHangul, romanizeVocab } from "@/lib/romanize";
 import { useStore } from "@/lib/store";
+
+import { useComprehension } from "./use-comprehension";
 
 interface Props {
   matches: Record<string, VocabItem>;
@@ -18,7 +20,8 @@ interface Props {
   vocab?: VocabItem[];
   phase?: 1 | 2 | 3;
   questions: QuestionItem[];
-  onComplete?: () => void;
+  lastScore?: PracticeScore;
+  onComplete?: (score?: PracticeScore) => void;
 }
 
 function cleanRomaja(ko: string): string {
@@ -37,6 +40,7 @@ export function ReadingSection({
   vocab = [],
   phase = 1,
   questions,
+  lastScore,
   onComplete,
 }: Props) {
   const { queueVocabForSrs } = useStore();
@@ -45,7 +49,7 @@ export function ReadingSection({
   const [showTranslation, setShowTranslation] = useState(phase === 1);
   const [showRomaja, setShowRomaja] = useState(phase === 1);
   const [selection, setSelection] = useState<{ sentence: number; word: VocabItem } | null>(null);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const { answers, select: handleAnswer, retryMissed } = useComprehension(questions, lastScore, onComplete);
   const [addedMsg, setAddedMsg] = useState("");
   const [activeSentenceIdx, setActiveSentenceIdx] = useState<number | null>(null);
 
@@ -69,13 +73,6 @@ export function ReadingSection({
 
   const matchVocab = (token: string) => matches[token];
 
-  const handleAnswer = (qId: string, opt: string) => {
-    const next = { ...answers, [qId]: opt };
-    setAnswers(next);
-    if (questions.every((q) => Boolean(next[q.id]))) {
-      onComplete?.();
-    }
-  };
 
   const warmupVocab = useMemo(() => {
     const picked: VocabItem[] = [];
@@ -361,6 +358,10 @@ export function ReadingSection({
       {/* Step 3: Comprehension Questions */}
       <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 sm:p-6 space-y-4">
         <h3 className="font-bold text-white">Bước 3 • Kiểm tra đọc hiểu nhanh</h3>
+        {lastScore && <div className="flex items-center gap-3 text-sm" role="status">
+          <span>Lượt gần nhất: đúng {lastScore.correct}/{lastScore.total} câu</span>
+          {lastScore.missedIds.length > 0 && <button onClick={retryMissed} className="text-sky-300 underline">Làm lại các câu sai</button>}
+        </div>}
         {questions.map((q, idx) => {
           const chosen = answers[q.id];
           return (

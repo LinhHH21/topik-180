@@ -244,7 +244,7 @@ test("assessment results survive reload, repeat and a later quiz", async ({ page
   const attempt = await page.evaluate(() => JSON.parse(localStorage.topik180_state_v1).attempts.find((a: {examId?: string}) => a.examId));
   delete attempt.examPoints;
   expect(historicalPoints(attempt, exam)).toEqual({listening:q.points, reading:0});
-  expect(historicalPoints({...attempt,wrongQuestionIds:[]}, exam)).toBeUndefined();
+  expect(historicalPoints({...attempt,wrongQuestionIds:[],skippedQuestionIds:[]}, exam)).toBeUndefined();
 });
 
 test("the flashcard and dictionary translate the same sense of 정말", async ({ page }) => {

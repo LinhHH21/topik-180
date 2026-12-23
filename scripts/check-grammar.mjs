@@ -211,6 +211,9 @@ for (const id of ids) {
 
 const firstDay = new Map();
 const taught = new Map();
+const taughtPhase3 = new Map();
+const MAX_PER_PHASE3 = 4; // issue #122: no pattern taught more than 4 times over days 121–180
+const MAX_OVERALL = 6;
 for (const lesson of getAllLessons()) {
   if (lesson.grammar.length !== 2) fail(`day ${lesson.dayNumber}`, `has ${lesson.grammar.length} grammar patterns`);
   if (lesson.grammar[0]?.baseId === lesson.grammar[1]?.baseId) fail(`day ${lesson.dayNumber}`, "same pattern twice");
@@ -219,8 +222,11 @@ for (const lesson of getAllLessons()) {
     if (GRAMMAR_DUPLICATE_OF[g.baseId]) fail(`day ${lesson.dayNumber}`, `teaches retired duplicate ${g.baseId}`);
     if (!firstDay.has(g.baseId)) firstDay.set(g.baseId, lesson.dayNumber);
     taught.set(g.baseId, (taught.get(g.baseId) ?? 0) + 1);
+    if (lesson.dayNumber >= 121) taughtPhase3.set(g.baseId, (taughtPhase3.get(g.baseId) ?? 0) + 1);
   }
 }
+for (const [id, n] of taughtPhase3) if (n > MAX_PER_PHASE3) fail(id, `taught ${n} times in days 121–180 (max ${MAX_PER_PHASE3})`);
+for (const [id, n] of taught) if (n > MAX_OVERALL) fail(id, `taught ${n} times over 180 days (max ${MAX_OVERALL})`);
 for (const id of scheduled.keys()) if (!firstDay.has(id)) fail(id, "scheduled but never reached in 180 days");
 
 // Ordering: particles on days 1–2 before verb endings; modifiers before patterns built on them.
@@ -241,6 +247,8 @@ const counts = [...taught.values()];
 console.log(`Grammar patterns: ${GRAMMAR_BANK.length} (${scheduled.size} scheduled, ${Object.keys(GRAMMAR_DUPLICATE_OF).length} retired duplicates kept for review)`);
 console.log(`Scheduled per phase: ${[1, 2, 3].map((p) => GRAMMAR_SCHEDULE[p].length).join(" / ")}; drills checked: ${drillCount}`);
 console.log(`Times each pattern is taught over 180 days: min ${Math.min(...counts)}, max ${Math.max(...counts)}`);
+const counts3 = [...taughtPhase3.values()];
+console.log(`Days 121–180: ${taughtPhase3.size} patterns, each taught min ${Math.min(...counts3)}, max ${Math.max(...counts3)} times (limit ${MAX_PER_PHASE3})`);
 console.log(`First day: 은/는 ${firstDay.get("g-t1-27")}, 이/가 ${firstDay.get("g-t1-28")}, 을/를 ${firstDay.get("g-t1-09")}, -아/어요 ${firstDay.get("g-t1-02")}, modifiers ${firstDay.get(MODIFIER)}`);
 if (errors.length) {
   console.error(`\n${errors.length} problem(s):\n` + errors.map((e) => "  ✗ " + e).join("\n"));

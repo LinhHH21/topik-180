@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
+import { isAllowedPushEndpoint } from "@/lib/server/push-endpoint";
 
 export function isWebPushSupported(): boolean {
   if (typeof window === "undefined") return false;
@@ -68,6 +69,9 @@ export async function enableWebPushReminder(params: {
   const auth = json.keys?.auth;
   if (!json.endpoint || !p256dh || !auth) {
     return { ok: false, message: "Không lấy được khóa Push Subscription từ thiết bị." };
+  }
+  if (!isAllowedPushEndpoint(json.endpoint)) {
+    return { ok: false, message: "Dịch vụ thông báo của trình duyệt này chưa được hỗ trợ." };
   }
 
   const sb = createClient();

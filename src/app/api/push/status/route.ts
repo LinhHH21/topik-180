@@ -8,7 +8,7 @@ export async function GET() {
     process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   );
   const hasCronAuth = Boolean(
-    process.env.PUSH_CRON_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY
+    (process.env.PUSH_CRON_SECRET?.length ?? 0) >= 32 || process.env.SUPABASE_SERVICE_ROLE_KEY
   );
 
   return NextResponse.json({

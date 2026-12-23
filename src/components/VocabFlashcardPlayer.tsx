@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { NaverLookup } from "./NaverDictionary";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -8,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Headphones,
+  Keyboard,
   Layers,
   RotateCw,
   ScanSearch,
@@ -25,6 +27,7 @@ import {
 import { playKoreanAudio, prefetchKoreanAudio, stopKoreanAudio } from "@/lib/audio";
 import { romanizeHangul, romanizeVocab } from "@/lib/romanize";
 import { previewIntervals, type ReviewRating } from "@/lib/srs/fsrs-engine";
+import { lessonModules } from "@/lib/lesson-modules";
 import { useStore } from "@/lib/store";
 import { isInteractiveTarget, isTextEntryTarget, useShortcutsEnabled } from "@/lib/shortcuts";
 import { AudioSpeedToggle } from "./AudioSpeedToggle";
@@ -35,7 +38,11 @@ interface Props {
   title?: string;
 }
 
-type StudyMode = "flashcard" | "audio_quiz" | "matching";
+type StudyMode = "flashcard" | "audio_quiz" | "matching" | "typing";
+
+const VocabTyping = dynamic(() => lessonModules.VocabTyping().then((m) => m.VocabTyping), {
+  loading: () => <p role="status" className="p-4 text-slate-400">Đang tải bài gõ từ…</p>,
+});
 type ChunkMode = "part1" | "part2" | "all";
 
 const RATING_BUTTONS: {
@@ -275,6 +282,8 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
     [activeItems, current, safeIndex, lessonDay, reviewed, recordVocabReview]
   );
 
+  const markSessionCard = useCallback((id: string) => setSessionCards((prev) => new Set(prev).add(id)), []);
+
   const handlePrevCard = useCallback(() => {
     if (safeIndex <= 0) return;
     hasInteractedRef.current = true;
@@ -434,7 +443,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
     <div className="space-y-4">
       <div>
         <button aria-expanded={showOptions} onClick={()=>setShowOptions(!showOptions)} className="w-full text-xs text-indigo-200 p-2 rounded-lg bg-indigo-950 sm:hidden">
-          {mode === "flashcard" ? "Lật thẻ" : mode === "audio_quiz" ? "Phản xạ tai" : "Ghép cặp"} · Chế độ, Romaja và hiệp học
+          {mode === "flashcard" ? "Lật thẻ" : mode === "audio_quiz" ? "Phản xạ tai" : mode === "matching" ? "Ghép cặp" : "Tự gõ từ"} · Chế độ, Romaja và hiệp học
         </button>
         <div className={showOptions ? "space-y-2 mt-2" : "hidden sm:block space-y-2"}>
       <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -494,6 +503,21 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
               <Shuffle className="w-3.5 h-3.5" /> 3. Ghép cặp nhanh (30s)
             </button>
           )}
+          <button
+            type="button"
+            aria-pressed={mode === "typing"}
+            onClick={() => {
+              stopKoreanAudio();
+              setMode("typing");
+            }}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+              mode === "typing"
+                ? "bg-violet-700 text-white"
+                : "bg-slate-950/70 text-slate-300 hover:text-white hover:bg-slate-800"
+            }`}
+          >
+            <Keyboard className="w-3.5 h-3.5" /> {activeItems.length >= 3 ? 4 : 3}. Tự gõ từ (Việt → Hàn)
+          </button>
         </div>
 
         <div className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
@@ -627,6 +651,12 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                   className="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-sm text-white font-semibold inline-flex items-center gap-1.5"
                 >
                   <Headphones className="w-4 h-4" /> Test Phản xạ Tai ngay
+                </button>
+                <button
+                  onClick={() => setMode("typing")}
+                  className="px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-sm text-white font-semibold inline-flex items-center gap-1.5"
+                >
+                  <Keyboard className="w-4 h-4" /> Tự gõ từ vừa học
                 </button>
               </div>
             </div>
@@ -906,6 +936,11 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
             </div>
           )}
         </>
+      )}
+
+      {/* ==================== MODE 4: TYPE THE WORD (Vietnamese or audio prompt) ==================== */}
+      {mode === "typing" && (
+        <VocabTyping key={lessonDay + chunkMode} items={activeItems} onReviewed={lessonDay ? undefined : markSessionCard} />
       )}
 
       {/* ==================== MODE 2: AUDIO-FIRST REFLEX QUIZ ==================== */}

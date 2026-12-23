@@ -1,22 +1,28 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useMemo, useState, useRef } from "react";
 import { CheckCircle2, Keyboard, Loader2, Sparkles, Volume2 } from "lucide-react";
 import type { WritingGradeResult, WritingPrompt } from "@/types/curriculum";
 import { playKoreanAudio } from "@/lib/audio";
 import { appendHangulJamo, backspaceHangul } from "@/lib/hangul-composer";
 import { invalidWriting } from "@/lib/writing-check";
+import { scoredAttempts, writingMistakes } from "@/lib/writing-review";
 import { useStore } from "@/lib/store";
 import { VirtualKoreanKeyboard } from "@/components/VirtualKoreanKeyboard";
 
 interface Props {
   prompt: WritingPrompt;
+  /** Earlier answer to continue from. */
+  initialText?: string;
   onComplete?: () => void;
 }
 
-export function WritingSection({ prompt, onComplete }: Props) {
-  const { saveWritingSubmission } = useStore();
-  const [text, updateText] = useState("");
+export function WritingSection({ prompt, initialText = "", onComplete }: Props) {
+  const { state, addMistakes, saveWritingSubmission } = useStore();
+  const [previousScore, setPreviousScore] = useState<number | null>(null);
+  const [savedErrors, setSavedErrors] = useState(0);
+  const [text, updateText] = useState(initialText);
   const answerId = useId();
   const revision = useRef(0);
   function setText(value: React.SetStateAction<string>) {
@@ -65,6 +71,10 @@ export function WritingSection({ prompt, onComplete }: Props) {
       if (!resp.ok) throw new Error("Grade failed");
       const data = (await resp.json()) as WritingGradeResult;
       if (submittedRevision !== revision.current) return;
+      const errors = writingMistakes(data);
+      setPreviousScore(scoredAttempts(state.writingHistory, prompt.id).at(-1)?.result.estimatedScore ?? null);
+      setSavedErrors(errors.length);
+      addMistakes(errors);
       setResult(data);
       saveWritingSubmission({
         promptId: prompt.id,
@@ -124,6 +134,21 @@ export function WritingSection({ prompt, onComplete }: Props) {
               ))}
             </ul>
           </div>
+        )}
+
+        {prompt.outline && (
+          <details className="rounded-xl bg-slate-950/70 border border-slate-800 p-4 text-sm">
+            <summary className="cursor-pointer font-semibold text-purple-300">Khung dàn ý</summary>
+            <ol className="mt-3 space-y-3">
+              {prompt.outline.map((part) => (
+                <li key={part.partVi}>
+                  <p className="font-semibold text-white">{part.partVi}</p>
+                  <p className="text-slate-300">{part.ideaVi}</p>
+                  <p lang="ko" className="korean-text text-sky-200">{part.phrasesKo.join(" · ")}</p>
+                </li>
+              ))}
+            </ol>
+          </details>
         )}
 
         {/* Clickable token chips for Beginner Sentence Ordering */}
@@ -260,7 +285,17 @@ export function WritingSection({ prompt, onComplete }: Props) {
             <CheckCircle2 className="w-8 h-8 text-emerald-400" />
           </div>
 
+          {result.gradedBy === "gemini" && previousScore !== null && (
+            <p className="text-sm font-semibold text-white">
+              Lần trước {previousScore} điểm · {result.estimatedScore === previousScore ? "bằng điểm" : (result.estimatedScore > previousScore ? "tăng " : "giảm ") + Math.abs(Math.round((result.estimatedScore - previousScore) * 10) / 10) + " điểm"}
+            </p>
+          )}
           <p className="text-sm text-slate-300 leading-relaxed">{result.overallFeedbackVi}</p>
+          {savedErrors > 0 && (
+            <Link href="/mistakes?skill=writing" className="inline-block text-sm text-sky-300 underline">
+              {savedErrors} lỗi đã vào Sổ lỗi sai. Luyện sửa →
+            </Link>
+          )}
 
           {result.corrections.length > 0 && (
             <div className="space-y-2">

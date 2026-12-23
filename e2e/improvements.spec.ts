@@ -138,6 +138,10 @@ test("conversation progresses offline and supports restarting", async ({ page })
   await page.route("**/api/conversation", (r) => r.abort());
   await page.goto("/day/1?tab=speaking");
   await page.getByText(/Hội thoại tình huống/).click();
+  // Opens on the scene for the lesson topic (day 1: greetings); any other one can be picked.
+  await expect(page.getByText("어느 나라 사람이에요?")).toHaveCount(0);
+  await expect(page.getByText(/처음 뵙겠습니다/)).toBeVisible();
+  await page.getByLabel("Tình huống", { exact: true }).selectOption({ label: "Mua sắm" });
   await page.getByLabel(/Dùng AI/).check();
   await page.getByLabel("Trả lời bằng tiếng Hàn").fill("바지를 사고 싶어요.");
   await page.getByRole("button", { name: "Gửi", exact: true }).click();

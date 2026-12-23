@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { PenTool } from "lucide-react";
 import { TOPIK2_WRITING_PROMPTS } from "@/data/writing-prompts";
 import { WritingSection } from "@/components/WritingSection";
-import { useStore } from "@/lib/store";
+import { WritingHistory } from "@/components/WritingHistory";
 
 export default function WritingStudioPage() {
   const [selectedId, setSelectedId] = useState(TOPIK2_WRITING_PROMPTS[0].id);
-  const { state } = useStore();
+  const [rewrite, setRewrite] = useState({ text: "", n: 0 });
+  const editorRef = useRef<HTMLDivElement>(null);
   const activePrompt =
     TOPIK2_WRITING_PROMPTS.find((p) => p.id === selectedId) ?? TOPIK2_WRITING_PROMPTS[0];
 
@@ -28,7 +29,10 @@ export default function WritingStudioPage() {
         {TOPIK2_WRITING_PROMPTS.map((p) => (
           <button
             key={p.id}
-            onClick={() => setSelectedId(p.id)}
+            onClick={() => {
+              setSelectedId(p.id);
+              setRewrite({ text: "", n: rewrite.n });
+            }}
             className={`text-left rounded-xl border p-3.5 transition ${
               selectedId === p.id
                 ? "bg-purple-500/15 border-purple-500 text-white"
@@ -43,36 +47,17 @@ export default function WritingStudioPage() {
         ))}
       </div>
 
-      <WritingSection key={activePrompt.id} prompt={activePrompt} />
+      <div ref={editorRef} className="scroll-mt-20">
+        <WritingSection key={activePrompt.id + rewrite.n} prompt={activePrompt} initialText={rewrite.text} />
+      </div>
 
-      {/* Submission history */}
-      {state.writingHistory.length > 0 && (
-        <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-3">
-          <h2 className="font-bold text-white text-base">
-            Lịch sử bài viết đã chấm ({state.writingHistory.length})
-          </h2>
-          <div className="space-y-2.5">
-            {state.writingHistory.slice(0, 6).map((item) => (
-              <div
-                key={item.id}
-                className="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
-              >
-                <div className="min-w-0">
-                  <span className="font-bold text-purple-300">
-                    Câu {item.questionNumber}
-                  </span>
-                  <p lang="ko" className="korean-text text-slate-200 truncate mt-0.5">
-                    {item.userText}
-                  </p>
-                </div>
-                <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 font-bold shrink-0">
-                  {item.result.gradedBy === "rubric-local" ? "Kiểm tra hình thức" : item.result.estimatedScore + "/" + item.result.maxScore + "đ"}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      <WritingHistory
+        onRewrite={(promptId, text) => {
+          setSelectedId(promptId);
+          setRewrite({ text, n: rewrite.n + 1 });
+          editorRef.current?.scrollIntoView({ block: "start" });
+        }}
+      />
     </div>
   );
 }

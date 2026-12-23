@@ -87,7 +87,15 @@ export default function DictionaryPage() {
   const [newLevel, setNewLevel] = useState<TopikLevel>("TOPIK_1");
   const [newExKo, setNewExKo] = useState("");
   const [newExVi, setNewExVi] = useState("");
-  const [addedToast, setAddedToast] = useState("");
+  const [addedToast, setToastText] = useState("");
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Each notice restarts the timer, so an earlier one can never clear a newer one.
+  const setAddedToast = (message: string) => {
+    clearTimeout(toastTimer.current);
+    setToastText(message);
+    toastTimer.current = setTimeout(() => setToastText(""), 3500);
+  };
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
   const [queuedKeys, setQueuedKeys] = useState<Record<string, boolean>>({});
 
   const [words, setWords] = useState<Entry[]>([]);
@@ -184,7 +192,6 @@ export default function DictionaryPage() {
     });
     if (!added) {
       setAddedToast("Từ này với cùng nghĩa đã có trong Sổ từ.");
-      setTimeout(() => setAddedToast(""), 3500);
       return;
     }
     setAddedToast(`Đã thêm "${added.korean}" vào Sổ từ & hàng đợi ôn SRS!`);
@@ -194,7 +201,6 @@ export default function DictionaryPage() {
     setNewExVi("");
     setShowAddForm(false);
     setTab("custom");
-    setTimeout(() => setAddedToast(""), 3500);
   };
 
   const handleQueueBuiltInWord = (korean: string, vietnamese: string, level: TopikLevel, exampleKo: string, exampleVi: string) => {
@@ -206,7 +212,6 @@ export default function DictionaryPage() {
     }
     setQueuedKeys((prev) => ({ ...prev, [korean]: true }));
     setAddedToast(`Đã đưa "${korean}" vào hàng đợi ôn tập SRS hôm nay!`);
-    setTimeout(() => setAddedToast(""), 2800);
   };
 
   return (

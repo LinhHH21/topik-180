@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import GrammarReview from "@/components/GrammarReview";
+import { SpeakingReview } from "@/components/SpeakingReview";
 import { RotateCcw, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
 import type { VocabItem } from "@/types/curriculum";
@@ -10,6 +11,8 @@ import dynamic from "next/dynamic";
 const VocabFlashcardPlayer = dynamic(() => import("@/components/VocabFlashcardPlayer").then(m => m.VocabFlashcardPlayer), {
   loading: () => <p role="status">Đang tải thẻ…</p>,
 });
+
+const CompareGrammar = dynamic(() => import("@/components/CompareGrammar").then(m => m.CompareGrammar));
 
 export default function ReviewPage() {
   const { state, hydrated, dueSrsIds } = useStore();
@@ -66,7 +69,7 @@ export default function ReviewPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-white flex items-center gap-2">
-            <RotateCcw className="w-6 h-6 text-sky-400" /> Ôn tập từ vựng và ngữ pháp
+            <RotateCcw className="w-6 h-6 text-sky-400" /> Ôn tập từ vựng, ngữ pháp và câu nói
           </h1>
           <p className="text-sm text-slate-400 mt-1">
             Ôn mẫu ngữ pháp bằng cách tự điền vào câu. Phần thẻ từ vựng bên dưới có lịch ôn riêng.
@@ -90,6 +93,7 @@ export default function ReviewPage() {
       </div>
 
       <GrammarReview />
+      {hydrated && <SpeakingReview />}
 
       {activeDueDeck ? (
         <VocabFlashcardPlayer
@@ -124,6 +128,7 @@ export default function ReviewPage() {
           </button>
         </div>
       )}
+      {hydrated && <CompareGrammar phase={day > 120 ? 3 : day > 60 ? 2 : 1} />}
     </div>
   );
 }

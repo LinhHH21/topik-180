@@ -19,37 +19,14 @@ import {
   VIETNAMESE_SOUND_DRILLS,
 } from "@/lib/korean-phonetics";
 import { romanizeHangul } from "@/lib/romanize";
+import { SPEAKING_PASS, speakingKey } from "@/lib/speaking-review";
+import { explainSpeechError, getSpeechRecognition, joinTranscript, type SpeechRecognitionInstance } from "@/lib/speech";
+import { useStore } from "@/lib/store";
 
 interface Props {
   sentences: { ko: string; vi: string; tipVi?: string }[];
+  /** Called once every sentence has been said well enough. */
   onComplete?: () => void;
-}
-
-interface SpeechRecognitionAlt {
-  transcript: string;
-}
-
-interface SpeechRecognitionResultItem {
-  isFinal: boolean;
-  length: number;
-  [index: number]: SpeechRecognitionAlt;
-}
-
-interface SpeechRecognitionEventLike {
-  results: ArrayLike<SpeechRecognitionResultItem>;
-}
-
-interface SpeechRecognitionInstance {
-  lang: string;
-  interimResults: boolean;
-  continuous: boolean;
-  maxAlternatives: number;
-  start: () => void;
-  stop: () => void;
-  abort: () => void;
-  onresult: ((e: SpeechRecognitionEventLike) => void) | null;
-  onerror: ((e: { error: string }) => void) | null;
-  onend: (() => void) | null;
 }
 
 const SPEED_OPTIONS = [
@@ -62,25 +39,23 @@ function romanizePhoneticSyllables(phoneticKo: string): string {
   return romanizeHangul(phoneticKo, { hyphenate: true, raw: true });
 }
 
-function explainSpeechError(code: string): string {
-  switch (code) {
-    case "not-allowed":
-    case "service-not-allowed":
-      return "Quyền Microphone hoặc nhận diện giọng nói đang bị chặn. Hãy bấm biểu tượng ổ khóa cạnh thanh địa chỉ (hoặc Cài đặt iPhone → Safari → Micro) để chọn Cho phép, hoặc dùng nút 'Ghi âm nghe lại' bên cạnh.";
-    case "no-speech":
-      return "Không nghe thấy giọng nói nào. Hãy đưa miệng gần mic hơn, nói to rõ hơn hoặc kiểm tra lại xem đúng micro mặc định trên máy chưa.";
-    case "audio-capture":
-      return "Không tìm thấy thiết bị Microphone trên máy. Hãy kiểm tra tai nghe/mic đã cắm chắc chưa.";
-    case "network":
-      return "Lỗi mạng khi kết nối dịch vụ nhận diện giọng nói của trình duyệt. Hãy kiểm tra Wi-Fi/4G hoặc dùng nút 'Ghi âm nghe lại'.";
-    case "aborted":
-      return "";
-    default:
-      return `Không nhận được âm thanh (${code}). Bạn có thể dùng nút 'Ghi âm nghe lại' để tự nghe và đối chiếu với câu mẫu.`;
-  }
-}
-
 export function SpeakingSection({ sentences, onComplete }: Props) {
+  const { state, recordSpeaking } = useStore();
+  const records = state.speaking;
+  const passedCount = sentences.filter((s) => records?.[speakingKey(s.ko)]?.passed).length;
+  const saveAttempt = (idx: number, result: { score?: number; passed: boolean }) => {
+    const { ko, vi } = sentences[idx];
+    recordSpeaking({ ko, vi, ...result });
+    if (result.passed && sentences.every((s, i) => i === idx || recordsRef.current?.[speakingKey(s.ko)]?.passed)) {
+      onComplete?.();
+    }
+  };
+  // Speech callbacks outlive the render that created them.
+  const recordsRef = useRef(records);
+  recordsRef.current = records;
+  const saveAttemptRef = useRef(saveAttempt);
+  saveAttemptRef.current = saveAttempt;
+  const [selfChecked, setSelfChecked] = useState<Record<number, boolean>>({});
   // Active speech target: e.g. "sent-0" or "chunk-0-1"
   const [listeningKey, setListeningKey] = useState<string | null>(null);
   const [interimText, setInterimText] = useState("");
@@ -176,6 +151,7 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
     return () => {
       stopKoreanAudio();
       if (recRef.current) {
+        recRef.current.onend = null;
         try {
           recRef.current.abort();
         } catch {
@@ -206,11 +182,7 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
     latestHeardRef.current = "";
     hadSpeechErrorRef.current = false;
 
-    const w = window as unknown as {
-      SpeechRecognition?: new () => SpeechRecognitionInstance;
-      webkitSpeechRecognition?: new () => SpeechRecognitionInstance;
-    };
-    const SpeechRec = w.SpeechRecognition || w.webkitSpeechRecognition;
+    const SpeechRec = getSpeechRecognition();
     if (!SpeechRec) {
       setErrorMsg(
         "Trình duyệt này không hỗ trợ Web Speech API (ko-KR). Hãy dùng nút 'Ghi âm nghe lại' bên cạnh để luyện phát âm (chạy tốt trên cả iPhone PWA!)."
@@ -245,13 +217,7 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
 
       rec.onresult = (event) => {
         // Combine all accumulated segments across pauses
-        const parts: string[] = [];
-        for (let i = 0; i < event.results.length; i++) {
-          const res = event.results[i];
-          const primary = res[0]?.transcript?.trim() ?? "";
-          if (primary) parts.push(primary);
-        }
-        let bestCombined = parts.join(" ").trim();
+        let bestCombined = joinTranscript(event);
 
         // For single-chunk or single-result utterances, also pick best alternative by pronunciation similarity
         if (event.results.length === 1) {
@@ -272,14 +238,13 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
           latestHeardRef.current = bestCombined;
           setInterimText(bestCombined);
           setTranscripts((prev) => ({ ...prev, [targetKey]: bestCombined }));
-          if (isFullSentence) onComplete?.();
         }
       };
 
       rec.onerror = (e) => {
         hadSpeechErrorRef.current = true;
         const msg = explainSpeechError(e.error);
-        if (msg) setErrorMsg(msg);
+        if (msg) setErrorMsg(msg + " Bạn cũng có thể dùng nút 'Ghi âm nghe lại' rồi tự chấm.");
         recRef.current = null;
         setListeningKey(null);
       };
@@ -289,6 +254,13 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
           setErrorMsg(
             "Không nhận diện được tiếng Hàn vừa đọc. Hãy bấm từng cụm từ để nghe chậm trước, đọc to rõ rồi bấm Dừng chấm."
           );
+        }
+        // Score the finished sentence once, not every interim guess.
+        if (isFullSentence && latestHeardRef.current) {
+          const { score } = analyzeSpeakingAttempt(targetKo, latestHeardRef.current, romanizePhoneticSyllables);
+          const idx = sentences.findIndex((s) => s.ko === targetKo);
+          if (idx >= 0) saveAttemptRef.current(idx, { score, passed: score >= SPEAKING_PASS });
+          latestHeardRef.current = "";
         }
         recRef.current = null;
         setListeningKey(null);
@@ -361,7 +333,7 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
           if (prev[idx]) URL.revokeObjectURL(prev[idx]);
           return { ...prev, [idx]: url };
         });
-        onComplete?.();
+        setSelfChecked((prev) => ({ ...prev, [idx]: false }));
         stopMeterAndStream();
         setRecordingIdx(null);
       };
@@ -390,6 +362,9 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
               <strong>Mẹo nói chuẩn nhanh:</strong> Bước 1 bấm từng cụm nhỏ nghe chậm &amp; nhại theo dòng{" "}
               <span className="text-emerald-300 font-semibold">Đọc thật [...]</span> → Bước 2 bấm{" "}
               <strong>Đọc cả câu</strong> (được nghỉ nhịp giữa câu, đọc xong mới bấm Dừng).
+            </p>
+            <p className="text-sm text-slate-200 mt-2">
+              Đã đạt <strong className="text-emerald-300">{passedCount}/{sentences.length} câu</strong> · Mỗi câu cần khớp từ {SPEAKING_PASS}%. Câu chưa đạt sẽ quay lại ở trang Ôn tập vào ngày mai.
             </p>
           </div>
 
@@ -543,6 +518,7 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
         const isListeningSent = listeningKey === sentKey;
         const isRecording = recordingIdx === idx;
         const recUrl = recordedUrls[idx];
+        const record = records?.[speakingKey(item.ko)];
 
         return (
           <div
@@ -571,6 +547,13 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
                 )}
 
                 <p className="text-xs text-slate-300">{item.vi}</p>
+                {record && (
+                  <p className={`text-xs font-semibold ${record.passed ? "text-emerald-300" : "text-amber-300"}`}>
+                    {record.passed ? "Đã đạt" : "Chưa đạt"}
+                    {record.best !== undefined && ` · cao nhất ${record.best}%`}
+                    {record.dueAt && " · đang trong lịch ôn"}
+                  </p>
+                )}
 
                 {bd.allRules.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 pt-0.5">
@@ -730,7 +713,7 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
                   </div>
                   <span
                     className={`inline-flex items-center gap-1 font-bold px-2.5 py-1 rounded-full ${
-                      feedback.score >= 75
+                      feedback.score >= SPEAKING_PASS
                         ? "bg-emerald-500/20 text-emerald-300"
                         : feedback.score >= 50
                           ? "bg-amber-500/20 text-amber-300"
@@ -795,6 +778,26 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
                   <Play className="w-3.5 h-3.5" /> Bản ghi giọng đọc của bạn:
                 </span>
                 <audio controls src={recUrl} className="h-8 max-w-full" />
+                {selfChecked[idx] ? (
+                  <span role="status" className="text-xs text-emerald-200">Đã lưu kết quả tự chấm.</span>
+                ) : (
+                  <div role="group" aria-label={`Tự chấm câu ${idx + 1}`} className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="text-slate-300">So với câu mẫu:</span>
+                    {[true, false].map((passed) => (
+                      <button
+                        key={String(passed)}
+                        type="button"
+                        onClick={() => {
+                          saveAttempt(idx, { passed });
+                          setSelfChecked((prev) => ({ ...prev, [idx]: true }));
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold"
+                      >
+                        {passed ? "Tôi đọc đúng" : "Cần luyện thêm"}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>

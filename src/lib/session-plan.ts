@@ -1,4 +1,5 @@
 import type { LocalStoreState, SkillType, StudyTab } from "@/types/curriculum";
+import { dueSpeaking } from "@/lib/speaking-review";
 
 const skills: Record<SkillType, string> = {
   vocab: "Từ vựng",
@@ -69,6 +70,8 @@ export function sessionPlan(state: LocalStoreState, due: number, remaining: numb
     budget -= duration;
   }
   if (due) add("Ôn " + due + " thẻ đến hạn", "/review", 5);
+  const spoken = dueSpeaking(state.speaking).length;
+  if (spoken) add("Đọc lại " + spoken + " câu nói chưa đạt", "/review#speaking", 5);
   if (tip) add(tip.label, tip.href, 5);
   const lesson = (tab: StudyTab, label: string, time: number) =>
     add(label, "/day/" + day + "?tab=" + tab, time);

@@ -133,7 +133,7 @@ test("recommendations link to weak skills, and writing quality affects readiness
   await page.goto("/analytics");
   await page.getByRole("link", { name: /Nghe .*Ôn 5 lỗi/ }).click();
   await expect(page).toHaveURL(/mistakes\?skill=listening/);
-  await expect(page.locator("main").getByText("listening", { exact: true })).toHaveCount(5);
+  await expect(page.locator("main span").filter({ hasText: /^Nghe$/ })).toHaveCount(5);
   for (const score of [2, 10]) {
     await page.evaluate((value) => {
       const s = JSON.parse(localStorage.topik180_state_v1);

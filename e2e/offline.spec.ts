@@ -27,7 +27,12 @@ test("downloaded day and Seoul recording survive offline navigation", async ({ p
   await expect(page.getByText(/Thẻ 1 \/ 8/)).toBeVisible();
   await page.goto("/day/1?tab=grammar");
   await expect(page.getByPlaceholder(/Hoặc tự gõ/).first()).toBeVisible();
+  await page.getByText("So sánh ngữ pháp dễ nhầm").click();
+  await expect(page.getByLabel("Cặp ngữ pháp")).toBeVisible();
   await page.getByRole("button", { name: "Từ vựng SRS" }).click();
+  await page.getByRole("button", { name: /Tự gõ từ/ }).click();
+  await expect(page.getByLabel("Gõ từ tiếng Hàn")).toBeVisible();
+  await page.getByRole("button", { name: /Lật thẻ FSRS/ }).click();
   // Space on the focused tab button would activate it; flip from the page instead.
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press("Space");

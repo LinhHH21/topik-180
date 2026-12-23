@@ -1,18 +1,9 @@
 {
-  "정말": {
-    "선생님은 우리 부모님이 이혼했다는 소문이 정말이냐고 물으셨다.": "Thầy hỏi tôi liệu tin đồn bố mẹ tôi đã ly hôn có đúng không."
-  },
   "회사": {
     "아버지는 할아버지가 경영하시던 의류 회사를 물려받았다.": "Bố tôi tiếp quản công ty may mặc mà ông nội từng điều hành."
   },
   "공부": {
     "나는 시험 때문에 밤새 시험 공부를 했다.": "Vì sắp thi nên tôi đã thức suốt đêm ôn bài."
-  },
-  "매일": {
-    "어머니는 집을 나간 아들 걱정으로 매일을 보내고 있다.": "Ngày nào người mẹ cũng lo lắng cho con trai đã bỏ nhà đi."
-  },
-  "서울": {
-    "중국은 북경을 서울로 한다.": "Trung Quốc lấy Bắc Kinh làm thủ đô."
   },
   "처음": {
     "승규는 시간이 지나도 늘 처음처럼 성실한 자세로 열심히 일한다.": "Dù thời gian trôi qua, Seunggyu vẫn làm việc chăm chỉ, tận tụy như thuở ban đầu."
@@ -44,12 +35,6 @@
   "남동생": {
     "누나는 어린 남동생만 집에 두고 놀러 가는 것이 마음에 걸렸다.": "Chị thấy áy náy khi để em trai nhỏ ở nhà một mình để đi chơi."
   },
-  "못하다": {
-    "새댁은 살림을 못해서 집이 매우 어수선했다.": "Cô dâu mới chưa khéo thu vén nên nhà cửa rất bừa bộn."
-  },
-  "살": {
-    "아기는 살이 포동포동하게 올라 있었다.": "Em bé đã bụ bẫm hẳn lên."
-  },
   "어른": {
     "김 할머니의 세 아들들은 모두 다 늠름한 어른으로 자랐다.": "Cả ba người con trai của bà Kim đều đã trưởng thành, trông rất đĩnh đạc."
   },
@@ -80,14 +65,8 @@
   "여동생": {
     "나는 여동생이 하나 있다.": "Tôi có một em gái."
   },
-  "수업": {
-    "김 교수는 연구 업적은 뛰어나지만 수업에는 소홀하다는 평가를 들었다.": "Giáo sư Kim được đánh giá là có thành tích nghiên cứu xuất sắc nhưng chưa chú tâm đến việc giảng dạy."
-  },
   "대학": {
     "그는 명문 대학을 나온 것을 항상 자랑스럽게 생각한다.": "Anh ấy luôn tự hào vì đã tốt nghiệp một trường đại học danh tiếng."
-  },
-  "교수": {
-    "박 선생님은 뛰어난 교수 능력으로 아이들에게 인기가 좋다.": "Thầy Park được học sinh yêu mến vì dạy rất giỏi."
   },
   "고등학교": {
     "승규는 고등학교를 수석으로 졸업하고 의대에 입학했다.": "Seunggyu tốt nghiệp thủ khoa cấp ba rồi vào trường y."
@@ -149,9 +128,6 @@
   "많이": {
     "지난 밤에 술을 많이 마셨더니 속이 거북했다.": "Tối qua tôi uống nhiều rượu nên thấy bụng khó chịu."
   },
-  "땅": {
-    "남자들은 땅을 파고 죽은 사람을 묻었다.": "Những người đàn ông đào đất chôn người đã mất."
-  },
   "계절": {
     "이른 봄철은 황사가 오는 계절이다.": "Đầu xuân là mùa thường có bụi vàng."
   },
@@ -172,9 +148,6 @@
   },
   "너무": {
     "너무 걱정하지 마십시오.": "Xin đừng quá lo lắng."
-  },
-  "계속": {
-    "더운 날씨의 계속으로 사람들이 지친 모습이다.": "Nắng nóng kéo dài khiến mọi người trông mệt mỏi."
   },
   "카메라": {
     "요즘 나오는 카메라는 기능이 많고 복잡해서 사용하기가 어렵다.": "Máy ảnh đời mới có nhiều chức năng phức tạp nên khó sử dụng."
@@ -208,9 +181,6 @@
   },
   "전화": {
     "나는 오랜만에 걸려 온 친구의 전화가 그리 반갑지만은 않았다.": "Lâu lắm bạn tôi mới gọi, nhưng tôi cũng chẳng vui lắm khi nhận cuộc gọi ấy."
-  },
-  "잘하다": {
-    "김 사장은 매사에 처신을 잘해서 인간관계가 좋다.": "Giám đốc Kim khéo ứng xử trong mọi việc nên có quan hệ tốt với mọi người."
   },
   "고맙다": {
     "사장은 자신을 믿고 열심히 일하는 직원들이 고마웠다.": "Giám đốc biết ơn những nhân viên đã tin tưởng mình và chăm chỉ làm việc."
@@ -260,9 +230,6 @@
   "어리다": {
     "내 동생은 아직 어려서 학교에 다니지 않는다.": "Em tôi còn nhỏ nên chưa đi học."
   },
-  "남성": {
-    "대부분의 세상 사람은 남성 아니면 여성으로 구분할 수 있다.": "Phần lớn mọi người trên thế giới có thể được xếp vào nhóm nam hoặc nữ."
-  },
   "우리": {
     "얘들아, 올여름에는 우리 다 함께 여행 가자.": "Các bạn ơi, hè này chúng mình cùng đi du lịch nhé."
   },
@@ -305,9 +272,6 @@
   "초등학교": {
     "초등학교 1학년 국어 시간에는 글자 만들기, 낱말 쓰기 등을 배운다.": "Trong giờ tiếng Hàn lớp một, học sinh học cách ghép chữ, viết từ và những nội dung tương tự."
   },
-  "바로": {
-    "미술 수업 시간에는 선을 바로 긋는 연습부터 했다.": "Trong giờ mỹ thuật, chúng tôi bắt đầu bằng việc tập kẻ đường thẳng."
-  },
   "단어": {
     "이 문장은 몇 개의 단어로 이루어져 있을까요?": "Câu này được tạo thành từ bao nhiêu từ nhỉ?"
   },
@@ -337,9 +301,6 @@
   },
   "울다": {
     "어린아이는 뛰어가다가 넘어지자 울기 시작했다.": "Đứa bé đang chạy thì ngã và òa khóc."
-  },
-  "층": {
-    "이 종이는 얇은 비닐 층이 입혀져 있어 물에 잘 젖지 않는다.": "Tờ giấy này phủ một lớp nhựa mỏng nên khó bị thấm nước."
   },
   "식탁": {
     "나는 어머니가 저녁 식탁을 차리시는 것을 옆에서 거들었다.": "Tôi phụ mẹ dọn bàn ăn tối."
@@ -410,14 +371,8 @@
   "사이": {
     "닫히는 지하철 문 사이로 달려들어 급히 탔더니 문틈에 옷이 끼어 버렸다.": "Tôi vội lao qua cửa tàu điện ngầm sắp đóng nên quần áo mắc vào khe cửa."
   },
-  "한번": {
-    "너 말 한번 잘했다.": "Cậu nói câu đó hay đấy."
-  },
   "얼마": {
     "이 가방 얼마예요?": "Chiếc túi này giá bao nhiêu ạ?"
-  },
-  "잠시": {
-    "남편은 잦은 출장으로 집에 없기 때문에 얼굴을 볼 수 있는 것도 잠시뿐이다.": "Chồng tôi thường đi công tác vắng nhà nên tôi chỉ được gặp anh ấy chốc lát."
   },
   "어깨": {
     "남편은 어깨가 넓고 딱 벌어져서 정장을 입으면 참 멋있다.": "Chồng tôi có đôi vai rộng và ngang nên mặc com lê trông rất đẹp."
@@ -458,9 +413,6 @@
   "달력": {
     "민준은 달력을 보면서 어머니의 음력 생신이 언제인지 계산하였다.": "Minjun nhìn lịch để tính xem sinh nhật âm lịch của mẹ rơi vào ngày nào."
   },
-  "휴지": {
-    "회사가 망할 경우 그 회사의 주식은 휴지 조각으로 전락한다.": "Nếu công ty phá sản, cổ phiếu của công ty ấy sẽ trở thành giấy vụn."
-  },
   "번째": {
     "통장은 서랍장 세 번째 서랍에 들어 있다.": "Sổ ngân hàng nằm trong ngăn kéo thứ ba của tủ."
   },
@@ -470,14 +422,8 @@
   "그": {
     "그는 그녀가 두고 간 손수건을 손에 꼭 쥐었다.": "Anh nắm chặt trong tay chiếc khăn mùi soa cô bỏ quên."
   },
-  "없다": {
-    "나는 신은 없다고 믿는 무신론자이다.": "Tôi là người vô thần, tôi tin rằng không có thần linh."
-  },
   "아니다": {
     "이 조각은 내가 만든 작품이 아니었다.": "Tác phẩm điêu khắc này không phải do tôi làm."
-  },
-  "일": {
-    "나는 일을 마치고 열두 시가 다 되서야 집에 왔다.": "Tôi làm việc xong, mãi gần mười hai giờ mới về đến nhà."
   },
   "씨": {
     "사무실로 찾아가 보았지만 김지수 씨는 자리에 없었다.": "Tôi đã đến văn phòng tìm nhưng cô Kim Jisu không có ở chỗ làm."
@@ -487,9 +433,6 @@
   },
   "말다": {
     "우리 그런 복잡한 일은 생각을 말자.": "Chúng ta đừng nghĩ đến chuyện phức tạp như thế nữa."
-  },
-  "내다": {
-    "건축가는 햇볕이 잘 들도록 남향으로 창문을 내었다.": "Kiến trúc sư bố trí cửa sổ hướng nam để đón được nhiều ánh nắng."
   },
   "못": {
     "김 대리는 아예 술을 못 마셔서 회식 때에 콜라만 마신다.": "Anh Kim hoàn toàn không uống được rượu nên trong các buổi liên hoan công ty chỉ uống coca."
@@ -505,9 +448,6 @@
   },
   "옛날": {
     "지수는 할머니가 해 주시는 옛날 이야기 듣는 것을 좋아한다.": "Jisu thích nghe bà kể chuyện ngày xưa."
-  },
-  "담배": {
-    "여름이 되면 농부들은 담배의 잎을 따서 말리기 시작한다.": "Đến mùa hè, nông dân bắt đầu hái lá thuốc lá đem phơi."
   },
   "언제나": {
     "나는 점심 식사를 하고 나서 언제나 커피를 마신다.": "Tôi luôn uống cà phê sau bữa trưa."
@@ -533,9 +473,6 @@
   "팔": {
     "아기는 엄마의 팔을 베고 새근새근 잠들어 있다.": "Em bé gối đầu lên cánh tay mẹ, ngủ ngon và thở đều."
   },
-  "손가락": {
-    "목격자는 손가락으로 범인을 지목했다.": "Nhân chứng chỉ tay xác định thủ phạm."
-  },
   "병": {
     "지수가 제 발로 걸어서 산책하러 나온 것을 보니 병이 다 나은 모양이다.": "Thấy Jisu tự đi bộ ra ngoài dạo, có vẻ cô ấy đã khỏi bệnh."
   },
@@ -559,9 +496,6 @@
   },
   "춤": {
     "인기 가수의 노래와 춤이 유행하고 있다.": "Bài hát và điệu nhảy của ca sĩ nổi tiếng ấy đang thịnh hành."
-  },
-  "예술": {
-    "북한의 예술에 대해 배우는 수업 시간에 학생들은 북한의 기예에 대해 배웠다.": "Trong giờ tìm hiểu nghệ thuật Triều Tiên, học sinh được học về các kỹ nghệ biểu diễn của nước này."
   },
   "소설": {
     "역사 소설은 실제 역사와 다른 점이 많다.": "Tiểu thuyết lịch sử có nhiều điểm khác với lịch sử thực tế."
@@ -617,14 +551,8 @@
   "아기": {
     "아기가 울자 아기 엄마가 아기에게 젖병을 물렸다.": "Khi em bé khóc, mẹ cho bé ngậm bình sữa."
   },
-  "아저씨": {
-    "나는 얼마 전 큰아버지의 장례식에서 오촌 아저씨를 처음 뵈었다.": "Cách đây không lâu, ở đám tang bác trai, tôi lần đầu gặp một người chú họ thuộc hàng anh em họ của bố mẹ."
-  },
   "올라가다": {
     "산 위에 올라가니 강 건너 멀리까지 눈에 보였다.": "Lên đến đỉnh núi, tôi có thể nhìn thấy cả những nơi xa bên kia sông."
-  },
-  "괜찮다": {
-    "그는 조금 뚱뚱하긴 하지만 정말 괜찮은 남자다.": "Anh ấy hơi béo một chút nhưng thực sự là một người đàn ông rất tốt."
   },
   "내려오다": {
     "개미 한 마리가 나무 위에서 아래로 내려오고 있다.": "Một con kiến đang bò từ trên cây xuống."
@@ -649,9 +577,6 @@
   },
   "칫솔": {
     "나는 이를 닦으려고 칫솔과 치약을 들고 화장실로 갔다.": "Tôi cầm bàn chải và kem đánh răng vào nhà vệ sinh để đánh răng."
-  },
-  "글": {
-    "전사한 군인들을 기리는 추모 글의 내용이 무척 슬펐다.": "Bài tưởng niệm những người lính đã hy sinh có nội dung rất buồn."
   },
   "지방": {
     "서울 지방에 폭우가 쏟아져 도시 일대가 물에 잠기는 등 큰 피해를 입었다.": "Mưa lớn trút xuống khu vực Seoul gây thiệt hại nặng, nhiều nơi trong thành phố bị ngập."
@@ -782,17 +707,11 @@
   "공장": {
     "이 공장에서 생산된 물건은 철도를 따라 전국 각지로 흩어지게 된다.": "Hàng sản xuất ở nhà máy này được vận chuyển bằng đường sắt đến khắp nơi trong nước."
   },
-  "다": {
-    "이것이 지금 내가 가진 돈의 다이다.": "Đây là tất cả số tiền tôi hiện có."
-  },
   "가지다": {
     "내가 가진 돈이라고는 천 원이 전부였다.": "Tất cả số tiền tôi có chỉ là một nghìn won."
   },
   "모든": {
     "나는 내가 알고 있는 모든 지식을 남김없이 아이들에게 가르쳐 주고 싶었다.": "Tôi muốn truyền lại cho bọn trẻ toàn bộ kiến thức mình biết."
-  },
-  "필요": {
-    "이 프로젝트는 최소 일 년의 작업 기간을 필요로 한다.": "Dự án này cần ít nhất một năm để thực hiện."
   },
   "신문": {
     "그가 투고한 논설이 오늘 신문에 실렸다.": "Bài bình luận anh ấy gửi đã được đăng trên báo hôm nay."
@@ -815,14 +734,8 @@
   "마을": {
     "우리 마을은 웬만한 지도에는 표시도 되지 않는 작은 마을이다.": "Làng tôi nhỏ đến mức hầu hết bản đồ đều không ghi tên."
   },
-  "거": {
-    "새 거.": "Cái mới."
-  },
   "뭐": {
     "방금 뭐라고 했어?": "Bạn vừa nói gì vậy?"
-  },
-  "나라": {
-    "국경 지역에는 나라를 잃고 떠도는 난민들이 모여들었다.": "Những người tị nạn mất nước, phải sống lưu lạc đã đổ về vùng biên giới."
   },
   "곧": {
     "곧 회의를 시작할 테니 모두 자리에 앉아 주십시오.": "Sắp bắt đầu cuộc họp, xin mọi người ngồi vào chỗ."
@@ -844,9 +757,6 @@
   },
   "걸어가다": {
     "다리가 아파서 더 이상은 못 걸어가겠어요.": "Tôi đau chân nên không thể đi bộ tiếp nữa."
-  },
-  "아니요": {
-    "승규야, 숙제는 다 했니?": "Seunggyu à, con làm xong hết bài tập chưa?"
   },
   "운전": {
     "운전 중에는 안전을 위해 전화 통화를 자제해야 한다.": "Để bảo đảm an toàn, nên hạn chế nói chuyện điện thoại khi lái xe."
@@ -941,9 +851,6 @@
   "한": {
     "나는 그녀에게 장미꽃 한 송이를 주었다.": "Tôi tặng cô ấy một bông hồng."
   },
-  "그렇다": {
-    "지수는 가만히 있어도 그렇고 숨 쉴 때도 그렇고 가슴이 아프다고 했다.": "Jisu bảo rằng dù ngồi yên hay hít thở thì ngực cô ấy đều đau."
-  },
   "또": {
     "저번에 떨어졌던 단추가 또 떨어졌다.": "Chiếc cúc lần trước bị tuột giờ lại rơi ra."
   },
@@ -974,9 +881,6 @@
   "어떤": {
     "모든 사람들이 그가 어떤 모습을 하고 나타날지 모두 궁금해 했다.": "Mọi người đều tò mò muốn biết anh ấy sẽ xuất hiện với dáng vẻ thế nào."
   },
-  "잘": {
-    "선생님은 마음을 잘 써야 복을 받는다고 강조해 말씀하셨다.": "Thầy nhấn mạnh rằng sống tử tế thì sẽ được hưởng phúc."
-  },
   "원": {
     "승규는 용돈으로 매주 삼만 원씩 받는다.": "Seunggyu được cho ba mươi nghìn won tiền tiêu vặt mỗi tuần."
   },
@@ -995,9 +899,6 @@
   "이런": {
     "이틀 동안 잠을 못 잤는데 이런 상태로 운전해도 될까?": "Hai ngày rồi tôi chưa ngủ, trong tình trạng này tôi lái xe có được không nhỉ?"
   },
-  "개": {
-    "나는 어제 친구의 사나운 개한테 물려서 손에서 피가 났다.": "Hôm qua tôi bị con chó dữ của bạn cắn, tay chảy máu."
-  },
   "뒤": {
     "제 뒤로 줄을 서세요.": "Xin hãy xếp hàng phía sau tôi."
   },
@@ -1012,9 +913,6 @@
   },
   "이렇다": {
     "음식이 보기엔 이렇지만 맛은 정말 괜찮아요.": "Món này trông vậy thôi chứ ăn thật sự khá ngon."
-  },
-  "누구": {
-    "당신은 누구이기에 내 집 근처에서 어슬렁대는 거요?": "Ông là ai mà cứ lảng vảng quanh nhà tôi vậy?"
   },
   "곳": {
     "나는 경치가 좋은 곳에 가면 항상 사진을 찍는다.": "Mỗi khi đến nơi có phong cảnh đẹp, tôi đều chụp ảnh."
@@ -1034,9 +932,6 @@
   "무엇": {
     "저 사람 이름은 무엇입니까?": "Người kia tên gì ạ?"
   },
-  "번": {
-    "우리는 선반 위에 놓인 둘째 번 물건을 사기로 했다.": "Chúng tôi quyết định mua món đồ thứ hai trên kệ."
-  },
   "그거": {
     "선생님은 내 만화책을 가리키며 \"그게 뭐야?\"라고 물으셨다.": "Thầy chỉ vào cuốn truyện tranh của tôi và hỏi: “Đó là cái gì?”"
   },
@@ -1048,9 +943,6 @@
   },
   "뜻": {
     "김 부장은 회장의 결정에 따르겠다는 뜻을 밝혔다.": "Trưởng phòng Kim bày tỏ ý định tuân theo quyết định của chủ tịch."
-  },
-  "바라보다": {
-    "죽은 아들의 사진을 바라보는 아버지의 눈에 눈물이 고였다.": "Nước mắt đọng lại trong mắt người cha khi ông nhìn ảnh con trai đã mất."
   },
   "믿다": {
     "나는 동생의 말이 사실이라고 믿었다.": "Tôi tin lời em tôi nói là thật."
@@ -1097,17 +989,8 @@
   "이것": {
     "이것은 책상입니다.": "Đây là cái bàn học."
   },
-  "몇": {
-    "학교 운동장에서는 아이들 몇이 뛰어놀고 있었다.": "Mấy đứa trẻ đang chạy nhảy trên sân trường."
-  },
-  "그때": {
-    "화가 나서 동생을 때리려고 하는데 그때에 아버지가 들어오셔서 그만두었다.": "Tôi giận đến mức định đánh em, đúng lúc ấy bố đi vào nên tôi dừng lại."
-  },
   "시": {
     "예산이 부족해지자 시에서는 시 소유의 땅을 팔기로 했다.": "Khi ngân sách thiếu hụt, chính quyền thành phố quyết định bán đất thuộc sở hữu của mình."
-  },
-  "죽다": {
-    "집에서 키우던 강아지가 병으로 죽자 동생은 강아지를 뒷산에 묻었다.": "Khi chú chó nuôi trong nhà chết vì bệnh, em tôi chôn nó trên ngọn đồi phía sau."
   },
   "쪽": {
     "민준이는 바다 쪽을 향해 걸었다.": "Minjun đi về phía biển."
@@ -1118,23 +1001,11 @@
   "가운데": {
     "어머니는 밥상 가운데에 찌개를 올려 놓으셨다.": "Mẹ đặt món canh hầm vào giữa bàn ăn."
   },
-  "먼저": {
-    "지수는 먼저의 면접에서 실패했던 것을 교훈 삼아 다음 면접을 대비하고 있다.": "Jisu rút kinh nghiệm từ lần phỏng vấn thất bại trước và đang chuẩn bị cho lần tiếp theo."
-  },
-  "다니다": {
-    "언니는 머리를 할 때면 늘 자주 가던 미용실에만 다녔다.": "Mỗi khi làm tóc, chị tôi chỉ đến tiệm quen."
-  },
   "이거": {
     "나한테 줄 것이 정말 이게 다입니까?": "Bạn thực sự chỉ có chừng này để đưa cho tôi thôi sao?"
   },
-  "그래": {
-    "유민아, 밥 먹으러 가자.": "Yumin à, đi ăn cơm thôi."
-  },
   "끝": {
     "회의가 점점 길어져 끝이 나지 않는다.": "Cuộc họp cứ kéo dài mãi mà chưa kết thúc."
-  },
-  "치다": {
-    "김 과장은 화가 나서 주먹으로 책상을 쳤다.": "Trưởng nhóm Kim tức giận đấm tay xuống bàn."
   },
   "낮": {
     "여름은 낮이 길고 밤이 짧은 계절이다.": "Mùa hè là mùa ngày dài, đêm ngắn."
@@ -1163,9 +1034,6 @@
   "지난달": {
     "김 대리의 사월 영업 실적은 지난달에 비해 떨어졌다.": "Kết quả kinh doanh tháng Tư của anh Kim giảm so với tháng trước."
   },
-  "둘째": {
-    "오늘 아침부터 커피를 둘째 마신다.": "Đây là cốc cà phê thứ hai tôi uống từ sáng nay."
-  },
   "일월": {
     "나는 일월 일 일 새해를 맞아 마음가짐을 새롭게 했다.": "Ngày mùng một tháng Một, tôi đón năm mới với một tâm thế mới."
   },
@@ -1180,9 +1048,6 @@
   },
   "십일월": {
     "지수의 생일은 십일월 십오 일이다.": "Sinh nhật của Jisu là ngày mười lăm tháng Mười Một."
-  },
-  "셋째": {
-    "지수가 오늘 먹은 아이스크림만 해도 이것으로 셋째이다.": "Tính cả chiếc này thì hôm nay Jisu đã ăn ba chiếc kem rồi."
   },
   "갈비": {
     "갈비는 손으로 들고 먹어야 제맛이 난다.": "Sườn phải cầm tay ăn mới thấy hết vị ngon."
@@ -1241,9 +1106,6 @@
   "갖다": {
     "나는 지금 아까 도서관에서 주운 책을 갖고 있다.": "Tôi đang giữ cuốn sách lúc nãy nhặt được ở thư viện."
   },
-  "풀다": {
-    "김 형사는 밥을 먹을 동안에 죄인들의 수갑을 잠시 풀어 주었다.": "Thám tử Kim tạm tháo còng tay cho các phạm nhân trong lúc họ ăn cơm."
-  },
   "기자": {
     "사건의 취재를 끝낸 기자는 신문사로 돌아와 기사를 작성하였다.": "Sau khi lấy tin về vụ việc, phóng viên trở về tòa soạn viết bài."
   },
@@ -1271,12 +1133,6 @@
   "아래": {
     "한 가수가 아름다운 조명 아래에 서서 노래를 부르고 있었다.": "Một ca sĩ đang đứng hát dưới ánh đèn đẹp mắt."
   },
-  "새": {
-    "사냥꾼은 산속에서 총으로 새를 잡고 있다.": "Người thợ săn đang săn chim trong núi bằng súng."
-  },
-  "돌아가다": {
-    "바람이 불자 창가에 세워 둔 바람개비가 돌아가기 시작했다.": "Khi gió nổi lên, chiếc chong chóng đặt bên cửa sổ bắt đầu quay."
-  },
   "도착": {
     "오후 네 시쯤 도착 예정인 비행기는 한 편밖에 없었다.": "Chỉ có một chuyến bay dự kiến đến vào khoảng bốn giờ chiều."
   },
@@ -1301,9 +1157,6 @@
   "지내다": {
     "그녀와 떨어져 지내는 시간은 나에게는 언제나 외롭고 쓸쓸했다.": "Những lúc phải sống xa cô ấy, tôi luôn cảm thấy cô đơn và trống trải."
   },
-  "참": {
-    "어머니는 내가 시험에 또 떨어졌다는 소식을 듣고 참 많이 우셨다.": "Mẹ đã khóc rất nhiều khi nghe tin tôi lại trượt kỳ thi."
-  },
   "이곳": {
     "이곳이 바로 내가 태어나고 자란 고향이다.": "Đây chính là quê hương nơi tôi sinh ra và lớn lên."
   },
@@ -1324,9 +1177,6 @@
   },
   "마치다": {
     "나는 수업을 마치자마자 서둘러 집으로 돌아갔다.": "Vừa học xong, tôi vội vã trở về nhà."
-  },
-  "아니": {
-    "이거 네 책이야?": "Đây là sách của bạn à?"
   },
   "팀": {
     "회사 전체 내에서 우리 팀에서 낸 실적이 가장 좋았다.": "Trong toàn công ty, nhóm chúng tôi có thành tích tốt nhất."
@@ -1508,9 +1358,6 @@
   "삼": {
     "일에 이를 더하면 삼이 된다.": "Một cộng hai bằng ba."
   },
-  "넷째": {
-    "우리 셋은 배가 고파서 음식을 넷째 주문했다.": "Vì đói nên ba người chúng tôi đã gọi đồ ăn đến lần thứ tư."
-  },
   "태권도": {
     "외국에서도 태권도를 배우는 사람들이 꾸준히 늘고 있다.": "Số người học taekwondo ở nước ngoài cũng ngày càng tăng đều."
   },
@@ -1546,9 +1393,6 @@
   },
   "칠": {
     "칠에서 이를 빼면 오이다.": "Bảy trừ hai bằng năm."
-  },
-  "다섯째": {
-    "이번 주 들어서만 점심으로 라면을 다섯째 먹는다.": "Chỉ riêng tuần này, đây đã là lần thứ năm tôi ăn mì gói vào bữa trưa."
   },
   "육": {
     "육 빼기 오는 일.": "Sáu trừ năm bằng một."
@@ -1604,9 +1448,6 @@
   "정도": {
     "선생님은 이번 기말 고사에 전교 일 등도 풀지 못할 정도로 어려운 문제를 출제했다.": "Trong kỳ thi cuối kỳ này, thầy ra một câu khó đến mức cả học sinh đứng đầu trường cũng không giải được."
   },
-  "사실": {
-    "나는 그가 잡힌 사실을 확인하기 위해 경찰서에 전화를 걸었다.": "Tôi gọi điện đến đồn cảnh sát để xác nhận anh ấy đã bị bắt."
-  },
   "세계": {
     "그는 세계 일곱 개 대륙의 가장 높은 산을 등정하기로 결심을 했다.": "Anh quyết tâm chinh phục ngọn núi cao nhất trên mỗi châu lục trong bảy châu lục."
   },
@@ -1655,9 +1496,6 @@
   "맞다": {
     "이 문제에 맞는 답을 쓰시오.": "Hãy viết đáp án đúng cho câu hỏi này."
   },
-  "세우다": {
-    "한 친구가 술에 취해 넘어진 승규를 부축해 세웠다.": "Một người bạn đỡ Seunggyu đứng dậy sau khi cậu ấy say rượu và bị ngã."
-  },
   "열리다": {
     "자물쇠에 열쇠를 넣고 돌렸더니 자물쇠가 덜커덕 열렸다.": "Tôi tra chìa vào ổ rồi xoay, ổ khóa bật mở đánh cạch."
   },
@@ -1682,17 +1520,8 @@
   "방향": {
     "아이는 집과는 정반대 방향으로 뛰어갔다.": "Đứa trẻ chạy về hướng hoàn toàn ngược với hướng về nhà."
   },
-  "대회": {
-    "노동자의 날을 맞아 전국 노동자 대회가 열렸다.": "Nhân Ngày Lao động, một cuộc tập hợp công nhân toàn quốc đã diễn ra."
-  },
   "노력": {
     "그가 지금의 자리에 오르게 된 것은 모두 피나는 노력의 결과였다.": "Vị trí anh ấy đạt được ngày hôm nay hoàn toàn là kết quả của những nỗ lực gian khổ."
-  },
-  "동시": {
-    "이번처럼 자살 사건이 동시에 여러 건 발생하는 경우는 드물다.": "Hiếm khi xảy ra nhiều vụ tự tử cùng lúc như lần này."
-  },
-  "강하다": {
-    "그는 상대편 선수의 강한 펀치를 맞고 그 자리에 쓰러졌다.": "Anh ấy trúng một cú đấm mạnh của đối thủ và ngã gục ngay tại chỗ."
   },
   "모이다": {
     "이 산은 돌들이 모여서 된 돌산이었다.": "Đây là một ngọn núi đá hình thành từ nhiều tảng đá tụ lại."
@@ -1709,9 +1538,6 @@
   "붙이다": {
     "민준은 오늘 이마에 반창고를 붙이고 학교에 왔다.": "Hôm nay Minjun đến trường với một miếng băng cá nhân trên trán."
   },
-  "빠지다": {
-    "한 사내가 강물에 빠져 허우적거리고 있었다.": "Một người đàn ông rơi xuống sông và đang vùng vẫy."
-  },
   "붙다": {
     "그들은 게시판에 붙은 새로운 직원을 구한다는 안내문을 보았다.": "Họ thấy một thông báo tuyển nhân viên mới dán trên bảng tin."
   },
@@ -1723,9 +1549,6 @@
   },
   "심하다": {
     "동생은 기침과 고열에 콧물까지 흘리며 감기를 심하게 앓았다.": "Em tôi bị cảm nặng, vừa ho, sốt cao, lại còn sổ mũi."
-  },
-  "얘기": {
-    "이 책은 세계의 전쟁 얘기를 상세히 다루고 있다.": "Cuốn sách này trình bày chi tiết về các cuộc chiến tranh trên thế giới."
   },
   "걸다": {
     "나는 옷걸이에 외투를 걸었다.": "Tôi treo áo khoác lên móc áo."
@@ -1754,14 +1577,8 @@
   "잡지": {
     "월간 잡지에 유명 가수의 가족 이야기가 실렸다.": "Câu chuyện gia đình của một ca sĩ nổi tiếng đã được đăng trên tạp chí hằng tháng."
   },
-  "비디오": {
-    "그 가수는 노래를 못 하지만 얼굴이 예쁘고 춤을 잘 춰서 비디오에 강하다.": "Ca sĩ đó hát không hay nhưng gương mặt xinh xắn và nhảy giỏi nên rất ăn hình khi quay video."
-  },
   "가수": {
     "사회자의 소개에 이어 유명 가수가 나와 노래를 불렀다.": "Sau lời giới thiệu của người dẫn chương trình, một ca sĩ nổi tiếng bước ra hát."
-  },
-  "군인": {
-    "철조망 뒤편에는 총을 든 군인들이 보초를 서고 있었다.": "Phía sau hàng rào thép gai có những người lính cầm súng đứng gác."
   },
   "초대": {
     "동생은 친구의 생일잔치에 초대를 받아서 선물을 준비해 갔다.": "Em tôi được mời đến tiệc sinh nhật của bạn nên chuẩn bị quà mang theo."
@@ -1786,5 +1603,4448 @@
   },
   "도움": {
     "삼촌은 자존심이 강해서 누구에게 도움을 받는 것을 싫어한다.": "Chú tôi có lòng tự trọng cao nên không thích nhận sự giúp đỡ của người khác."
+  },
+  "요금": {
+    "택시 요금이 만 원이 나왔다.": "Tiền taxi hết mười nghìn won."
+  },
+  "서비스": {
+    "병원장은 환자에게 질 높은 의료 서비스를 제공하기 위해 최선을 다했다.": "Giám đốc bệnh viện đã nỗ lực hết sức để cung cấp dịch vụ y tế chất lượng cao cho bệnh nhân."
+  },
+  "통장": {
+    "나는 은행에서 적금 계좌를 개설하고 통장을 받아 왔다.": "Tôi mở một tài khoản tiết kiệm ở ngân hàng và nhận sổ tài khoản mang về."
+  },
+  "동네": {
+    "그는 저녁을 먹고 소화를 시키려고 동네를 산책했다.": "Ăn tối xong, anh ấy đi dạo quanh khu phố cho dễ tiêu."
+  },
+  "연락": {
+    "이후에 전달할 내용이 있으면 제게 연락을 주십시오.": "Nếu sau này có điều gì cần chuyển lời, xin hãy liên lạc với tôi."
+  },
+  "미안": {
+    "지수는 승규에게 거짓말을 한 것이 미안해서 사과의 편지를 써 보냈다.": "Thấy có lỗi vì đã nói dối Seunggyu, Jisu viết một lá thư xin lỗi gửi cho cậu ấy."
+  },
+  "자기": {
+    "수상자 발표를 듣고 지수는 자기 귀를 의심했다.": "Nghe công bố người đoạt giải, Jisu không tin vào tai mình."
+  },
+  "퇴근": {
+    "우리 회사는 연봉은 낮아도 퇴근이 이르다는 장점이 있다.": "Công ty chúng tôi tuy lương năm thấp nhưng có ưu điểm là được tan làm sớm."
+  },
+  "이전": {
+    "지금은 사막인 이곳도 이전에는 초원이었다고 전해진다.": "Tương truyền nơi giờ đây là sa mạc này trước kia từng là thảo nguyên."
+  },
+  "옛": {
+    "방학 때 할아버지가 사시던 옛 가옥을 방문하기로 했다.": "Kỳ nghỉ này chúng tôi quyết định đến thăm ngôi nhà xưa nơi ông nội từng sống."
+  },
+  "서두르다": {
+    "서두르지 말고 여기 앉아서 차분히 틀린 문제를 다시 풀어 보렴.": "Đừng vội, ngồi đây rồi bình tĩnh giải lại những câu sai nhé."
+  },
+  "관광": {
+    "관광을 위해 서울을 찾는 외국인이 점차 증가하고 있다.": "Số người nước ngoài đến Seoul tham quan đang dần tăng lên."
+  },
+  "교환": {
+    "경쟁사에 우리 측 기밀을 넘기면서 거액과 교환을 한 직원이 밝혀졌다.": "Người ta phát hiện ra một nhân viên đã đem bí mật của công ty chúng tôi đổi lấy một khoản tiền lớn từ đối thủ cạnh tranh."
+  },
+  "유리": {
+    "갑자기 날아온 야구공에 유리 창문이 쨍그랑 깨졌다.": "Một quả bóng chày bất ngờ bay tới làm cửa kính vỡ loảng xoảng."
+  },
+  "지난번": {
+    "내가 좋아하는 작가의 이번 신작은 지난번 작품들과는 분위기가 많이 달라졌다.": "Tác phẩm mới lần này của nhà văn tôi yêu thích có không khí khác hẳn những tác phẩm lần trước."
+  },
+  "출발": {
+    "달리기의 출발을 알리는 총 소리가 울려 퍼졌다.": "Tiếng súng báo hiệu xuất phát cuộc đua vang lên."
+  },
+  "연휴": {
+    "긴 연휴 기간이 시작되자 사람들은 모두 여행을 떠났다.": "Kỳ nghỉ dài vừa bắt đầu, mọi người đều đi du lịch."
+  },
+  "예약": {
+    "삼 일간의 제주도 여행을 앞두고 나는 여행사에 전화를 걸어 예약을 재확인했다.": "Trước chuyến du lịch Jeju ba ngày, tôi gọi điện cho công ty du lịch để xác nhận lại việc đặt chỗ."
+  },
+  "예매": {
+    "그는 여자 친구와 데이트를 하려고 주말에 볼 영화를 예매해 두었다.": "Anh ấy đã đặt trước vé xem phim cuối tuần để đi hẹn hò với bạn gái."
+  },
+  "도로": {
+    "지수는 자전거 전용 도로를 찾았지만 찾을 수 없었다.": "Jisu đã tìm đường dành riêng cho xe đạp nhưng không tìm thấy."
+  },
+  "전기": {
+    "갑자기 집 안에 전기가 나가 아버지는 급히 손전등을 찾으셨다.": "Trong nhà bỗng nhiên mất điện, bố vội đi tìm đèn pin."
+  },
+  "항공": {
+    "관제탑은 비행기의 이착륙에 관한 항공 업무를 담당하는 곳이다.": "Đài kiểm soát không lưu là nơi phụ trách công việc hàng không liên quan đến việc cất cánh và hạ cánh của máy bay."
+  },
+  "이사": {
+    "우리 가족은 내일 이사를 앞두고 짐을 꾸리기에 바빴다.": "Gia đình tôi bận rộn đóng gói đồ đạc vì ngày mai chuyển nhà."
+  },
+  "풍경": {
+    "전망대에서 내려다본 서울의 밤 풍경은 화려했다.": "Cảnh đêm Seoul nhìn từ đài quan sát thật lộng lẫy."
+  },
+  "관광객": {
+    "이 산은 경치가 빼어나서 언제나 관광객으로 북적인다.": "Ngọn núi này phong cảnh tuyệt đẹp nên lúc nào cũng đông nghịt khách du lịch."
+  },
+  "신혼여행": {
+    "지수는 나중에 결혼을 하면 유럽으로 신혼여행을 가고 싶다고 말했다.": "Jisu nói sau này khi kết hôn, cô ấy muốn đi hưởng tuần trăng mật ở châu Âu."
+  },
+  "여행사": {
+    "나는 여행사를 방문해서 상담을 받고 유럽 여행 계획을 짰다.": "Tôi đến công ty du lịch để được tư vấn và lên kế hoạch du lịch châu Âu."
+  },
+  "해외여행": {
+    "부모님께서는 일본으로 해외여행을 가셨다.": "Bố mẹ tôi đã đi du lịch nước ngoài ở Nhật Bản."
+  },
+  "주문": {
+    "그 중식 식당은 음식이 맛있다고 소문이 나서 항상 배달 주문이 많다.": "Quán ăn Trung Hoa đó nổi tiếng là đồ ăn ngon nên lúc nào cũng có nhiều đơn đặt giao hàng."
+  },
+  "피곤": {
+    "나는 피곤에 못 이겨 깜빡 잠이 들었다.": "Không chịu nổi mệt mỏi, tôi ngủ thiếp đi lúc nào không hay."
+  },
+  "대신": {
+    "아버지께서 돌아가신 뒤로는 형이 나에게 아버지 대신이었다.": "Từ khi bố mất, anh trai đã thay bố chăm lo cho tôi."
+  },
+  "전부": {
+    "음악은 내 삶의 전부였기 때문에 절대 포기할 수 없었다.": "Âm nhạc là tất cả cuộc đời tôi nên tôi tuyệt đối không thể từ bỏ."
+  },
+  "주일": {
+    "저번 주일은 공휴일이 껴서 삼 일이나 쉬었다.": "Tuần trước có ngày lễ nên tôi được nghỉ tận ba ngày."
+  },
+  "포장": {
+    "승규의 선물은 겉 포장은 화려했지만 내용은 보잘것없었다.": "Món quà của Seunggyu được gói bên ngoài rất cầu kỳ nhưng bên trong chẳng có gì đáng giá."
+  },
+  "선택": {
+    "학생들은 원하는 수업을 들을 수 있는 선택의 자유가 있다.": "Học sinh được tự do lựa chọn những môn học mình muốn."
+  },
+  "공짜": {
+    "나는 선배에게 공짜로 점심을 얻어먹어 돈을 아꼈다.": "Tôi được đàn anh mời bữa trưa miễn phí nên tiết kiệm được tiền."
+  },
+  "배달": {
+    "그 직원은 지금 배달을 나가고 없다.": "Nhân viên đó hiện đang đi giao hàng nên không có ở đây."
+  },
+  "저금": {
+    "나는 목돈을 마련하기 위해서 월급이 들어오는 대로 저금을 했다.": "Để có một khoản tiền lớn, cứ nhận lương là tôi gửi tiết kiệm ngay."
+  },
+  "환전": {
+    "나는 달러가 너무 올라서 환전을 포기했다.": "Đồng đô la tăng giá quá nên tôi thôi không đổi tiền nữa."
+  },
+  "신청": {
+    "이번 마라톤 대회 참가 신청은 이번 주말까지 받습니다.": "Việc đăng ký tham gia cuộc thi marathon lần này nhận đến hết cuối tuần này."
+  },
+  "인터넷": {
+    "나는 인터넷으로 버스 노선과 시간표를 알아보았다.": "Tôi tra tuyến xe buýt và lịch chạy trên mạng internet."
+  },
+  "센터": {
+    "10번 선수가 센터에서 크게 넘어졌다.": "Cầu thủ số 10 đã ngã mạnh ở khu vực giữa sân."
+  },
+  "사이즈": {
+    "다이어트에 성공한 우리 언니는 매우 작은 사이즈의 바지도 입을 수 있게 되었다.": "Chị tôi giảm cân thành công nên giờ có thể mặc cả quần cỡ rất nhỏ."
+  },
+  "택배": {
+    "인터넷으로 주문한 상품이 삼 일만에 택배로 도착하였다.": "Món hàng đặt mua trên mạng đã được giao tận nơi chỉ sau ba ngày."
+  },
+  "상품": {
+    "우리 회사는 컴퓨터와 관련된 여러 가지 상품을 만들어 판다.": "Công ty chúng tôi sản xuất và bán nhiều loại sản phẩm liên quan đến máy tính."
+  },
+  "벌다": {
+    "언니는 생활비가 부족해 퇴근 후 부업으로 돈을 벌었다.": "Thiếu tiền sinh hoạt nên sau giờ làm chị tôi làm thêm để kiếm tiền."
+  },
+  "계산": {
+    "지수는 어릴 때부터 숫자에 강해 계산을 잘했다.": "Từ nhỏ Jisu đã giỏi các con số nên tính toán rất giỏi."
+  },
+  "화장품": {
+    "지수가 바른 화장품은 색이 지수의 얼굴에 어울리지 않는다.": "Màu mỹ phẩm Jisu đánh không hợp với khuôn mặt cô ấy."
+  },
+  "취소": {
+    "삼촌은 음주 운전을 하다가 면허 취소를 당했다.": "Chú tôi lái xe khi say rượu nên đã bị tước bằng lái."
+  },
+  "편리": {
+    "백화점은 고객의 편리를 위해 사물함을 더 설치했다.": "Trung tâm thương mại đã lắp thêm tủ đựng đồ để tạo sự tiện lợi cho khách hàng."
+  },
+  "만약": {
+    "제가 만약에 부자가 된다면 가난한 사람을 도와주겠습니다.": "Nếu tôi trở thành người giàu có, tôi sẽ giúp đỡ người nghèo."
+  },
+  "이용": {
+    "나는 현금보다는 편리한 카드 이용을 더 선호한다.": "Tôi thích dùng thẻ tiện lợi hơn là dùng tiền mặt."
+  },
+  "대중": {
+    "거리에서 무료 공연이 시작되자마자 수많은 대중이 모여들었다.": "Buổi biểu diễn miễn phí trên phố vừa bắt đầu, đông đảo công chúng đã kéo đến."
+  },
+  "건너편": {
+    "이 강은 다리를 건너야만 건너편에 갈 수 있다.": "Muốn sang bờ bên kia con sông này thì phải đi qua cầu."
+  },
+  "반대": {
+    "이 문제는 방금 풀었던 문제를 반대로 생각해서 풀면 돼.": "Bài này chỉ cần nghĩ ngược lại với bài vừa giải là làm được."
+  },
+  "잘못": {
+    "승규는 자신이 아까 낮에 저지른 잘못을 이미 뉘우치고 있었다.": "Seunggyu đã hối hận về lỗi lầm mình gây ra lúc ban ngày."
+  },
+  "출퇴근": {
+    "매일 아침과 저녁으로 출퇴근 때가 되면 지하철에 사람이 많다.": "Mỗi sáng và tối, đến giờ đi làm và tan làm là tàu điện ngầm đông người."
+  },
+  "천만": {
+    "언뜻 봐도 승규보다 지수가 나은 점이 천만 가지는 있다.": "Thoạt nhìn cũng thấy Jisu hơn Seunggyu ở muôn vàn điểm."
+  },
+  "교통사고": {
+    "졸음으로 인한 교통사고의 발생률이 높아지고 있다.": "Tỷ lệ tai nạn giao thông do buồn ngủ đang ngày càng tăng."
+  },
+  "동전": {
+    "아이가 자판기의 음료수를 뽑아 먹으려고 투입구에 동전을 넣었다.": "Đứa trẻ bỏ đồng xu vào khe máy bán hàng tự động để mua nước uống."
+  },
+  "하숙비": {
+    "승규는 하숙비를 벌기 위해 아르바이트를 하고 있다.": "Seunggyu đang làm thêm để kiếm tiền trọ."
+  },
+  "임금": {
+    "회사는 근로자들에게 임금을 지급했다.": "Công ty đã trả lương cho người lao động."
+  },
+  "직원": {
+    "그녀는 학교를 졸업하고 백화점 직원으로 잠시 일했었다.": "Sau khi tốt nghiệp, cô ấy từng làm nhân viên ở trung tâm thương mại một thời gian."
+  },
+  "상자": {
+    "상자 안에는 온갖 장난감들이 가득 들어 있었다.": "Trong hộp chứa đầy đủ loại đồ chơi."
+  },
+  "목도리": {
+    "날씨가 추워져서 사람들이 목도리로 얼굴을 감싸고 다닌다.": "Trời trở lạnh nên mọi người quấn khăn che kín mặt khi ra đường."
+  },
+  "종업원": {
+    "나는 식당 종업원을 불러서 음식을 주문했다.": "Tôi gọi nhân viên quán ăn để gọi món."
+  },
+  "무게": {
+    "여기 있는 물건들의 무게는 총 2~3kg에 달한다.": "Tổng trọng lượng của những món đồ ở đây lên tới 2–3 kg."
+  },
+  "소포": {
+    "유민이는 우편배달부에게 받은 소포를 뜯어 보았다.": "Yumin mở bưu kiện nhận được từ người đưa thư ra xem."
+  },
+  "없이": {
+    "본인의 동의 없이 그 서류를 대신 발급받을 수 없습니다.": "Không có sự đồng ý của chính chủ thì không thể làm thủ tục cấp giấy tờ đó thay."
+  },
+  "업무": {
+    "아버지는 과중한 업무로 인해 쓰러지셨다.": "Bố tôi đã ngã quỵ vì công việc quá tải."
+  },
+  "미술관": {
+    "국립 미술관에서는 그 화가의 유작들을 전시하고 있다.": "Bảo tàng Mỹ thuật Quốc gia đang trưng bày những tác phẩm cuối đời của họa sĩ ấy."
+  },
+  "가요": {
+    "요즘 어린이들은 동요보다 가요를 더 즐겨 부른다.": "Trẻ em ngày nay thích hát nhạc đại chúng hơn đồng dao."
+  },
+  "이해": {
+    "그들은 이 운동의 목적이 정치적인 데에 있다고 이해를 했다.": "Họ hiểu rằng mục đích của phong trào này là nhằm vào chính trị."
+  },
+  "중앙": {
+    "아파트 중앙에 놀이터가 있어서 아이들이 모이기가 좋다.": "Giữa khu chung cư có sân chơi nên trẻ con dễ tụ tập."
+  },
+  "만화": {
+    "이 드라마는 신문에 십 년 가까이 연재되며 큰 인기를 끌었던 만화를 원작으로 하고 있다.": "Bộ phim truyền hình này được chuyển thể từ bộ truyện tranh từng đăng báo gần mười năm và rất được yêu thích."
+  },
+  "배우": {
+    "아름다움과 뛰어난 연기력을 모두 갖춘 배우들은 많은 팬을 몰고 다닌다.": "Những diễn viên vừa xinh đẹp vừa diễn xuất giỏi luôn có rất nhiều người hâm mộ."
+  },
+  "화가": {
+    "공원 입구에는 초상화를 그려 주는 화가들이 앉아 있었다.": "Ở lối vào công viên có các họa sĩ ngồi vẽ chân dung cho khách."
+  },
+  "음악가": {
+    "베토벤은 지금도 많은 사람들에게 사랑받는 세계적인 음악가이다.": "Beethoven là nhạc sĩ tầm cỡ thế giới, đến nay vẫn được rất nhiều người yêu mến."
+  },
+  "콘서트": {
+    "연말이 되면 각종 콘서트가 곳곳에서 열린다.": "Cứ cuối năm là khắp nơi tổ chức đủ loại buổi hòa nhạc."
+  },
+  "연극": {
+    "오늘 본 연극은 매우 감동적이었다.": "Vở kịch xem hôm nay rất cảm động."
+  },
+  "연예인": {
+    "요즘은 연예인이 되고 싶어 하는 학생들이 많다.": "Dạo này có nhiều học sinh muốn trở thành nghệ sĩ."
+  },
+  "영화배우": {
+    "최근 우리나라의 한 영화배우가 미국 영화계에 진출해 화제다.": "Gần đây, một diễn viên điện ảnh của nước tôi tiến vào làng điện ảnh Mỹ và đang gây chú ý."
+  },
+  "문학": {
+    "어릴 때부터 문학을 좋아했던 그는 지금 소설가가 되어 있다.": "Từ nhỏ đã yêu văn học, giờ anh ấy đã trở thành nhà văn."
+  },
+  "정문": {
+    "선생님은 소풍 가는 날 아침 아홉 시까지 학교 정문 앞에 아이들을 모이게 했다.": "Hôm đi dã ngoại, thầy giáo cho học sinh tập trung trước cổng chính của trường trước chín giờ sáng."
+  },
+  "입학": {
+    "지수는 입학 이후 졸업까지 늘 우수한 학생이었다.": "Từ khi nhập học đến lúc tốt nghiệp, Jisu luôn là học sinh xuất sắc."
+  },
+  "복습": {
+    "한 번 배운 것은 복습을 해야 오랫동안 기억에 남는다.": "Những gì đã học phải ôn tập thì mới nhớ được lâu."
+  },
+  "지각": {
+    "지각 대장 지수는 오늘도 수업에 늦어 선생님께 꾸중을 들었다.": "\"Vua đi muộn\" Jisu hôm nay lại đến lớp muộn và bị thầy mắng."
+  },
+  "예습": {
+    "예습이 습관이 된 아이들은 대개 학업 능력이 우수하다.": "Những đứa trẻ có thói quen học bài trước thường có năng lực học tập tốt."
+  },
+  "긴장": {
+    "관중들은 두 라이벌의 치열한 결승전 경기를 긴장 속에 관람하였다.": "Khán giả căng thẳng theo dõi trận chung kết quyết liệt giữa hai đối thủ."
+  },
+  "메일": {
+    "누나는 집에 오면 가장 먼저 컴퓨터를 켜고 메일을 확인해 본다.": "Chị tôi về đến nhà là việc đầu tiên bật máy tính kiểm tra thư điện tử."
+  },
+  "매주": {
+    "나는 매주 수요일마다 수영을 한다.": "Thứ Tư hằng tuần tôi đều đi bơi."
+  },
+  "발표": {
+    "승규는 시험이 끝나고 난 뒤부터 합격자 발표가 나기만을 기다렸다.": "Sau khi thi xong, Seunggyu chỉ mong chờ đến ngày công bố kết quả."
+  },
+  "숫자": {
+    "출입문에는 숫자 2가 적혀 있었다.": "Trên cửa ra vào có ghi số 2."
+  },
+  "정리": {
+    "지저분한 방을 본 언니가 나에게 정리를 시켰다.": "Thấy căn phòng bừa bộn, chị bắt tôi dọn dẹp."
+  },
+  "불편": {
+    "주차 공간의 부족으로 주민들의 불편이 이만저만이 아니다.": "Vì thiếu chỗ đỗ xe nên cư dân gặp bất tiện không nhỏ."
+  },
+  "방문": {
+    "유민은 열린 방문으로 얼굴을 빼꼼히 내밀었다.": "Yumin ló mặt qua cánh cửa phòng đang mở."
+  },
+  "거실": {
+    "거실에는 소파와 탁자가 놓여 있었다.": "Trong phòng khách có đặt ghế sofa và bàn."
+  },
+  "하숙집": {
+    "승규는 묵고 있던 하숙집에서 방세를 올려달라고 해서 이사를 갔다.": "Chủ nhà trọ đòi tăng tiền phòng nên Seunggyu đã chuyển đi."
+  },
+  "정원": {
+    "아버지는 분수도 만들고 곳곳에 꽃을 심어 정원을 꾸몄다.": "Bố làm đài phun nước và trồng hoa khắp nơi để trang trí khu vườn."
+  },
+  "목욕탕": {
+    "언니는 주말마다 근처의 동네 목욕탕에서 목욕을 하곤 했다.": "Cuối tuần nào chị tôi cũng đi tắm ở nhà tắm công cộng gần nhà."
+  },
+  "빌딩": {
+    "내가 사는 지역에는 회사가 많이 몰려 있어 대형 빌딩도 많고 사람도 많다.": "Khu tôi sống tập trung nhiều công ty nên có nhiều tòa nhà cao tầng lớn và rất đông người."
+  },
+  "옆집": {
+    "불길이 걷잡을 수 없이 커져서 옆집에까지 번져 버렸다.": "Ngọn lửa bùng lên không kiểm soát được và lan sang cả nhà bên cạnh."
+  },
+  "침실": {
+    "할아버지 침실에는 침대 대신에 요가 깔려 있다.": "Trong phòng ngủ của ông không có giường mà trải nệm dưới sàn."
+  },
+  "집안일": {
+    "어머니는 집안일을 일찍 끝내시고 꽃꽂이를 배우러 다니신다.": "Mẹ làm xong việc nhà sớm rồi đi học cắm hoa."
+  },
+  "이삿짐": {
+    "나는 이사 갈 새집으로 이삿짐을 미리 옮겨 놓았다.": "Tôi đã chuyển trước đồ đạc sang ngôi nhà mới sắp dọn đến."
+  },
+  "한옥": {
+    "이 한식당은 백 년도 더 된 한옥을 개조하여 만들었다.": "Nhà hàng Hàn Quốc này được cải tạo từ một ngôi nhà hanok hơn trăm năm tuổi."
+  },
+  "집들이": {
+    "신혼 살림살이를 차린 언니는 집들이를 위해 음식을 준비했다.": "Chị tôi mới ra ở riêng sau khi cưới nên đã chuẩn bị đồ ăn cho tiệc tân gia."
+  },
+  "새로": {
+    "그들은 허허벌판에 새로 집을 짓고 모여 살았다.": "Họ dựng nhà mới trên cánh đồng hoang và sống quần tụ với nhau."
+  },
+  "햇빛": {
+    "우리 집은 남향집이라서 햇빛이 잘 든다.": "Nhà tôi quay hướng nam nên đón nhiều ánh nắng."
+  },
+  "부탁": {
+    "민준이는 돈을 좀 빌려 달라는 승규의 부탁을 냉정하게 거절했다.": "Minjun lạnh lùng từ chối lời nhờ vay tiền của Seunggyu."
+  },
+  "출장": {
+    "아내는 출장을 가서 집을 비우는 일이 잦았다.": "Vợ tôi thường xuyên đi công tác vắng nhà."
+  },
+  "국수": {
+    "국수를 좋아하는 동생은 여름이면 냉면을 즐겨 먹는다.": "Em tôi thích mì nên mùa hè rất hay ăn mì lạnh."
+  },
+  "케이크": {
+    "나는 여자 친구에게 내가 직접 만든 생크림 케이크를 선물했다.": "Tôi tặng bạn gái chiếc bánh kem tươi do chính tay tôi làm."
+  },
+  "초대장": {
+    "지수는 친구들에게 생일 초대장을 돌렸다.": "Jisu gửi thiệp mời sinh nhật cho bạn bè."
+  },
+  "덕분": {
+    "우리 아이들이 밝고 건강하게 자라난 것은 지혜로운 아내 덕분이다.": "Các con tôi lớn lên vui vẻ, khỏe mạnh là nhờ người vợ khéo léo."
+  },
+  "표현": {
+    "그는 한국에 온 지 일 년이 넘었지만 한국어 표현이 아직까지 서투르다.": "Anh ấy đến Hàn Quốc đã hơn một năm nhưng cách diễn đạt tiếng Hàn vẫn còn vụng về."
+  },
+  "고민": {
+    "졸업을 앞둔 대학생들의 가장 큰 고민은 취업 문제이다.": "Nỗi lo lớn nhất của sinh viên sắp tốt nghiệp là chuyện tìm việc."
+  },
+  "칭찬": {
+    "민준이는 작은 일에도 최선을 다해서 선생님께 칭찬을 들었다.": "Minjun dốc hết sức ngay cả với việc nhỏ nên được thầy khen."
+  },
+  "축하": {
+    "우리 가족들이 내 졸업식에 와서 축하의 꽃다발을 건넸다.": "Gia đình tôi đến dự lễ tốt nghiệp và trao cho tôi bó hoa chúc mừng."
+  },
+  "자랑": {
+    "옆집 아들은 부모에게 효도하고, 공부도 잘해서 동네의 자랑이다.": "Cậu con trai nhà bên vừa hiếu thảo với bố mẹ lại học giỏi nên là niềm tự hào của cả khu phố."
+  },
+  "섭섭하다": {
+    "유민이는 오랜만에 만난 친구와 밥만 먹고 헤어지기가 섭섭했다.": "Lâu lắm mới gặp lại bạn mà chỉ ăn cơm xong đã phải chia tay, Yumin thấy hụt hẫng."
+  },
+  "거절": {
+    "나는 큰돈을 빌려 달라는 친한 친구의 부탁을 냉정하게 거절을 했다.": "Tôi lạnh lùng từ chối lời nhờ vay một khoản tiền lớn của người bạn thân."
+  },
+  "앞쪽": {
+    "학교 건물의 앞쪽에는 큰 운동장이 펼쳐져 있다.": "Phía trước tòa nhà của trường là một sân vận động rộng lớn."
+  },
+  "갈아타다": {
+    "지수는 경유지에서 다른 비행기로 갈아탔다.": "Jisu đổi sang chuyến bay khác ở điểm quá cảnh."
+  },
+  "이따가": {
+    "선생님께서 이따가 쉬는 시간에 교무실로 오라고 하셨다.": "Thầy bảo lát nữa đến giờ giải lao thì lên phòng giáo viên."
+  },
+  "연락처": {
+    "연락처를 알려 드릴 테니 필요하실 때 연락 주세요.": "Tôi sẽ cho anh thông tin liên lạc, khi nào cần anh cứ liên lạc nhé."
+  },
+  "데이트": {
+    "두 사람이 애용한 데이트 장소는 극장이었다.": "Nơi hẹn hò hai người hay lui tới là rạp chiếu phim."
+  },
+  "여행지": {
+    "동생은 처음 가 본 여행지에서 새로운 친구들을 사귀었다.": "Em tôi đã kết bạn mới ở điểm du lịch lần đầu đặt chân đến."
+  },
+  "변화": {
+    "컴퓨터의 발명은 사람들의 생활에 큰 변화를 가져왔다.": "Việc phát minh ra máy tính đã mang lại thay đổi lớn cho cuộc sống của con người."
+  },
+  "달라지다": {
+    "설악산은 계절마다 경치가 달라진다.": "Núi Seorak mỗi mùa lại mang một vẻ khác."
+  },
+  "최초": {
+    "교통사고를 최초로 목격하셨다고요? 그때 상황 좀 자세히 알려주시겠습니까?": "Anh là người đầu tiên chứng kiến vụ tai nạn giao thông à? Anh có thể kể chi tiết tình hình lúc đó được không?"
+  },
+  "기차표": {
+    "역에 도착한 지수는 기차표를 사자마자 바로 기차에 올라탔다.": "Đến ga, Jisu vừa mua vé tàu xong là lên tàu ngay."
+  },
+  "매표소": {
+    "전시회를 보러 간 지수는 표를 사기 위해 매표소에 갔다.": "Đi xem triển lãm, Jisu đến quầy bán vé để mua vé."
+  },
+  "입장권": {
+    "나는 입장권을 잃어버려서 경기장 안에 들어갈 수 없었다.": "Tôi làm mất vé vào cửa nên không thể vào sân vận động."
+  },
+  "내놓다": {
+    "어머니는 햇볕이 좋다며 화분을 모두 베란다에 내놓으셨다.": "Mẹ bảo trời nắng đẹp rồi đem hết chậu hoa ra ban công."
+  },
+  "완전히": {
+    "나는 드디어 그 일을 완전히 끝냈다.": "Cuối cùng tôi cũng đã hoàn thành trọn vẹn công việc đó."
+  },
+  "줄이다": {
+    "서론이 너무 긴 것 같으니 좀 줄여서 써 봐.": "Phần mở bài hình như dài quá, em viết ngắn lại một chút xem."
+  },
+  "알리다": {
+    "나는 집에 계시는 부모님께 오늘은 외박을 한다고 미리 알렸다.": "Tôi đã báo trước với bố mẹ ở nhà rằng tối nay tôi ngủ lại bên ngoài."
+  },
+  "치료": {
+    "나는 계속 배가 아파 병원에 가서 치료를 받았다.": "Bụng tôi đau mãi nên đã đến bệnh viện điều trị."
+  },
+  "화려하다": {
+    "나는 파티를 위해서 방 안을 화려한 장식으로 꾸며 놓았다.": "Tôi đã trang trí căn phòng thật lộng lẫy cho bữa tiệc."
+  },
+  "버릇": {
+    "승규는 긴장을 하면 다리를 떠는 버릇이 있다.": "Seunggyu có tật hễ căng thẳng là rung chân."
+  },
+  "신선하다": {
+    "그는 신선한 공기를 마시며 이른 새벽에 집을 나섰다.": "Anh ấy rời nhà từ sáng sớm, hít thở bầu không khí trong lành."
+  },
+  "봉투": {
+    "지수는 편지를 봉투에 넣었다.": "Jisu cho lá thư vào phong bì."
+  },
+  "감자": {
+    "나는 배가 고파서 삶은 감자 두 알을 간식으로 먹었다.": "Đói bụng nên tôi ăn hai củ khoai tây luộc làm bữa phụ."
+  },
+  "전화기": {
+    "낮잠을 자던 지수는 전화기가 울리는 소리에 잠에서 깼다.": "Đang ngủ trưa, Jisu tỉnh giấc vì tiếng chuông điện thoại."
+  },
+  "환영": {
+    "해외 유명 인사들이 한국을 방문하자 국민들은 열렬한 환영을 했다.": "Khi những nhân vật nổi tiếng nước ngoài đến thăm Hàn Quốc, người dân đã nhiệt liệt chào đón."
+  },
+  "치과": {
+    "단것을 좋아하는 동생은 이가 썩어서 치과에 갔다.": "Em tôi thích đồ ngọt nên bị sâu răng và đã phải đi nha sĩ."
+  },
+  "올리다": {
+    "정부가 매년 세금을 올려서 국민들로부터 비판을 받고 있다.": "Chính phủ đang bị người dân chỉ trích vì năm nào cũng tăng thuế."
+  },
+  "통화": {
+    "부모님과 떨어져 지내는 민준이는 자주 통화로 안부를 전한다.": "Sống xa bố mẹ, Minjun thường gọi điện hỏi thăm."
+  },
+  "무궁화": {
+    "마당에 흰 무궁화가 활짝 피었다.": "Ngoài sân, hoa mugunghwa trắng đã nở rộ."
+  },
+  "앨범": {
+    "지금도 앨범 속의 사진들을 가끔씩 보면 그 시절이 너무도 그립다.": "Đến giờ thỉnh thoảng xem lại những tấm ảnh trong album, tôi vẫn rất nhớ thời ấy."
+  },
+  "끼다": {
+    "나는 와인을 따른 뒤 코르크 마개를 다시 병에 꼈다.": "Rót rượu vang xong, tôi đậy nút bần vào chai trở lại."
+  },
+  "주머니": {
+    "나는 귤을 몇 개 집어 비닐 주머니에 넣었다.": "Tôi nhặt mấy quả quýt bỏ vào túi ni lông."
+  },
+  "팔리다": {
+    "그 그림은 좋은 평판을 받았을 뿐만 아니라 높은 가격에 팔렸다.": "Bức tranh ấy không chỉ được đánh giá cao mà còn bán được giá cao."
+  },
+  "매다": {
+    "나는 아이의 풀린 신발 끈을 매어 주었다.": "Tôi buộc lại dây giày bị tuột cho đứa bé."
+  },
+  "갈아입다": {
+    "퇴근 시간이 되자 공장 직원들은 입고 있던 작업복을 갈아입었다.": "Đến giờ tan ca, công nhân nhà máy thay bộ quần áo lao động đang mặc."
+  },
+  "속옷": {
+    "유민은 속옷은 손으로 직접 빨아 입는다.": "Yumin tự tay giặt đồ lót của mình."
+  },
+  "멋": {
+    "그 가수의 창법은 기교가 너무 많아 지나치게 멋을 부렸다는 느낌이 든다.": "Lối hát của ca sĩ ấy có quá nhiều kỹ thuật nên tạo cảm giác làm điệu quá mức."
+  },
+  "반지": {
+    "우리는 우정의 증표로 똑같은 모양의 반지를 나누어 꼈다.": "Chúng tôi đeo những chiếc nhẫn giống hệt nhau làm kỷ vật cho tình bạn."
+  },
+  "스웨터": {
+    "갑자기 날이 추워져서 두툼한 스웨터를 꺼내 입었다.": "Trời bỗng trở lạnh nên tôi lấy chiếc áo len dày ra mặc."
+  },
+  "블라우스": {
+    "실크 재질의 블라우스와 정장 치마를 입은 지수는 이제 어엿한 직장인처럼 보였다.": "Mặc áo sơ mi lụa với chân váy công sở, giờ trông Jisu đã ra dáng một người đi làm thực thụ."
+  },
+  "손수건": {
+    "그는 주머니에서 손수건을 꺼내 이마에 맺힌 땀을 닦았다.": "Anh ấy lấy khăn tay trong túi ra lau mồ hôi đọng trên trán."
+  },
+  "티셔츠": {
+    "선수들이 입고 있는 얇은 티셔츠는 금세 땀으로 젖었다.": "Chiếc áo phông mỏng các cầu thủ đang mặc chẳng mấy chốc đã ướt đẫm mồ hôi."
+  },
+  "원피스": {
+    "아이가 원피스를 벗으니 바로 수영복 차림이 됐다.": "Đứa bé vừa cởi chiếc váy liền ra là đã mặc sẵn đồ bơi bên trong."
+  },
+  "목걸이": {
+    "지수가 꽃으로 목걸이를 만들어서 엄마의 목에 걸어 주었다.": "Jisu kết hoa thành vòng cổ rồi đeo lên cổ mẹ."
+  },
+  "장갑": {
+    "동생에게 크리스마스 선물로 장갑과 목도리를 떠 주었다.": "Tôi đã đan găng tay và khăn quàng cổ tặng em làm quà Giáng sinh."
+  },
+  "세탁소": {
+    "유민이는 더러워진 옷을 세탁소에 맡겼다.": "Yumin mang quần áo bẩn gửi ở tiệm giặt là."
+  },
+  "지하도": {
+    "백화점은 지하도를 건너서 오른쪽으로 가면 있다.": "Đi qua đường hầm rồi rẽ phải là đến trung tâm thương mại."
+  },
+  "주차": {
+    "운전이 서툰 언니는 주차를 하는 데에 시간이 많이 걸린다.": "Chị tôi lái xe chưa thạo nên đỗ xe mất rất nhiều thời gian."
+  },
+  "교통비": {
+    "지수는 회사 출퇴근 교통비로 매월 십만 원이 든다.": "Mỗi tháng Jisu tốn một trăm nghìn won tiền đi lại để đi làm."
+  },
+  "안내문": {
+    "우리나라의 유적지에 가면 여러 언어로 된 안내문이 있다.": "Đến các di tích của nước tôi sẽ thấy có bảng hướng dẫn bằng nhiều thứ tiếng."
+  },
+  "야": {
+    "야, 정말 맛있다.": "Chà, ngon thật đấy."
+  },
+  "국제": {
+    "원자재 가격이 올라 상품의 국제 경쟁력이 떨어지면 수출이 어려워진다.": "Nếu giá nguyên liệu tăng khiến sức cạnh tranh quốc tế của hàng hóa giảm thì việc xuất khẩu sẽ gặp khó khăn."
+  },
+  "기르다": {
+    "나는 개와 고양이를 함께 기르고 있다.": "Tôi đang nuôi cả chó lẫn mèo."
+  },
+  "위치": {
+    "우리 팀은 캠핑 장소로 넓은 공원으로 위치를 잡았다.": "Đội chúng tôi chọn một công viên rộng làm địa điểm cắm trại."
+  },
+  "펴다": {
+    "나는 그가 건넨 쪽지를 펴 읽었다.": "Tôi mở mảnh giấy anh ấy đưa ra đọc."
+  },
+  "돌다": {
+    "무용수가 무대 위에서 두세 바퀴를 빙그르르 돌았다.": "Vũ công xoay tròn hai ba vòng trên sân khấu."
+  },
+  "갚다": {
+    "밀린 방세를 갚고 났더니 월급이 한 푼도 남지 않았다.": "Trả xong tiền phòng còn nợ thì lương của tôi chẳng còn lại đồng nào."
+  },
+  "아르바이트": {
+    "민준이는 학비를 벌기 위해 편의점에서 아르바이트를 한다.": "Minjun làm thêm ở cửa hàng tiện lợi để kiếm tiền học phí."
+  },
+  "꽃집": {
+    "그는 그녀를 만나러 가기 전에 꽃집에 들러 예쁜 꽃다발을 하나 샀다.": "Trước khi đi gặp cô ấy, anh ghé tiệm hoa mua một bó hoa thật đẹp."
+  },
+  "마트": {
+    "나는 마트 안을 돌며 여행갈 때 필요한 생필품들을 골랐다.": "Tôi đi một vòng siêu thị chọn những nhu yếu phẩm cần cho chuyến du lịch."
+  },
+  "발전": {
+    "현대 의학의 눈부신 발전은 인간 수명의 연장을 가져왔다.": "Sự phát triển vượt bậc của y học hiện đại đã giúp kéo dài tuổi thọ con người."
+  },
+  "재산": {
+    "그는 자기 재산을 다 털어 학교를 세웠다.": "Anh ấy đã dốc hết tài sản của mình để xây trường học."
+  },
+  "노동자": {
+    "열심히 일하는 노동자들이 회사의 발전을 이루었습니다.": "Chính những người lao động chăm chỉ đã làm nên sự phát triển của công ty."
+  },
+  "수출": {
+    "해외 시장에서 우리나라의 자동차 경쟁력이 높아지면서 급속한 수출 신장을 보이고 있다.": "Sức cạnh tranh của ô tô nước tôi trên thị trường nước ngoài tăng lên nên xuất khẩu đang tăng trưởng nhanh chóng."
+  },
+  "비용": {
+    "나는 이사 비용으로 삼십만 원을 썼다.": "Tôi đã tốn ba trăm nghìn won chi phí chuyển nhà."
+  },
+  "수입": {
+    "경기가 좋아지면서 상인들의 수입도 점차 늘고 있다.": "Kinh tế khởi sắc nên thu nhập của các tiểu thương cũng dần tăng lên."
+  },
+  "무역": {
+    "정부는 국내 무역 거래에 부과하던 세금을 낮추기로 했다.": "Chính phủ đã quyết định giảm thuế đánh vào các giao dịch thương mại trong nước."
+  },
+  "판매": {
+    "우리 회사는 판매가 부진한 제품의 생산을 중단했다.": "Công ty chúng tôi đã ngừng sản xuất những mặt hàng bán chậm."
+  },
+  "빼다": {
+    "나는 책장에서 두툼한 책을 한 권 뺐다.": "Tôi rút một cuốn sách dày trên giá sách ra."
+  },
+  "종류": {
+    "꽃 가게에는 다양한 종류의 꽃이 있습니다.": "Ở cửa hàng hoa có nhiều loại hoa khác nhau."
+  },
+  "키우다": {
+    "봄이 되자 지수는 베란다에 상추를 키우기 시작했다.": "Sang xuân, Jisu bắt đầu trồng rau diếp ngoài ban công."
+  },
+  "작가": {
+    "이 작품에는 작가의 독특한 느낌이 잘 나타나 있다.": "Tác phẩm này thể hiện rõ cảm xúc độc đáo của tác giả."
+  },
+  "시인": {
+    "이 시인이 시를 통해 표현하려는 자기 세계는 아주 다양하다.": "Thế giới riêng mà nhà thơ này muốn thể hiện qua thơ ca rất đa dạng."
+  },
+  "무용": {
+    "그녀는 한국 무용을 전공하고 있어 항상 한복을 입고 연습을 했다.": "Cô ấy học chuyên ngành múa truyền thống Hàn Quốc nên lúc nào cũng mặc hanbok khi tập luyện."
+  },
+  "기온": {
+    "내일 아침 최저 기온은 영하 5도일 것으로 예상됩니다.": "Nhiệt độ thấp nhất sáng mai dự kiến là âm năm độ."
+  },
+  "특별히": {
+    "체격이 큰 승규는 친구들 사이에서 특별히 눈에 띈다.": "Seunggyu to cao nên đặc biệt nổi bật giữa đám bạn."
+  },
+  "유명": {
+    "왕실의 결혼식에 세계 각국의 유명 인사들이 초대되었다.": "Những nhân vật nổi tiếng từ khắp các nước trên thế giới đã được mời đến dự đám cưới hoàng gia."
+  },
+  "구하다": {
+    "요즘은 불경기라 직장을 구하기가 힘들다.": "Dạo này kinh tế suy thoái nên rất khó tìm việc làm."
+  },
+  "눕다": {
+    "나는 풀밭에 누워 맑은 하늘을 바라보았다.": "Tôi nằm trên bãi cỏ ngắm bầu trời trong xanh."
+  },
+  "멀리": {
+    "그녀는 차갑게 이별을 말하고는 뒤도 돌아보지 않고 멀리 떠나갔다.": "Cô ấy lạnh lùng nói lời chia tay rồi bỏ đi thật xa, không hề ngoảnh lại."
+  },
+  "사용": {
+    "이곳에 건물을 짓기 위해서는 토지 사용 허가를 받아야 한다.": "Muốn xây nhà ở đây thì phải xin giấy phép sử dụng đất."
+  },
+  "새벽": {
+    "어머니는 이른 새벽부터 내 점심 도시락을 준비하셨다.": "Mẹ đã chuẩn bị hộp cơm trưa cho tôi từ lúc tờ mờ sáng."
+  },
+  "참다": {
+    "그녀는 졸음을 참지 못하고 그만 책상에 엎드려 잠이 들고 말았다.": "Không cưỡng lại được cơn buồn ngủ, cô ấy gục xuống bàn ngủ thiếp đi."
+  },
+  "크기": {
+    "사진 크기에 비해 액자가 작아서 사진 일부를 잘라 내어야만 했다.": "So với kích thước bức ảnh thì khung ảnh nhỏ quá nên tôi đành phải cắt bớt một phần ảnh."
+  },
+  "남기다": {
+    "우리 아이는 군것질을 좋아해서 용돈을 남기는 일이 없다.": "Con tôi thích ăn vặt nên chẳng bao giờ để dư tiền tiêu vặt."
+  },
+  "서양": {
+    "할머니는 서양에서 온 물건이라면 무조건 좋은 줄 아신다.": "Bà tôi cứ nghĩ đồ gì đến từ phương Tây cũng đều tốt."
+  },
+  "부드럽다": {
+    "면으로 만들어진 담요는 아기 피부에 자극이 없고 감촉이 부드럽다.": "Chiếc chăn làm bằng vải cotton không gây kích ứng da em bé và rất mềm mại."
+  },
+  "거리": {
+    "날씨가 추워서 그런지 거리가 한산했다.": "Có lẽ vì trời lạnh nên đường phố vắng vẻ."
+  },
+  "지하철역": {
+    "우리 집은 지하철역과 가까워서 교통이 편리하다.": "Nhà tôi gần ga tàu điện ngầm nên đi lại thuận tiện."
+  },
+  "벽": {
+    "아버지는 거실 벽에 새 그림을 거셨다.": "Bố treo một bức tranh mới lên tường phòng khách."
+  },
+  "바닥": {
+    "강물이 어찌나 깨끗한지 바닥까지 다 보였다.": "Nước sông trong đến mức nhìn thấy tận đáy."
+  },
+  "시내": {
+    "우리 내일은 시내에 가서 같이 저녁 먹자.": "Ngày mai chúng mình vào trung tâm thành phố ăn tối cùng nhau nhé."
+  },
+  "빨래": {
+    "나는 빨래를 마친 후 설거지와 방청소를 했다.": "Giặt đồ xong, tôi rửa bát rồi dọn phòng."
+  },
+  "이불": {
+    "바닥에 새 이불을 깔고 누운 지수는 잠이 잘 올 것만 같았다.": "Trải chiếc chăn mới xuống sàn rồi nằm lên, Jisu thấy như sắp ngủ ngon lành."
+  },
+  "더럽다": {
+    "오염된 더러운 물을 마시면 여러 가지 병에 걸릴 위험이 있다.": "Uống phải nước bẩn bị ô nhiễm thì có nguy cơ mắc nhiều loại bệnh."
+  },
+  "설거지": {
+    "나는 밥을 먹고 난 후 설거지를 하는 게 싫어서 배달 음식을 자주 시켜 먹는다.": "Tôi ngại rửa bát sau khi ăn nên hay gọi đồ ăn giao tận nơi."
+  },
+  "서랍": {
+    "유민이는 노트와 볼펜을 책상 서랍에 보관했다.": "Yumin cất vở và bút bi trong ngăn kéo bàn học."
+  },
+  "쓰레기통": {
+    "아이들은 다 먹은 과자 봉지를 쓰레기통에 버렸다.": "Bọn trẻ vứt vỏ bánh đã ăn hết vào thùng rác."
+  },
+  "세탁": {
+    "얼룩진 옷은 세탁이 필요했다.": "Chiếc áo bị ố cần phải giặt."
+  },
+  "선풍기": {
+    "유민이는 공부할 때 자신의 책상 위에 놓을 소형 선풍기를 샀다.": "Yumin mua một chiếc quạt máy loại nhỏ để đặt trên bàn học của mình khi học bài."
+  },
+  "마당": {
+    "마당에서 뛰어노는 아이들의 모습이 사랑스럽다.": "Hình ảnh bọn trẻ chạy nhảy nô đùa ngoài sân thật đáng yêu."
+  },
+  "가구": {
+    "그는 봄을 맞아 집안 분위기를 바꾸려고 가구를 달리 배치하였다.": "Xuân đến, anh ấy sắp xếp lại đồ nội thất để thay đổi không khí trong nhà."
+  },
+  "빨다": {
+    "어머니는 속옷을 따로 모아 손으로 빠신다.": "Mẹ gom riêng đồ lót rồi giặt bằng tay."
+  },
+  "속도": {
+    "농촌 사회에서는 인구의 고령화가 빠른 속도로 진행되고 있다.": "Ở nông thôn, dân số đang già hóa với tốc độ nhanh chóng."
+  },
+  "응": {
+    "“민준아.” “응, 왜?”": "“Minjun à.” “Ừ, sao thế?”"
+  },
+  "찾아보다": {
+    "김 노인은 수년 동안 찾아보는 이 하나 없이 혼자 외롭게 살고 있었다.": "Ông cụ Kim sống một mình cô đơn suốt nhiều năm, không có lấy một người đến thăm."
+  },
+  "바르다": {
+    "어머니는 이사 갈 집에 바를 벽지를 흰색으로 고르셨다.": "Mẹ chọn giấy dán tường màu trắng để dán cho ngôi nhà sắp chuyển đến."
+  },
+  "자르다": {
+    "어머니는 김치를 먹기 좋게 잘라 접시에 내셨다.": "Mẹ cắt kim chi vừa ăn rồi bày ra đĩa."
+  },
+  "무척": {
+    "애인과 헤어진 그는 요즘 무척 우울한 상태이다.": "Chia tay người yêu, dạo này anh ấy rất buồn bã."
+  },
+  "놀이": {
+    "방 한쪽 구석에서는 아이들이 인형 놀이를 하고 있었다.": "Ở một góc phòng, bọn trẻ đang chơi búp bê."
+  },
+  "초": {
+    "조선 초에는 나라의 기틀을 잡기 위한 왕들의 노력이 이어졌다.": "Vào đầu thời Joseon, các vị vua liên tục nỗ lực để đặt nền móng cho đất nước."
+  },
+  "가득": {
+    "엄마가 보리차를 주전자에 가득 차게 끓였다.": "Mẹ đun đầy một ấm trà lúa mạch."
+  },
+  "푸르다": {
+    "푸른 잔디가 깔린 축구장에서 선수들이 축구를 하고 있었다.": "Các cầu thủ đang đá bóng trên sân phủ cỏ xanh mướt."
+  },
+  "뽑다": {
+    "나는 흰머리를 뽑다가 너무 많아서 그냥 염색을 했다.": "Tôi nhổ tóc bạc nhưng nhiều quá nên đành đi nhuộm luôn."
+  },
+  "저희": {
+    "저희 때문에 선생님 댁에 폐가 되는 것은 아닌지 모르겠습니다.": "Không biết chúng em có làm phiền đến gia đình thầy không ạ."
+  },
+  "길이": {
+    "이 운동장 한 바퀴의 길이는 정확하게 사백 미터이다.": "Một vòng sân vận động này dài đúng bốn trăm mét."
+  },
+  "나머지": {
+    "언니는 월급을 받으면 생활비를 제외한 나머지를 모두 저축했다.": "Nhận lương xong, chị tôi trừ tiền sinh hoạt rồi gửi tiết kiệm toàn bộ phần còn lại."
+  },
+  "흘리다": {
+    "아이가 흘린 밥알 때문에 식탁 위가 지저분했다.": "Mặt bàn ăn bẩn vì những hạt cơm đứa bé làm rơi vãi."
+  },
+  "따로": {
+    "유민이는 자신의 옷과 언니의 옷이 섞이지 않도록 옷장 두 개에 따로 보관했다.": "Yumin cất quần áo của mình và của chị riêng ra hai tủ để không bị lẫn."
+  },
+  "심다": {
+    "장마가 끝나고 나서 할아버지는 그 논둑에 콩을 심었다.": "Hết mùa mưa, ông tôi trồng đậu trên bờ ruộng ấy."
+  },
+  "간단하다": {
+    "수술이 간단하고 위험하지도 않아 생각보다 금방 끝났다.": "Ca phẫu thuật đơn giản, cũng không nguy hiểm nên kết thúc nhanh hơn tôi nghĩ."
+  },
+  "비밀": {
+    "부부는 모든 것을 함께하며 비밀을 만들지 않았다.": "Hai vợ chồng cùng nhau làm mọi việc và không giữ bí mật gì với nhau."
+  },
+  "알맞다": {
+    "김치가 알맞게 익어서 먹기에 좋다.": "Kim chi lên men vừa tới nên ăn rất ngon."
+  },
+  "모시다": {
+    "오빠는 결혼한 뒤에도 계속 부모님을 모셨다.": "Kể cả sau khi lấy vợ, anh tôi vẫn tiếp tục phụng dưỡng bố mẹ."
+  },
+  "자꾸": {
+    "감기에 걸렸는지 자꾸 콧물이 나온다.": "Hình như bị cảm hay sao mà tôi cứ chảy nước mũi."
+  },
+  "해외": {
+    "지수는 부모님이 그리워 해외에서 잠시 귀국해 한국에 머물고 있다.": "Vì nhớ bố mẹ, Jisu tạm về nước từ nước ngoài và đang ở lại Hàn Quốc một thời gian."
+  },
+  "잘되다": {
+    "오늘 낮에 이루어진 거래는 모두 성공적으로 잘되었다.": "Các giao dịch diễn ra trưa nay đều suôn sẻ thành công."
+  },
+  "오랫동안": {
+    "연구원들은 오랫동안의 노력 끝에 신제품을 개발했다.": "Sau một thời gian dài nỗ lực, các nhà nghiên cứu đã phát triển được sản phẩm mới."
+  },
+  "진짜": {
+    "나는 이번만은 거짓말쟁이 동생의 말이 진짜라고 믿고 싶었다.": "Chỉ lần này thôi, tôi muốn tin rằng lời đứa em hay nói dối của tôi là thật."
+  },
+  "올림픽": {
+    "올림픽을 개최하면 각 대륙에서 수천 명의 선수들이 모여든다.": "Mỗi khi tổ chức Thế vận hội, hàng nghìn vận động viên từ khắp các châu lục lại đổ về."
+  },
+  "아무것": {
+    "아침부터 아무것도 못 먹어서 배가 고파요.": "Từ sáng tôi chưa ăn được gì nên đói bụng."
+  },
+  "젖다": {
+    "아이들은 불을 피워 젖은 옷을 말렸다.": "Bọn trẻ nhóm lửa để hong khô quần áo ướt."
+  },
+  "평소": {
+    "평소에 운동을 많이 하는 승규는 남들보다 건강한 편이다.": "Seunggyu thường ngày tập thể dục nhiều nên thuộc loại khỏe mạnh hơn người khác."
+  },
+  "어둡다": {
+    "창밖을 보니 해가 져서 밖이 어두웠다.": "Nhìn ra cửa sổ thì mặt trời đã lặn, bên ngoài trời đã tối."
+  },
+  "고장": {
+    "엘리베이터 고장으로 우리는 십 층까지 계단으로 올라가야 했다.": "Thang máy bị hỏng nên chúng tôi phải đi bộ lên tận tầng mười."
+  },
+  "고치다": {
+    "나는 손재주가 좋아서 고장이 난 물건을 잘 고친다.": "Tôi khéo tay nên sửa đồ hỏng rất giỏi."
+  },
+  "다하다": {
+    "기름이 다했는지 보일러가 작동하지 않는다.": "Không biết có phải hết dầu không mà nồi hơi không chạy."
+  },
+  "검사": {
+    "이제부터 숙제 검사를 할 테니 모두 숙제를 책상 위에 꺼내세요.": "Bây giờ thầy sẽ kiểm tra bài tập, các em lấy bài tập ra để lên bàn."
+  },
+  "싣다": {
+    "김 씨는 트럭에 이삿짐을 싣기 위해 사람을 다섯 명이나 불렀다.": "Để chất đồ chuyển nhà lên xe tải, anh Kim đã gọi tận năm người đến giúp."
+  },
+  "쌓다": {
+    "지수는 쓰레기를 버리지 않고 쌓아 놓고 있다.": "Jisu không đi đổ rác mà cứ chất đống lại."
+  },
+  "제목": {
+    "김 교수는 '대학생 자원봉사'라는 제목으로 특강을 열었다.": "Giáo sư Kim đã tổ chức một buổi giảng chuyên đề với tiêu đề \"Sinh viên tình nguyện\"."
+  },
+  "하얗다": {
+    "입김이 하얗게 나오는 추운 겨울이 되었다.": "Mùa đông lạnh giá đã đến, hơi thở phả ra trắng xóa."
+  },
+  "시골": {
+    "나는 도시를 떠나 조용하고 한적한 시골에 내려가서 잠시 쉬고 싶었다.": "Tôi muốn rời thành phố về một miền quê yên tĩnh, vắng vẻ để nghỉ ngơi một thời gian."
+  },
+  "실수": {
+    "늦잠을 잔 신입 사원 이 씨는 회사에 넥타이를 매지 않고 출근하는 실수를 저지르고 말았다.": "Ngủ quên, nhân viên mới Lee đã phạm lỗi đi làm mà không thắt cà vạt."
+  },
+  "잘못되다": {
+    "계산이 잘못되어 요금보다 더 많은 돈을 내었다.": "Tính tiền sai nên tôi đã trả nhiều hơn số tiền phải trả."
+  },
+  "식구": {
+    "오늘은 동생 생일이라 오랜만에 온 식구가 모여서 저녁을 먹었다.": "Hôm nay là sinh nhật em tôi nên lâu lắm cả nhà mới quây quần ăn tối cùng nhau."
+  },
+  "너희": {
+    "너희 세 사람은 지금 당장 교무실에 가 봐라.": "Ba đứa các em đến phòng giáo viên ngay bây giờ."
+  },
+  "충분하다": {
+    "많은 사람들이 먹기에 충분한 음식이 준비되었다.": "Đồ ăn đã được chuẩn bị đủ cho rất nhiều người ăn."
+  },
+  "깊이": {
+    "아버지는 비상금을 장롱 깊이 간수해 두셨다.": "Bố cất kỹ khoản tiền dành dụm phòng thân sâu trong tủ áo."
+  },
+  "걸음": {
+    "아버지는 잔뜩 취한 걸음으로 비틀거리며 집에 돌아오셨다.": "Bố say khướt, bước chân loạng choạng trở về nhà."
+  },
+  "마르다": {
+    "지수는 비에 젖은 옷이 마를 때까지 친구 집에 있었다.": "Jisu ở lại nhà bạn cho đến khi quần áo bị ướt mưa khô hẳn."
+  },
+  "내과": {
+    "나는 소화가 잘 안 돼 내과에 가서 진찰을 받았다.": "Tôi bị khó tiêu nên đã đến khoa nội khám bệnh."
+  },
+  "귀걸이": {
+    "유민이는 보석을 좋아해서 항상 큼지막한 귀걸이를 하고 다닌다.": "Yumin thích trang sức nên lúc nào cũng đeo đôi bông tai thật to."
+  },
+  "기차역": {
+    "명절이 되면 기차역은 고향에 가려는 사람들로 북적인다.": "Cứ đến dịp lễ tết, ga tàu lại đông nghịt người về quê."
+  },
+  "꽃다발": {
+    "나는 졸업식에서 꽃다발을 들고 사진을 찍었다.": "Tôi cầm bó hoa chụp ảnh trong lễ tốt nghiệp."
+  },
+  "꽃병": {
+    "나는 유리로 된 꽃병을 떨어뜨리지 않도록 조심해서 옮겼다.": "Tôi cẩn thận di chuyển chiếc bình hoa thủy tinh để không làm rơi."
+  },
+  "날씬하다": {
+    "유민은 몸매가 날씬해서 어떤 옷을 입어도 잘 어울린다.": "Yumin có dáng người thon thả nên mặc quần áo gì cũng đẹp."
+  },
+  "낮잠": {
+    "나는 점심을 먹고 잠깐 낮잠이 들었다.": "Ăn trưa xong, tôi chợp mắt ngủ trưa một lát."
+  },
+  "배탈": {
+    "승규는 배탈이 심하게 나서 며칠째 죽만 겨우 먹고 있다.": "Seunggyu bị đau bụng nặng nên mấy hôm nay chỉ ăn được chút cháo."
+  },
+  "소화제": {
+    "승규는 식사 후 늘 소화제를 먹을 정도로 소화 불량이 심하다.": "Seunggyu bị chứng khó tiêu nặng đến mức ăn xong lúc nào cũng phải uống thuốc tiêu hóa."
+  },
+  "활발히": {
+    "강아지가 기분이 좋은지 꼬리를 활발히 흔들어댔다.": "Có vẻ đang vui nên chú cún vẫy đuôi rối rít."
+  },
+  "정형외과": {
+    "교통사고로 척추를 다친 승규는 정형외과에서 치료를 받았다.": "Bị thương cột sống do tai nạn giao thông, Seunggyu đã điều trị ở khoa chấn thương chỉnh hình."
+  },
+  "체크무늬": {
+    "디자이너는 체크무늬 옷은 하나만 입으라고 조언했다.": "Nhà thiết kế khuyên chỉ nên mặc một món đồ kẻ ca rô thôi."
+  },
+  "위하다": {
+    "오늘 생일을 맞은 지수를 위해서 친구들은 깜짝 파티를 준비하고 있었다.": "Bạn bè đang chuẩn bị một bữa tiệc bất ngờ cho Jisu nhân dịp sinh nhật cô ấy hôm nay."
+  },
+  "활동": {
+    "의사는 환자에게 활동을 줄이고 안정을 취할 필요가 있다고 했다.": "Bác sĩ nói bệnh nhân cần giảm bớt hoạt động và nghỉ ngơi tĩnh dưỡng."
+  },
+  "과학": {
+    "과학은 물리학과 생물학 등의 여러 분야로 나눌 수 있다.": "Khoa học có thể chia thành nhiều lĩnh vực như vật lý học, sinh học."
+  },
+  "순간": {
+    "교통사고는 순간에 일어나는 거니까 운전할 때에는 항상 조심해야 한다.": "Tai nạn giao thông xảy ra chỉ trong khoảnh khắc nên khi lái xe phải luôn cẩn thận."
+  },
+  "운동복": {
+    "오래달리기를 하고 나니 운동복이 온통 땀으로 젖었다.": "Chạy đường dài xong, bộ đồ thể thao ướt đẫm mồ hôi."
+  },
+  "와이셔츠": {
+    "올해는 하늘색 와이셔츠가 유행이다.": "Năm nay áo sơ mi màu xanh da trời đang là mốt."
+  },
+  "단추": {
+    "어머니는 아이 옷에 있는 단추를 모두 채워 주었다.": "Mẹ cài hết cúc áo cho con."
+  },
+  "미용실": {
+    "오랜만에 미용실에 가서 머리를 했더니 기분이 한결 좋아졌다.": "Lâu lắm mới đi tiệm làm tóc, tâm trạng tôi khá hẳn lên."
+  },
+  "반바지": {
+    "언니는 긴 청바지를 반으로 잘라서 반바지를 만들었다.": "Chị tôi cắt đôi chiếc quần bò dài thành quần soóc."
+  },
+  "수영복": {
+    "올여름에는 원피스 수영복보다는 비키니 수영복이 유행할 전망이다.": "Hè năm nay, đồ bơi bikini được dự báo sẽ thịnh hành hơn đồ bơi liền thân."
+  },
+  "스카프": {
+    "여인은 빨간색의 긴 스카프로 한층 멋을 냈다.": "Người phụ nữ điểm thêm chiếc khăn quàng dài màu đỏ trông càng duyên dáng."
+  },
+  "정하다": {
+    "우리는 내일 만날 약속 장소를 우리가 자주 가는 카페로 정했다.": "Chúng tôi quyết định chọn quán cà phê hay lui tới làm nơi hẹn gặp ngày mai."
+  },
+  "적당하다": {
+    "이 정도 밝기의 조명은 독서에 딱 적당했다.": "Ánh đèn sáng cỡ này vừa vặn để đọc sách."
+  },
+  "종합": {
+    "과목별 시험 점수를 합한 종합 성적이 발표됐다.": "Điểm tổng hợp cộng từ điểm thi các môn đã được công bố."
+  },
+  "스타": {
+    "누구나 한 번쯤은 사람들의 인기를 한 몸에 받는 스타가 되기를 꿈꾼다.": "Ai cũng từng một lần mơ trở thành ngôi sao được mọi người hết mực yêu thích."
+  },
+  "중간": {
+    "승규가 나와 지수의 중간을 비집고 들어와 앉았다.": "Seunggyu chen vào ngồi giữa tôi và Jisu."
+  },
+  "가까이": {
+    "학생들은 봄이 되자 학교 가까이에 있는 공원으로 소풍을 갔다.": "Sang xuân, học sinh đi dã ngoại ở công viên gần trường."
+  },
+  "낫다": {
+    "부러진 다리가 다 나아도 한동안 목발 없이 걷기는 힘들 것이다.": "Dù chân gãy đã lành hẳn thì một thời gian nữa vẫn khó đi lại nếu không có nạng."
+  },
+  "한두": {
+    "연설자는 연설을 시작하기 앞서 한두 마디 인사말을 했다.": "Trước khi bắt đầu bài diễn văn, diễn giả nói đôi ba lời chào hỏi."
+  },
+  "수술": {
+    "지난주에 암 진단을 받은 어머니의 수술 날짜를 잡았다.": "Chúng tôi đã định ngày phẫu thuật cho mẹ, người vừa được chẩn đoán ung thư tuần trước."
+  },
+  "조금씩": {
+    "나는 살짝 열린 문틈으로 조금씩 안을 들여다보았다.": "Tôi nhìn từng chút vào bên trong qua khe cửa hé mở."
+  },
+  "상처": {
+    "문에 팔을 살짝 부딪쳤는데 상처가 깊게 생겼다.": "Cánh tay chỉ va nhẹ vào cửa mà vết thương lại sâu."
+  },
+  "만일": {
+    "만일의 경우라도 그가 우리 회사 사장이 된다면 나는 회사를 떠날 참이다.": "Vạn nhất anh ta mà trở thành giám đốc công ty chúng tôi thì tôi sẽ nghỉ việc."
+  },
+  "피다": {
+    "봄이 되자 진달래가 흐드러지게 피었다.": "Xuân đến, hoa đỗ quyên nở rộ khắp nơi."
+  },
+  "부족": {
+    "내 체력이 부실한 원인은 운동 부족과 편식에 있다.": "Nguyên nhân thể lực tôi yếu kém là do thiếu vận động và ăn uống kén chọn."
+  },
+  "고모": {
+    "나에게는 작은아버지 두 분과 고모 한 분이 계시다.": "Tôi có hai chú (em trai bố) và một cô (em gái bố)."
+  },
+  "그만두다": {
+    "아버지는 입맛이 떨어지셨는지 갑자기 식사를 그만두셨다.": "Có lẽ không thấy ngon miệng nên bố bỗng nhiên thôi không ăn nữa."
+  },
+  "굵다": {
+    "농사일로 다져진 아버지의 손은 마디가 굵고 거칠었다.": "Đôi bàn tay của bố chai sạn vì việc đồng áng, các khớp ngón tay to và thô ráp."
+  },
+  "깨끗이": {
+    "나는 먼지가 쌓인 선반을 깨끗이 닦았다.": "Tôi lau sạch sẽ chiếc kệ phủ đầy bụi."
+  },
+  "붉다": {
+    "가을이 되자 빨간 단풍나무는 온 산을 붉게 물들였다.": "Thu sang, những cây phong đỏ nhuộm đỏ cả ngọn núi."
+  },
+  "순서": {
+    "나는 책장의 책들을 모두 꺼내어 가나다 순서로 정리했다.": "Tôi lấy hết sách trên giá ra rồi xếp lại theo thứ tự bảng chữ cái."
+  },
+  "들르다": {
+    "우리는 여름휴가를 가면서 남편의 시골집에 들렀다.": "Trên đường đi nghỉ hè, chúng tôi ghé qua nhà quê của chồng."
+  },
+  "글쎄": {
+    "“오늘 저녁에 같이 밥 먹을까?” “글쎄, 오늘은 좀 바빠.”": "“Tối nay mình đi ăn cơm cùng nhau nhé?” “Để xem đã, hôm nay mình hơi bận.”"
+  },
+  "킬로미터": {
+    "나는 사십 킬로미터가 넘는 마라톤 코스를 완주했다.": "Tôi đã chạy hết chặng đua marathon dài hơn bốn mươi ki-lô-mét."
+  },
+  "조용히": {
+    "청중들은 김 교수의 강연에 조용히 집중했다.": "Khán giả lặng lẽ tập trung lắng nghe bài giảng của giáo sư Kim."
+  },
+  "차갑다": {
+    "따뜻한 방바닥에 앉으니 추운 날씨에 차갑게 굳었던 몸이 조금씩 풀렸다.": "Ngồi trên sàn nhà ấm áp, cơ thể cứng đờ vì lạnh của tôi dần dần ấm lại."
+  },
+  "여기저기": {
+    "마당 여기저기에 빗물이 고여 있었다.": "Khắp sân đọng những vũng nước mưa."
+  },
+  "형제": {
+    "우리 어머니는 슬하에 아들 형제만 두어서 딸을 낳고 싶어 하신다.": "Mẹ tôi chỉ có toàn con trai nên rất muốn sinh một cô con gái."
+  },
+  "틀다": {
+    "지수는 고개를 틀어 나를 쳐다보았다.": "Jisu ngoảnh đầu lại nhìn tôi."
+  },
+  "호랑이": {
+    "사냥꾼은 호랑이를 잡기 위해 깊은 산속으로 들어갔다.": "Người thợ săn đi vào rừng sâu để bắt hổ."
+  },
+  "높이": {
+    "이 마을의 돌담은 어른의 어깨 높이로 비교적 낮은 편이었다.": "Tường đá của ngôi làng này chỉ cao ngang vai người lớn nên tương đối thấp."
+  },
+  "닮다": {
+    "딸은 어머니의 미모를 그대로 닮아 예쁘장한 얼굴이었다.": "Cô con gái thừa hưởng nguyên vẻ đẹp của mẹ nên có gương mặt xinh xắn."
+  },
+  "자세히": {
+    "자세히 설명해 놓은 참고 도서를 읽으니 복잡한 이론이 쉽게 정리되었다.": "Đọc cuốn sách tham khảo giải thích tỉ mỉ, lý thuyết phức tạp trở nên dễ hiểu hẳn."
+  },
+  "깨다": {
+    "술에서 깬 영수는 취해서 실수한 것은 없었는지 나에게 물었다.": "Tỉnh rượu, Yeongsu hỏi tôi xem lúc say mình có làm gì thất thố không."
+  },
+  "낚시": {
+    "미끼를 끼운 낚시가 강물 속으로 들어갔다.": "Lưỡi câu đã gắn mồi chìm xuống dòng sông."
+  },
+  "신부": {
+    "결혼식 날의 신부는 그 누구보다도 아름다웠다.": "Trong ngày cưới, cô dâu đẹp hơn bất kỳ ai."
+  },
+  "성공": {
+    "김 박사는 수많은 실패를 딛고 난치병 치료제 개발에 성공을 했다.": "Vượt qua vô số thất bại, tiến sĩ Kim đã thành công trong việc phát triển thuốc chữa căn bệnh nan y."
+  },
+  "빨갛다": {
+    "지수는 입술에 피를 묻힌 것처럼 빨간 립스틱을 바르고 나왔다.": "Jisu bước ra với đôi môi tô son đỏ chót như dính máu."
+  },
+  "소": {
+    "시골 큰아버지께서는 벼농사를 그만두시고 소를 기르기로 하셨다.": "Bác tôi ở quê đã thôi trồng lúa và chuyển sang nuôi bò."
+  },
+  "이틀": {
+    "학회는 금요일과 토요일 이틀에 걸쳐서 개최되었다.": "Hội thảo học thuật được tổ chức trong hai ngày thứ Sáu và thứ Bảy."
+  },
+  "급하다": {
+    "승규는 등록금 마련이 급해서 은행의 대출을 알아보는 중이다.": "Seunggyu đang gấp rút cần tiền đóng học phí nên đang tìm hiểu vay ngân hàng."
+  },
+  "친척": {
+    "설날 아침 차례를 지내기 위해서 친척들이 모두 모였다.": "Sáng mùng một Tết, họ hàng đều tụ họp để làm lễ cúng tổ tiên."
+  },
+  "온도": {
+    "목욕물의 온도가 너무 높아 화상을 입을 뻔했다.": "Nước tắm nóng quá suýt nữa thì tôi bị bỏng."
+  },
+  "학기": {
+    "이번 학기는 논문을 쓰느라고 정신없이 지나갔다.": "Học kỳ này trôi qua trong bận rộn vì tôi mải viết luận văn."
+  },
+  "짐": {
+    "우리는 이사를 가기 위해 짐을 쌌다.": "Chúng tôi đóng gói hành lý để chuyển nhà."
+  },
+  "해마다": {
+    "이 저수지에는 해마다 이맘때면 철새들이 날아든다.": "Năm nào cũng vào khoảng thời gian này, chim di cư lại bay về hồ chứa nước này."
+  },
+  "금지": {
+    "그는 출국 금지 명령 때문에 해외에 나갈 수 없었다.": "Anh ấy không thể ra nước ngoài vì lệnh cấm xuất cảnh."
+  },
+  "비교": {
+    "자신을 잘 알기 위해서는 우선 남과 비교를 해 보는 것이 필요하다.": "Muốn hiểu rõ bản thân, trước hết cần thử so sánh mình với người khác."
+  },
+  "똑같이": {
+    "어머니는 나와 동생이 다투지 않도록 빵을 똑같이 잘라 주셨다.": "Để tôi và em không cãi nhau, mẹ cắt bánh mì chia đều cho hai đứa."
+  },
+  "바깥": {
+    "오랜만에 바깥에 나와 운동을 하니 기분이 한결 상쾌했다.": "Lâu lắm mới ra ngoài tập thể dục, tôi thấy sảng khoái hẳn."
+  },
+  "가늘다": {
+    "그녀의 손가락은 희고 가늘어 무척 아름다워 보였다.": "Những ngón tay của cô ấy trắng và thon dài, trông rất đẹp."
+  },
+  "겉": {
+    "그 고기는 겉만 익고 속은 전혀 익지 않아 먹을 수가 없었다.": "Miếng thịt ấy chỉ chín bên ngoài, bên trong còn sống nguyên nên không ăn được."
+  },
+  "깜짝": {
+    "나는 갑자기 찾아온 손님에 깜짝 놀랐다.": "Tôi giật mình vì vị khách đến bất ngờ."
+  },
+  "떠들다": {
+    "아버지는 기차 안에서 떠드는 학생들을 못마땅하게 쳐다보았다.": "Bố khó chịu nhìn đám học sinh làm ồn trên tàu."
+  },
+  "매년": {
+    "연봉은 매년의 물가 상승률을 반영해 해마다 조금씩 오른다.": "Lương năm được tăng từng chút mỗi năm, phản ánh tỷ lệ tăng giá cả hằng năm."
+  },
+  "줍다": {
+    "아이는 바닷가에 앉아 조개 껍데기를 주웠다.": "Đứa trẻ ngồi trên bãi biển nhặt vỏ sò."
+  },
+  "킬로그램": {
+    "남자는 팔십 킬로그램이 넘는 쌀가마니를 번쩍 들었다.": "Người đàn ông nhấc bổng bao gạo nặng hơn tám mươi ki-lô-gam."
+  },
+  "두껍다": {
+    "그가 고기를 너무 두껍게 썰어서 고기가 잘 익지 않았다.": "Anh ấy thái thịt dày quá nên thịt khó chín."
+  },
+  "유학": {
+    "지수는 대학을 졸업하고 독일의 대학원으로 유학을 갔다.": "Tốt nghiệp đại học xong, Jisu sang Đức du học cao học."
+  },
+  "대학원": {
+    "유민이는 올해 대학원에 입학하여 석사 과정을 시작했다.": "Năm nay Yumin vào trường sau đại học và bắt đầu chương trình thạc sĩ."
+  },
+  "학원": {
+    "사립 학원 재단은 공립 기관에 비해 자율적으로 운영된다.": "Các quỹ giáo dục tư thục được vận hành tự chủ hơn so với các cơ quan công lập."
+  },
+  "유치원": {
+    "지수는 유치원에 가서 친구들과 함께 놀고 함께 공부하는 것을 좋아한다.": "Jisu thích đến trường mẫu giáo để chơi và học cùng các bạn."
+  },
+  "점수": {
+    "점프에 실패한 피겨 선수는 좋은 점수를 받지 못했다.": "Nhảy hỏng cú nhảy, vận động viên trượt băng nghệ thuật không nhận được điểm cao."
+  },
+  "가위": {
+    "두꺼운 옷감을 자르려면 큰 가위가 필요하다.": "Muốn cắt vải dày thì cần một chiếc kéo lớn."
+  },
+  "유학생": {
+    "해외에서 학위를 딴 유학생들이 국내 학계에 대거 유입되었다.": "Rất nhiều du học sinh lấy bằng ở nước ngoài đã đổ về giới học thuật trong nước."
+  },
+  "필통": {
+    "아버지 책상 위에 놓인 필통에는 고급 만년필들이 많이 꽂혀 있다.": "Trong ống bút đặt trên bàn của bố có cắm rất nhiều bút máy cao cấp."
+  },
+  "학생증": {
+    "지갑 속에 학생증이 있는 것을 보아 하니 지갑 주인은 학생인 모양이었다.": "Thấy trong ví có thẻ học sinh, có vẻ chủ nhân chiếc ví là học sinh."
+  },
+  "교사": {
+    "나는 교사로서 학생들과 교감하기 위해 항상 노력해 왔다.": "Là một giáo viên, tôi luôn cố gắng để thấu hiểu và gần gũi với học sinh."
+  },
+  "상": {
+    "공부를 잘하는 동생은 학교에서 주는 상이란 상은 모조리 타 왔다.": "Em tôi học giỏi nên giải thưởng nào ở trường cũng giành được hết."
+  },
+  "결석": {
+    "지수는 몸이 아파서 학교에 결석을 했다.": "Jisu bị ốm nên nghỉ học."
+  },
+  "초등학생": {
+    "초등학생인 내 조카는 장래 희망이 선생님이라고 한다.": "Cháu tôi đang học tiểu học, nó bảo ước mơ sau này là làm giáo viên."
+  },
+  "수첩": {
+    "꼼꼼한 그는 평소에도 수첩을 들고 다니며 매일의 일정과 떠오르는 생각을 적고 확인한다.": "Là người cẩn thận, anh ấy lúc nào cũng mang theo sổ tay để ghi lại và kiểm tra lịch trình hằng ngày cũng như những ý tưởng nảy ra."
+  },
+  "시간표": {
+    "근무 시간표를 확인하면 현재 근무자가 누구인지 알 수 있다.": "Xem lịch trực là biết hiện ai đang làm ca."
+  },
+  "옷걸이": {
+    "그녀는 남편이 벗어 놓은 양복 재킷을 옷걸이에 걸어 정리했다.": "Cô ấy treo chiếc áo vest chồng vừa cởi ra lên móc áo cho gọn gàng."
+  },
+  "옷장": {
+    "옷장을 정리하면서 잘 안 입는 옷들은 전부 버렸다.": "Trong lúc sắp xếp tủ quần áo, tôi đã bỏ hết những bộ ít mặc."
+  },
+  "책장": {
+    "나는 책이 늘어남에 따라 더 큰 책장이 필요했다.": "Sách ngày càng nhiều nên tôi cần một tủ sách lớn hơn."
+  },
+  "다림질": {
+    "이 셔츠는 구김이 잘 가지 않는 천으로 만들어 다림질을 하지 않아도 된다.": "Chiếc áo sơ mi này làm từ loại vải ít nhăn nên không cần là."
+  },
+  "시설": {
+    "이 병원의 의료 시설은 국내 최고의 수준이다.": "Cơ sở vật chất y tế của bệnh viện này thuộc hàng tốt nhất cả nước."
+  },
+  "청소년": {
+    "연예인의 화려한 겉모습은 어린 청소년들에게 선망의 대상이 되었다.": "Vẻ ngoài hào nhoáng của người nổi tiếng đã trở thành điều mà các bạn thanh thiếu niên ngưỡng mộ."
+  },
+  "모자라다": {
+    "가뭄이 계속되어 논에 물이 모자라다.": "Hạn hán kéo dài nên ruộng thiếu nước."
+  },
+  "노래방": {
+    "우리는 회식이 끝나고 동료들과 함께 노래방에 가서 노래를 불렀다.": "Liên hoan xong, chúng tôi cùng đồng nghiệp đi hát karaoke."
+  },
+  "레스토랑": {
+    "서울 시내의 프랑스 레스토랑에서 가족 모임을 했다.": "Gia đình tôi họp mặt tại một nhà hàng Pháp ở trung tâm Seoul."
+  },
+  "중국집": {
+    "우리 동네의 중국집은 자장면을 맛있게 하기로 유명하다.": "Quán ăn Trung Hoa ở khu tôi nổi tiếng nấu mì tương đen ngon."
+  },
+  "한가하다": {
+    "식사 시간이 지나니 식당이 조금 전과 달리 아주 한가하다.": "Qua giờ ăn, quán ăn vắng hẳn so với lúc nãy."
+  },
+  "체육관": {
+    "내 동생은 지난주부터 동네 체육관에서 운동을 시작했다.": "Từ tuần trước, em tôi bắt đầu tập thể dục ở nhà thi đấu trong khu phố."
+  },
+  "일식집": {
+    "우리는 우동이 먹고 싶어서 근처에 있는 일식집을 찾았다.": "Thèm ăn mì udon nên chúng tôi tìm đến một quán ăn Nhật gần đó."
+  },
+  "휴게실": {
+    "학생들이 도서관 휴게실에서 잡담을 하고 있다.": "Học sinh đang tán gẫu trong phòng nghỉ của thư viện."
+  },
+  "가정": {
+    "가족들이 모두 건강해야 가정이 평화롭고 행복하다.": "Các thành viên đều khỏe mạnh thì gia đình mới yên ấm, hạnh phúc."
+  },
+  "아버님": {
+    "아버님, 더운 날씨에 건강히 잘 지내고 계신지요.": "Thưa bố, trời nóng thế này bố vẫn khỏe chứ ạ."
+  },
+  "어머님": {
+    "어머님, 추운 날씨에 부디 몸조심하시기 바라며 이만 글을 맺겠습니다.": "Thưa mẹ, trời lạnh mẹ nhớ giữ gìn sức khỏe, con xin dừng bút tại đây."
+  },
+  "간단히": {
+    "오늘은 특별한 일이 없어서 회의를 간단히 했다.": "Hôm nay không có việc gì đặc biệt nên cuộc họp diễn ra ngắn gọn."
+  },
+  "진하다": {
+    "나는 농도가 진한 물감에 물을 타서 연하게 만들었다.": "Tôi pha nước vào màu vẽ đặc để làm cho nhạt đi."
+  },
+  "꾸다": {
+    "아이는 악몽을 꾸었는지 자다가 벌떡 일어나 울고 있었다.": "Hình như gặp ác mộng nên đang ngủ đứa bé bật dậy khóc."
+  },
+  "디자인": {
+    "지수는 디자인이 화려한 액세서리를 좋아한다.": "Jisu thích những món phụ kiện có thiết kế cầu kỳ."
+  },
+  "저렇다": {
+    "나의 남자 친구는 외모는 저러나 마음은 여리고 순진하다.": "Bạn trai tôi bề ngoài trông như vậy nhưng tâm hồn lại yếu đuối và ngây thơ."
+  },
+  "노랗다": {
+    "가을이 되자 단풍잎이 빨갛고 노랗게 물이 들었다.": "Thu sang, lá phong nhuộm sắc đỏ vàng."
+  },
+  "다치다": {
+    "동생은 발목을 다쳐서 걷기가 불편하다.": "Em tôi bị thương ở cổ chân nên đi lại khó khăn."
+  },
+  "악기": {
+    "가야금과 해금은 우리나라 고유의 악기이다.": "Gayageum và haegeum là những nhạc cụ truyền thống riêng của nước tôi."
+  },
+  "연말": {
+    "민준이는 연말에 동창들과 모여 송년회를 열었다.": "Cuối năm, Minjun tụ họp các bạn học cũ tổ chức tiệc tất niên."
+  },
+  "신랑": {
+    "신랑의 친구들은 예식이 끝날 때까지 짓궂게 신랑을 놀렸다.": "Bạn bè của chú rể trêu chọc chú rể suốt cho đến khi hôn lễ kết thúc."
+  },
+  "서너": {
+    "이사를 가려고 일꾼 서너 사람을 불렀다.": "Chúng tôi gọi ba bốn người làm công đến giúp chuyển nhà."
+  },
+  "실패": {
+    "성공한 사람들은 대부분 실패를 극복하기 위해서 노력을 기울인 사람들이다.": "Phần lớn những người thành công đều là người đã nỗ lực để vượt qua thất bại."
+  },
+  "까맣다": {
+    "까만 머리카락을 날리며 들판에서 어린아이들이 놀고 있었다.": "Lũ trẻ đang chơi đùa trên cánh đồng, mái tóc đen bay trong gió."
+  },
+  "갈색": {
+    "커피를 쏟아 흰 치마가 갈색으로 얼룩이 졌다.": "Cà phê đổ ra khiến chiếc váy trắng bị ố một vệt nâu."
+  },
+  "안쪽": {
+    "민준이는 안쪽을 기웃거리며 가게 주인을 찾았다.": "Minjun ngó nghiêng vào bên trong để tìm chủ cửa hàng."
+  },
+  "얇다": {
+    "날씨가 쌀쌀한데 얇은 옷을 입고 나와서 좀 춥다.": "Trời se lạnh mà tôi lại mặc áo mỏng ra ngoài nên hơi lạnh."
+  },
+  "일기": {
+    "나는 매일 밤 일기를 적으며 하루를 정리하는 시간을 갖는다.": "Tối nào tôi cũng dành thời gian viết nhật ký để nhìn lại một ngày."
+  },
+  "파랗다": {
+    "눈앞에 펼쳐진 바다는 온통 파랬다.": "Biển trải rộng trước mắt xanh biếc một màu."
+  },
+  "유행": {
+    "요즘 젊은 사람들 사이에서 짧은 머리가 유행이다.": "Dạo này tóc ngắn đang là mốt trong giới trẻ."
+  },
+  "물고기": {
+    "수족관의 물고기들의 입에서는 계속 물방울들이 뽀글거리며 올라왔다.": "Từ miệng những chú cá trong bể, bong bóng nước liên tục sủi lên."
+  },
+  "새해": {
+    "나는 부모님께 새해 인사를 드렸다.": "Tôi chúc Tết bố mẹ."
+  },
+  "첫날": {
+    "오늘은 내가 회사에 처음으로 출근하는 첫날이어서 모든 것이 새롭게 느껴졌다.": "Hôm nay là ngày đầu tiên tôi đi làm ở công ty nên mọi thứ đều thấy mới mẻ."
+  },
+  "저런": {
+    "나는 다른 사람을 도와줄 수 있는 저런 종류의 일을 하고 싶다.": "Tôi muốn làm những công việc như thế, có thể giúp đỡ người khác."
+  },
+  "시어머니": {
+    "지수는 시어머니가 친딸처럼 예뻐하는 며느리이다.": "Jisu là cô con dâu được mẹ chồng thương như con gái ruột."
+  },
+  "식다": {
+    "국이 다 식었으니까 다시 데워 줄게요.": "Canh nguội hết rồi, để tôi hâm nóng lại cho."
+  },
+  "명절": {
+    "우리 엄마는 명절이 되면 할 일이 많아서 스트레스를 많이 받으신다.": "Cứ đến dịp lễ Tết là mẹ tôi có nhiều việc phải làm nên rất căng thẳng."
+  },
+  "바이올린": {
+    "나는 클래식 음악을 좋아하는데, 특히 피아노와 바이올린의 이중주를 좋아한다.": "Tôi thích nhạc cổ điển, đặc biệt là những bản song tấu piano và violin."
+  },
+  "출입": {
+    "동생은 어릴 적부터 몸이 약해 병원 출입이 잦았다.": "Em tôi từ nhỏ đã yếu nên thường xuyên ra vào bệnh viện."
+  },
+  "회색": {
+    "법당 안에 회색 승복을 입은 승려들이 모여 있었다.": "Trong chính điện, các nhà sư mặc áo cà sa màu xám đang tụ họp."
+  },
+  "글쎄요": {
+    "“이번 주말에 등산 갈래요?” “글쎄요, 날씨를 보고 정할게요.”": "“Cuối tuần này đi leo núi không?” “Để xem đã, tôi sẽ xem thời tiết rồi quyết định.”"
+  },
+  "독서": {
+    "인터넷이 급속히 발달한 오늘날에도 학습의 대부분은 독서를 통해 이루어진다.": "Ngay cả ngày nay khi Internet phát triển nhanh chóng, phần lớn việc học tập vẫn diễn ra qua việc đọc sách."
+  },
+  "녹색": {
+    "여름이 다가오자 공원의 나무는 온통 녹색으로 물들었다.": "Hè đến gần, cây cối trong công viên phủ một màu xanh lục."
+  },
+  "인분": {
+    "운동선수 네 명이서 불고기 십 인분을 먹었다.": "Bốn vận động viên đã ăn hết mười suất thịt bò bulgogi."
+  },
+  "푹": {
+    "푹 자고 일어났더니 머리가 맑아졌다.": "Ngủ một giấc ngon lành dậy, đầu óc tôi tỉnh táo hẳn."
+  },
+  "얼다": {
+    "강물이 새파랗게 얼어서 유리알 같았다.": "Mặt sông đóng băng xanh biếc như những viên thủy tinh."
+  },
+  "토끼": {
+    "내가 다가가자 토끼는 깡충깡충 뛰어서 멀리 도망갔다.": "Tôi vừa lại gần là chú thỏ đã nhảy tót đi thật xa."
+  },
+  "인형": {
+    "어린아이 셋이서 인형을 가지고 소꿉놀이를 하고 있다.": "Ba đứa trẻ đang cầm búp bê chơi đồ hàng."
+  },
+  "이모": {
+    "엄마가 일하시는 동안 나는 외할머니와 이모의 보살핌을 받았다.": "Trong lúc mẹ đi làm, tôi được bà ngoại và dì chăm sóc."
+  },
+  "조카": {
+    "나는 결혼한 형이 둘이나 있어서 조카가 많다.": "Tôi có tới hai người anh trai đã lập gia đình nên có nhiều cháu."
+  },
+  "뱀": {
+    "지수는 산에 갔다가 기어가는 뱀을 보고는 무서워서 소리를 질렀다.": "Lên núi, Jisu nhìn thấy một con rắn đang bò nên sợ hãi hét lên."
+  },
+  "영하": {
+    "전국적으로 기온이 영하로 내려가면서 도로 곳곳이 얼어붙었다.": "Nhiệt độ trên cả nước xuống dưới không độ khiến nhiều đoạn đường bị đóng băng."
+  },
+  "뒤쪽": {
+    "학부모들은 교실 뒤쪽에 서서 수업을 참관했다.": "Các phụ huynh đứng ở cuối lớp dự giờ."
+  },
+  "삼촌": {
+    "아버지는 형, 즉 나한테는 삼촌이 아직까지 결혼하지 않고 계셔 걱정이라고 하셨다.": "Bố nói rằng anh trai bố, tức là bác tôi, đến giờ vẫn chưa lập gia đình nên bố rất lo."
+  },
+  "와": {
+    "와, 정말 오랜만이네요. 반가워요.": "Ôi, lâu lắm rồi mới gặp. Mừng quá!"
+  },
+  "외출": {
+    "언니는 오랜만에 시내 외출에 마음이 들떠서 잔뜩 멋을 냈다.": "Lâu lắm mới được ra phố, chị tôi háo hức diện thật đẹp."
+  },
+  "어젯밤": {
+    "어젯밤에 내린 눈이 얼어서 출근길이 무척 미끄러웠다.": "Tuyết rơi đêm qua đóng băng khiến đường đi làm rất trơn."
+  },
+  "늘어나다": {
+    "인원이 늘어날수록 다양한 의견이 나와서 일에 도움이 된다.": "Càng đông người thì càng có nhiều ý kiến khác nhau, giúp ích cho công việc."
+  },
+  "혹은": {
+    "이 좌석은 임산부 혹은 노약자를 위한 전용석입니다.": "Ghế này là ghế dành riêng cho phụ nữ mang thai hoặc người già yếu."
+  },
+  "취하다": {
+    "남자는 술에 취해 비틀거리며 걸었다.": "Người đàn ông say rượu bước đi loạng choạng."
+  },
+  "무렵": {
+    "내가 졸업을 앞두고 있던 무렵 학교에서 큰 사고가 발생했다.": "Vào khoảng thời gian tôi sắp tốt nghiệp, ở trường đã xảy ra một tai nạn lớn."
+  },
+  "오": {
+    "이에 삼을 더하면 오이다.": "Hai cộng ba bằng năm."
+  },
+  "주사": {
+    "주사가 아픈지 아기는 크게 울음을 터뜨렸다.": "Có lẽ vì tiêm đau nên em bé òa khóc."
+  },
+  "두세": {
+    "그는 밥을 두세 그릇은 거뜬히 먹어 치울 기세였다.": "Anh ấy trông như thể có thể ăn gọn hai ba bát cơm."
+  },
+  "열흘": {
+    "이 책은 발행 열흘만에 베스트셀러로 선정되었다.": "Cuốn sách này đã được bình chọn là sách bán chạy chỉ mười ngày sau khi phát hành."
+  },
+  "주무시다": {
+    "할아버지, 안녕히 주무셨어요?": "Ông ơi, ông ngủ có ngon không ạ?"
+  },
+  "중요": {
+    "나는 중요 부분에 밑줄을 치면서 책을 읽었다.": "Tôi vừa đọc sách vừa gạch chân những phần quan trọng."
+  },
+  "고추장": {
+    "비빔밥이 싱거워서 고추장을 더 넣어서 비벼 먹었다.": "Cơm trộn nhạt nên tôi cho thêm tương ớt gochujang rồi trộn ăn."
+  },
+  "입원": {
+    "암 환자인 지수는 오랜 입원 생활에 지쳐 있었다.": "Là bệnh nhân ung thư, Jisu đã mệt mỏi vì thời gian nằm viện kéo dài."
+  },
+  "두통": {
+    "머리가 자주 아파서 병원에 가 보니 신경성 두통이라고 하였다.": "Tôi hay bị đau đầu nên đi khám, bác sĩ bảo là đau đầu do căng thẳng thần kinh."
+  },
+  "모기": {
+    "날이 더워서 옥상에서 하룻밤 잤는데 모기에게 온통 심하게 물렸다.": "Trời nóng nên tôi ngủ một đêm trên sân thượng, kết quả bị muỗi đốt khắp người."
+  },
+  "장난감": {
+    "어린 조카는 소리를 내며 빠르게 움직이는 장난감 기차를 사 달라고 떼를 썼다.": "Đứa cháu nhỏ của tôi nằng nặc đòi mua đoàn tàu đồ chơi vừa kêu vừa chạy nhanh."
+  },
+  "아래쪽": {
+    "나는 자주 신지 않는 신발들을 신발장의 아래쪽에 넣었다.": "Tôi để những đôi giày ít đi ở ngăn dưới của tủ giày."
+  },
+  "위쪽": {
+    "지수는 위쪽에서 떨어지는 공에 머리를 맞았다.": "Jisu bị quả bóng từ trên rơi xuống trúng đầu."
+  },
+  "저번": {
+    "저번처럼 또 넘어질까 두려워 그녀는 한 발 한 발 조심스럽게 발을 내디뎠다.": "Sợ lại ngã như lần trước, cô ấy thận trọng bước từng bước một."
+  },
+  "사계절": {
+    "봄부터 겨울까지 사계절의 변화가 일어나는 현상은 지구의 공전과 관련되어 있다.": "Hiện tượng thay đổi bốn mùa từ xuân đến đông có liên quan đến chuyển động quay quanh Mặt Trời của Trái Đất."
+  },
+  "배드민턴": {
+    "우리 부모님은 아침마다 공원에서 배드민턴을 치신다.": "Sáng nào bố mẹ tôi cũng chơi cầu lông ở công viên."
+  },
+  "자판기": {
+    "나는 목이 말라 자판기에서 음료수를 뽑아 마셨다.": "Khát nước nên tôi mua nước uống ở máy bán hàng tự động."
+  },
+  "농구": {
+    "보통 키가 큰 사람들이 농구를 할 때 유리하다.": "Thường thì người cao có lợi thế khi chơi bóng rổ."
+  },
+  "코끼리": {
+    "나는 동물원에 가서 코끼리를 보았다.": "Tôi đến sở thú xem voi."
+  },
+  "평일": {
+    "집에 돌아온 아들의 표정이 평일과 다르게 심상치 않았다.": "Vẻ mặt cậu con trai khi về nhà khác hẳn mọi khi, có điều gì đó bất thường."
+  },
+  "스키장": {
+    "겨울 방학 기간에 스키장에서 스키 강습이 이루어질 예정이다.": "Trong kỳ nghỉ đông, khu trượt tuyết dự kiến sẽ mở các lớp dạy trượt tuyết."
+  },
+  "나흘": {
+    "나는 감기 때문에 나흘 동안 잠을 제대로 못 잤다.": "Vì bị cảm nên suốt bốn ngày tôi không ngủ được tử tế."
+  },
+  "다이어트": {
+    "지수는 다이어트를 한다면서 평소보다 적은 양의 음식을 먹었다.": "Jisu nói đang ăn kiêng nên ăn ít hơn mọi khi."
+  },
+  "손녀": {
+    "이제 손녀가 생기셨으니 할아버지가 되셨네요.": "Giờ đã có cháu gái rồi, vậy là bác đã lên chức ông rồi nhé."
+  },
+  "동물원": {
+    "어린이들은 동물원에 있는 커다란 동물들을 좋아한다.": "Trẻ em thích những con vật to lớn trong sở thú."
+  },
+  "모레": {
+    "내일이나 모레쯤 시장에 나가 장을 보려고 한다.": "Tôi định ngày mai hoặc ngày kia ra chợ mua đồ."
+  },
+  "생신": {
+    "승규의 아버지께서는 올해 예순 번째 생신을 맞이하셨다.": "Năm nay bố của Seunggyu mừng sinh nhật lần thứ sáu mươi."
+  },
+  "우표": {
+    "나는 취미로 예쁜 우표들을 모은다.": "Tôi sưu tầm những con tem đẹp làm sở thích."
+  },
+  "강아지": {
+    "아버지는 태어난 지 얼마 안 된 강아지를 집으로 데려오셨다.": "Bố mang về nhà một chú cún con mới sinh chưa được bao lâu."
+  },
+  "연세": {
+    "연세가 많으신 분들은 건강에 유의해야 합니다.": "Những người lớn tuổi cần chú ý giữ gìn sức khỏe."
+  },
+  "축구공": {
+    "운동장에는 축구공을 차며 놀고 있는 아이들이 있었다.": "Trên sân vận động có bọn trẻ đang chơi đá bóng."
+  },
+  "스케이트": {
+    "저는 지난 주말에 동생과 함께 스케이트를 타러 다녀왔어요.": "Cuối tuần trước tôi đã cùng em đi trượt băng."
+  },
+  "성함": {
+    "선생님은 학생들에게 종이에 부모님의 성함을 적으라고 말했다.": "Thầy giáo bảo học sinh ghi tên bố mẹ vào giấy."
+  },
+  "까만색": {
+    "어두운 색을 좋아하신다면 까만색 자동차를 선택해 보세요.": "Nếu bạn thích màu tối, hãy thử chọn chiếc ô tô màu đen."
+  },
+  "억": {
+    "우리 회사는 매출이 수십 억이 넘는다.": "Doanh thu của công ty chúng tôi vượt quá vài tỷ won."
+  },
+  "더욱": {
+    "앞으로 시장 개방이 확대되면 국내 시장 경쟁은 더욱 가열될 것이다.": "Sau này nếu mở cửa thị trường rộng hơn, cạnh tranh ở thị trường trong nước sẽ càng gay gắt hơn."
+  },
+  "알아보다": {
+    "우리는 일본 여행에 대한 정보를 인터넷으로 알아보았다.": "Chúng tôi tìm hiểu thông tin về chuyến du lịch Nhật Bản trên mạng."
+  },
+  "내": {
+    "내가 이 일의 책임자이다.": "Tôi là người chịu trách nhiệm cho việc này."
+  },
+  "대": {
+    "하늘에 비행기 두 대가 날아가고 있다.": "Trên bầu trời có hai chiếc máy bay đang bay."
+  },
+  "회": {
+    "우리 학교 축제는 여러 회가 지나면서 날로 유명해졌다.": "Lễ hội của trường tôi qua nhiều kỳ tổ chức đã ngày càng nổi tiếng."
+  },
+  "비다": {
+    "이삿짐을 빼고 나자 집이 텅 비었다.": "Dọn đồ đạc chuyển nhà đi rồi, căn nhà trống trơn."
+  },
+  "분명하다": {
+    "돌아가신 할머니의 얼굴이 분명하게 떠올랐다가 다시 흐릿해졌다.": "Gương mặt người bà đã khuất hiện lên rõ nét rồi lại mờ đi."
+  },
+  "차다": {
+    "지수가 속이 꽉 찬 수박을 한 통 사 왔다.": "Jisu mua về một quả dưa hấu ruột đặc."
+  },
+  "도": {
+    "갑자기 영하 십 도까지 내려가는 한파에 명동 거리가 한산했다.": "Đợt rét đột ngột xuống tới âm mười độ khiến đường phố Myeongdong vắng vẻ."
+  },
+  "성": {
+    "김 과장과 김 부장은 성이 같다.": "Trưởng nhóm Kim và trưởng phòng Kim cùng họ."
+  },
+  "짝": {
+    "지수는 수저통에서 짝이 맞는 젓가락을 골랐다.": "Jisu chọn trong ống đựng thìa đũa một đôi đũa khớp với nhau."
+  },
+  "기타": {
+    "승규는 기타로 여러 가지 곡들을 연주할 수 있다.": "Seunggyu có thể chơi nhiều bản nhạc khác nhau bằng đàn ghi-ta."
+  },
+  "벌": {
+    "엄마는 시장에 가서 집에서 편히 입을 수 있는 옷을 한 벌 샀다.": "Mẹ đi chợ mua một bộ quần áo để mặc ở nhà cho thoải mái."
+  },
+  "달리기": {
+    "나는 아침 운동 겸 공원에서 달리기를 했다.": "Tôi chạy bộ ở công viên, coi như tập thể dục buổi sáng."
+  },
+  "지루하다": {
+    "교장 선생님의 말씀이 너무 오랫동안 계속되어서 학생들이 지루해 했다.": "Bài phát biểu của thầy hiệu trưởng kéo dài quá lâu nên học sinh thấy chán."
+  },
+  "국적": {
+    "저는 미국 국적이지만 쭉 캐나다에서 생활했어요.": "Tôi mang quốc tịch Mỹ nhưng từ trước đến nay vẫn sống ở Canada."
+  },
+  "단순": {
+    "담당자의 단순 착오로 내게 올 물건이 다른 사람에게 배달되었다.": "Do một sơ suất đơn giản của nhân viên phụ trách, món hàng lẽ ra gửi cho tôi đã bị giao cho người khác."
+  },
+  "매달": {
+    "우리 반은 매달 두 번씩, 거의 이 주에 한 번씩 시험을 쳤다.": "Lớp chúng tôi mỗi tháng thi hai lần, gần như cứ hai tuần thi một lần."
+  },
+  "바깥쪽": {
+    "발바닥 바깥쪽이 걸을 때마다 아파서 병원에 갔다.": "Mỗi lần đi bộ là mép ngoài lòng bàn chân lại đau nên tôi đã đi khám."
+  },
+  "심심하다": {
+    "지수는 밀린 집안일을 하느라 주말에도 심심할 겨를이 없었다.": "Jisu bận làm việc nhà còn tồn đọng nên cuối tuần cũng chẳng có lúc nào mà buồn chán."
+  },
+  "영": {
+    "영에 아무리 큰 수를 곱해도 결과는 영이 된다.": "Lấy số không nhân với số lớn đến đâu thì kết quả vẫn là không."
+  },
+  "구": {
+    "삼 곱하기 삼은 구이다.": "Ba nhân ba bằng chín."
+  },
+  "수고": {
+    "부모님께서는 자식을 키우는 데 수고를 아끼지 않으셨다.": "Bố mẹ đã không quản vất vả để nuôi dạy con cái."
+  },
+  "탁구": {
+    "체육 시간에 둘씩 짝을 지어 탁구 시합을 했다.": "Trong giờ thể dục, chúng tôi chia cặp thi đấu bóng bàn."
+  },
+  "분홍색": {
+    "유민이는 양 볼에 분홍색 화장품을 발라 화사해 보였다.": "Yumin đánh phấn hồng lên hai má trông thật tươi tắn."
+  },
+  "퇴원": {
+    "나는 수술을 받고 완전히 회복하여 퇴원을 했다.": "Tôi đã được phẫu thuật, hồi phục hoàn toàn và xuất viện."
+  },
+  "단풍": {
+    "나는 책장을 넘기다가 작년 가을에 주웠던 단풍을 찾았다.": "Đang lật trang sách, tôi tìm thấy chiếc lá phong nhặt được vào mùa thu năm ngoái."
+  },
+  "보라색": {
+    "하늘에 뜬 무지개의 안쪽에는 보라색이 있고 바깥쪽에는 빨간색이 있었다.": "Cầu vồng trên trời có màu tím ở vòng trong và màu đỏ ở vòng ngoài."
+  },
+  "출입국": {
+    "여권에 찍히는 출입국 도장은 나라마다 각기 다르다.": "Con dấu xuất nhập cảnh đóng trên hộ chiếu mỗi nước một khác."
+  },
+  "그저께": {
+    "그저께가 부모님의 결혼기념일이었다.": "Hôm kia là ngày kỷ niệm ngày cưới của bố mẹ tôi."
+  },
+  "감기약": {
+    "지수는 기침이 너무 심해서 감기약을 사 먹었다.": "Ho nặng quá nên Jisu mua thuốc cảm về uống."
+  },
+  "검정": {
+    "할머니는 희끗희끗한 머리를 검정으로 염색하셨다.": "Bà đã nhuộm đen mái tóc lốm đốm bạc."
+  },
+  "구십": {
+    "구십에 십을 더하면 백이 된다.": "Chín mươi cộng mười bằng một trăm."
+  },
+  "다음날": {
+    "우리는 아쉬운 마음에 다음날을 기약하며 헤어졌다.": "Chúng tôi chia tay trong luyến tiếc, hẹn gặp lại hôm sau."
+  },
+  "출석": {
+    "법원은 불법 자금을 마련한 혐의의 정치인에게 출석을 요구했다.": "Tòa án yêu cầu chính trị gia bị nghi gây quỹ bất hợp pháp phải có mặt."
+  },
+  "입학시험": {
+    "언니는 입학시험을 준비하기 위해 주말에도 도서관에 갔다.": "Chị tôi đến thư viện cả cuối tuần để ôn thi tuyển sinh."
+  },
+  "연구": {
+    "연구원들은 며칠째 밤새도록 실험 연구에 몰두하고 있다.": "Mấy hôm nay các nhà nghiên cứu thức trắng đêm miệt mài nghiên cứu thực nghiệm."
+  },
+  "과제": {
+    "역사는 항상 새로운 단계의 과제를 우리에게 제시한다.": "Lịch sử luôn đặt ra cho chúng ta những nhiệm vụ của một giai đoạn mới."
+  },
+  "박사": {
+    "지수는 박사 과정을 마치고 학위 논문을 준비하고 있다.": "Jisu đã học xong chương trình tiến sĩ và đang chuẩn bị luận án."
+  },
+  "모임": {
+    "나는 술을 좋아해 친구들과의 모임이 잦다.": "Tôi thích uống rượu nên hay tụ tập với bạn bè."
+  },
+  "콩": {
+    "할머니께서는 직접 콩을 갈아서 두부를 만드셨다.": "Bà tự tay xay đậu để làm đậu phụ."
+  },
+  "서류": {
+    "나는 계약에 필요한 서류를 챙겨서 부동산으로 갔다.": "Tôi mang theo giấy tờ cần thiết cho hợp đồng rồi đến văn phòng bất động sản."
+  },
+  "출근": {
+    "나는 출근 시간에 쫓겨 아침도 못 먹고 집을 나섰다.": "Bị giờ đi làm thúc ép, tôi ra khỏi nhà mà chưa kịp ăn sáng."
+  },
+  "정거장": {
+    "나는 멀리서 오는 친구를 마중하러 정거장으로 나갔다.": "Tôi ra bến xe đón người bạn từ xa đến."
+  },
+  "농업": {
+    "이 동네에 사는 사람들은 대부분 농업에 종사하고 있는 농부이다.": "Phần lớn người dân sống ở vùng này là nông dân làm nông nghiệp."
+  },
+  "너무나": {
+    "아기를 안은 어머니의 모습이 너무나 행복해 보였다.": "Hình ảnh người mẹ bế con trông hạnh phúc vô cùng."
+  },
+  "받아쓰다": {
+    "대통령이 말하면 국무총리로부터 장관, 국장, 실무자에 이르기까지 일제히 그 말을 받아쓴다.": "Hễ tổng thống nói điều gì là từ thủ tướng, các bộ trưởng, cục trưởng đến cán bộ thực thi đều đồng loạt chép lại lời ấy."
+  },
+  "백만": {
+    "응모자 수는 백만에 가까울 정도로 많았다.": "Số người dự thi đông tới gần một triệu."
+  },
+  "까닭": {
+    "아버지가 오늘 집에 오지 않으신 것은 특별한 까닭이 있었기 때문이다.": "Bố hôm nay không về nhà là vì có lý do đặc biệt."
+  },
+  "전문": {
+    "약학을 전공한 민준이는 신약 개발을 전문으로 하는 연구소에서 일한다.": "Minjun học ngành dược nên làm việc ở một viện nghiên cứu chuyên phát triển thuốc mới."
+  },
+  "소년": {
+    "나는 어렸을 때 문학 소년이라 책 읽기를 매우 좋아했다.": "Hồi nhỏ tôi là cậu bé mê văn chương nên rất thích đọc sách."
+  },
+  "놓이다": {
+    "혼이 나지 않을까 걱정했던 나는 선생님의 따뜻한 미소에 마음이 놓였다.": "Đang lo sẽ bị mắng, tôi thấy nhẹ lòng trước nụ cười ấm áp của thầy."
+  },
+  "평화": {
+    "승규는 마음의 평화를 유지하기 위해 명상을 즐겨 한다.": "Seunggyu thường ngồi thiền để giữ cho tâm hồn được bình yên."
+  },
+  "전문가": {
+    "민준이는 직접 컴퓨터를 만들어서 쓸 수 있을 정도로 컴퓨터 전문가였다.": "Minjun là một chuyên gia máy tính, giỏi đến mức có thể tự lắp máy tính để dùng."
+  },
+  "신분증": {
+    "다른 사람의 신분증을 무단으로 도용한 범인이 붙잡혔다.": "Kẻ tự ý dùng trộm giấy tờ tùy thân của người khác đã bị bắt."
+  },
+  "십만": {
+    "이곳의 인구는 십만을 조금 넘는다.": "Dân số ở đây hơn một trăm nghìn người một chút."
+  },
+  "양치질": {
+    "양치질을 너무 오래 하면 치아가 상할 수도 있다.": "Đánh răng quá lâu có thể làm hại răng."
+  },
+  "윷놀이": {
+    "우리 가족은 정월에는 이렇게 함께 모여 윷놀이를 한다.": "Vào tháng Giêng, gia đình tôi lại quây quần chơi yut như thế này."
+  },
+  "자동판매기": {
+    "나는 지하철역 자동판매기에서 커피를 뽑아 마셨다.": "Tôi mua cà phê ở máy bán hàng tự động trong ga tàu điện ngầm rồi uống."
+  },
+  "저분": {
+    "저기 계신 저분이 최근 차기 서울 시장으로 거론되고 있는 분이다.": "Vị đang đứng đằng kia chính là người gần đây được nhắc đến như thị trưởng Seoul nhiệm kỳ tới."
+  },
+  "정확": {
+    "우리 회사의 배송은 신속과 정확을 보장한다.": "Công ty chúng tôi cam kết giao hàng nhanh chóng và chính xác."
+  },
+  "제": {
+    "제가 알기로는 그렇습니다.": "Theo tôi biết thì đúng là như vậy."
+  },
+  "주황색": {
+    "올 봄에는 주황색과 노란색이 유행할 전망이다.": "Mùa xuân năm nay, màu cam và màu vàng được dự báo sẽ thành mốt."
+  },
+  "켤레": {
+    "이 신발장에는 열 켤레의 신발을 보관할 수 있다.": "Tủ giày này có thể đựng được mười đôi giày."
+  },
+  "태극기": {
+    "경기장에 입장하는 한국 선수단의 가슴에는 태극기가 있었다.": "Trên ngực áo của đoàn vận động viên Hàn Quốc khi tiến vào sân vận động có in hình quốc kỳ Taegeukgi."
+  },
+  "테니스장": {
+    "학생들은 수업이 끝나자마자 테니스를 치기 위해 테니스장으로 갔다.": "Tan học là các học sinh đến ngay sân quần vợt để chơi quần vợt."
+  },
+  "하늘색": {
+    "어머니는 하늘색 벽지를 사용해 아이들의 방을 밝게 꾸며 주었다.": "Mẹ dùng giấy dán tường màu xanh da trời để trang trí phòng các con cho sáng sủa."
+  },
+  "헬스클럽": {
+    "지수는 살을 빼기 위해 헬스클럽에 가입했다.": "Jisu đã đăng ký tập ở phòng gym để giảm cân."
+  },
+  "굳다": {
+    "단단하게 굳어 버린 떡을 찜통에 넣고 다시 말랑말랑하게 쪘다.": "Tôi cho miếng bánh gạo đã cứng lại vào nồi hấp để hấp cho mềm trở lại."
+  },
+  "인정받다": {
+    "신인 가수인 그녀는 가창력을 인정받아 올해의 가수로 뽑혔다.": "Nữ ca sĩ mới vào nghề ấy được công nhận về khả năng ca hát và được chọn là ca sĩ của năm."
+  },
+  "날아다니다": {
+    "벌들이 꿀을 찾아 꽃 사이를 분주하게 날아다닌다.": "Những chú ong tất bật bay lượn giữa các bông hoa để tìm mật."
+  },
+  "점심때": {
+    "아침을 늦게 먹은 민준이는 점심때가 돼도 배가 고프지 않았다.": "Ăn sáng muộn nên đến giờ trưa Minjun vẫn chưa thấy đói."
+  },
+  "기말시험": {
+    "지수는 한 학기의 수업 내용을 정리하면서 기말시험을 대비하였다.": "Jisu ôn lại nội dung bài học của cả học kỳ để chuẩn bị cho kỳ thi cuối kỳ."
+  },
+  "따르다": {
+    "형사는 범인의 뒤를 따라 범인의 집까지 갔다.": "Viên thanh tra bám theo sau tên tội phạm đến tận nhà hắn."
+  },
+  "데": {
+    "민준이는 들를 데가 있다며 수업이 끝나자마자 빠르게 교실을 나갔다.": "Minjun nói có chỗ cần ghé qua nên vừa tan học đã vội rời khỏi lớp."
+  },
+  "경우": {
+    "비가 올 경우에는 행사가 취소됩니다.": "Trong trường hợp trời mưa, sự kiện sẽ bị hủy."
+  },
+  "통하다": {
+    "아버지는 다듬은 생선을 바람이 잘 통하는 곳에서 말리셨다.": "Bố phơi cá đã làm sạch ở chỗ thoáng gió."
+  },
+  "점": {
+    "붉은 잉크가 튀어 하얀 옷 위에는 붉은 점들이 얼룩덜룩 찍혀 있었다.": "Mực đỏ bắn lên khiến chiếc áo trắng lốm đốm những chấm đỏ."
+  },
+  "시대": {
+    "오늘날은 정보의 양이 곧 힘이 되는 정보화 시대이다.": "Ngày nay là thời đại thông tin, nơi lượng thông tin chính là sức mạnh."
+  },
+  "지역": {
+    "전라도와 경상도를 비롯한 남부 지역에 태풍이 불어닥쳐 큰 피해가 잇따랐다.": "Bão đổ bộ vào các vùng phía nam, trong đó có Jeolla-do và Gyeongsang-do, liên tiếp gây thiệt hại lớn."
+  },
+  "당신": {
+    "당신이 생각하고 있는 진실을 말해 주시오.": "Xin hãy nói ra sự thật mà ông đang nghĩ."
+  },
+  "밝히다": {
+    "전기가 나가서 촛불로 방 안을 밝혔다.": "Mất điện nên tôi thắp nến cho căn phòng sáng lên."
+  },
+  "및": {
+    "김 사장은 회사의 공장 설계 및 시공을 모두 한 건설 업체에 맡겼다.": "Giám đốc Kim đã giao toàn bộ việc thiết kế và thi công nhà máy của công ty cho một công ty xây dựng."
+  },
+  "또한": {
+    "부모가 행복하면 자녀들 또한 행복해진다.": "Cha mẹ hạnh phúc thì con cái cũng hạnh phúc."
+  },
+  "이루다": {
+    "이곳은 전통과 현대가 조화를 이루고 있다.": "Nơi đây truyền thống và hiện đại hòa quyện với nhau."
+  },
+  "민족": {
+    "세계에 단일한 민족으로 이루어진 국가는 많지 않다.": "Trên thế giới không có nhiều quốc gia chỉ gồm một dân tộc duy nhất."
+  },
+  "조사": {
+    "우리 회사는 설문 조사를 통해 고객들의 만족도나 불만 사항을 파악하려고 한다.": "Công ty chúng tôi muốn nắm bắt mức độ hài lòng và những điều không hài lòng của khách hàng thông qua khảo sát."
+  },
+  "년대": {
+    "이 소설은 1990년대 말 경제 위기를 맞은 한국 사회의 모습을 그리고 있다.": "Cuốn tiểu thuyết này khắc họa xã hội Hàn Quốc khi đối mặt với khủng hoảng kinh tế cuối thập niên 1990."
+  },
+  "세기": {
+    "1900년대는 한국에 역사적인 사건들이 많은 세기였다.": "Những năm 1900 là thế kỷ có nhiều sự kiện lịch sử ở Hàn Quốc."
+  },
+  "향하다": {
+    "지구의 북극으로 향한 쪽을 북쪽이라고 한다.": "Phía hướng về Bắc Cực của Trái Đất được gọi là phía bắc."
+  },
+  "관련": {
+    "유민이는 리포트를 쓰기 위해 관련 도서를 도서관에서 찾아 보았다.": "Yumin tìm sách liên quan ở thư viện để viết báo cáo."
+  },
+  "각": {
+    "우리는 배낭 하나만 메고 세계 각 나라를 돌아다녔다.": "Chúng tôi chỉ đeo một chiếc ba lô và đi khắp các nước trên thế giới."
+  },
+  "나서다": {
+    "오랜 시간 땡볕에 나서서 걸으니 땀이 줄줄 흐른다.": "Đi bộ ngoài trời nắng gắt suốt một thời gian dài, mồ hôi chảy ròng ròng."
+  },
+  "대표": {
+    "영화는 이제 시각 예술의 대표가 되었다.": "Điện ảnh giờ đây đã trở thành loại hình tiêu biểu của nghệ thuật thị giác."
+  },
+  "단체": {
+    "회사에서는 직원들이 어떤 단체를 조직하는 것을 경계했다.": "Công ty tỏ ra dè chừng việc nhân viên thành lập tổ chức nào đó."
+  },
+  "알려지다": {
+    "회장님이 어려운 이웃을 위해 큰돈을 기부했다는 사실이 뉴스를 통해 알려졌다.": "Việc chủ tịch quyên góp một khoản tiền lớn cho những người hàng xóm khó khăn đã được biết đến qua bản tin."
+  },
+  "제품": {
+    "유민이는 가전제품을 살 때는 유명 회사 제품을 선호한다.": "Khi mua đồ điện gia dụng, Yumin thích sản phẩm của các hãng nổi tiếng."
+  },
+  "전쟁": {
+    "국민 대부분은 전쟁보다 평화를 주장하였다.": "Phần lớn người dân lên tiếng ủng hộ hòa bình hơn là chiến tranh."
+  },
+  "마찬가지": {
+    "김치도 불고기와 마찬가지로 인기 있는 한국 음식이다.": "Kim chi cũng giống như bulgogi, là món ăn Hàn Quốc được yêu thích."
+  },
+  "현대": {
+    "현대의 과학 기술로도 풀지 못하는 불가사의한 일이 많이 있다.": "Có nhiều điều bí ẩn mà ngay cả khoa học kỹ thuật hiện đại cũng không giải thích được."
+  },
+  "차이": {
+    "우리 아버지와 어머니는 무려 열 살이라는 나이 차이가 난다.": "Bố mẹ tôi chênh lệch nhau tới mười tuổi."
+  },
+  "시절": {
+    "우리는 어린 시절 이야기를 밤이 새도록 나누었다.": "Chúng tôi thức thâu đêm kể chuyện thời thơ ấu."
+  },
+  "개인": {
+    "민주주의 국가에서 개인 하나하나가 다 정치에 관여해야 한다.": "Ở quốc gia dân chủ, mỗi cá nhân đều nên tham gia vào chính trị."
+  },
+  "근데": {
+    "승규는 오랜만에 집에 일찍 들어갔다. 근데 그날따라 집에 아무도 없었다.": "Lâu lắm Seunggyu mới về nhà sớm. Thế nhưng hôm đó lại chẳng có ai ở nhà."
+  },
+  "효과": {
+    "그녀는 다이어트를 해도 효과가 없는지 살이 하나도 빠지지 않았다.": "Có vẻ ăn kiêng không hiệu quả nên cô ấy chẳng giảm được cân nào."
+  },
+  "불교": {
+    "지수는 요즘 동양의 불교 문화에 대해 공부하고 있다.": "Dạo này Jisu đang tìm hiểu về văn hóa Phật giáo phương Đông."
+  },
+  "끌다": {
+    "나는 무거운 소파를 질질 끌어서 베란다 옆으로 옮겼다.": "Tôi kéo lê chiếc ghế sofa nặng ra cạnh ban công."
+  },
+  "나타내다": {
+    "사장은 몸이 안 좋다며 회의장에 모습을 나타내지 않았다.": "Giám đốc bảo không được khỏe nên đã không xuất hiện ở phòng họp."
+  },
+  "담다": {
+    "어머니는 끓인 물을 물병에 담으시고 냉장고에 넣으셨다.": "Mẹ đổ nước đun sôi vào bình rồi cho vào tủ lạnh."
+  },
+  "제대로": {
+    "유민이가 김치찌개를 제대로 만들지 않아 맛이 싱거웠다.": "Yumin nấu canh kim chi không đúng cách nên vị bị nhạt."
+  },
+  "공간": {
+    "집은 좁은 편이지만 수납 공간이 충분해서 생활하기에 편리해요.": "Nhà thuộc loại hẹp nhưng có đủ chỗ cất đồ nên sinh hoạt rất tiện."
+  },
+  "벌이다": {
+    "이 단체는 연말마다 불우 이웃 돕기 운동을 벌이고 있다.": "Cứ cuối năm, tổ chức này lại phát động phong trào giúp đỡ những người hàng xóm khó khăn."
+  },
+  "맡다": {
+    "식당을 개업하면서 어머니가 요리를 맡고 나는 배달을 맡았다.": "Khi mở quán ăn, mẹ đảm nhận việc nấu nướng còn tôi lo giao hàng."
+  },
+  "한편": {
+    "전쟁 때 영국과 프랑스는 한편이 되어서 독일을 공격했다.": "Thời chiến, Anh và Pháp đứng cùng một phe tấn công Đức."
+  },
+  "통일": {
+    "할아버지께서는 통일이 되어 남과 북이 하나가 되는 날을 늘 꿈꾸셨다.": "Ông tôi luôn mơ về ngày đất nước thống nhất, hai miền Nam Bắc về một mối."
+  },
+  "들어서다": {
+    "아버지 차가 마당에 들어서는 소리가 들렸다.": "Tôi nghe thấy tiếng xe của bố đi vào sân."
+  },
+  "군": {
+    "우리 군에는 세 개의 읍과 여섯 개의 면이 속해 있다.": "Huyện chúng tôi gồm ba thị trấn và sáu xã."
+  },
+  "일으키다": {
+    "나는 넘어진 아이를 일으키며 다친 곳은 없는지 물어 보았다.": "Tôi đỡ đứa bé bị ngã dậy và hỏi xem có bị thương chỗ nào không."
+  },
+  "그래도": {
+    "우리는 열심히 일을 했지만 그래도 마감 일자를 맞추지는 못했다.": "Chúng tôi đã làm việc chăm chỉ nhưng dù vậy vẫn không kịp thời hạn."
+  },
+  "일반": {
+    "이 영화는 일반 관객들에게도 인기가 많다.": "Bộ phim này cũng rất được khán giả phổ thông yêu thích."
+  },
+  "막다": {
+    "이 통에 구멍이 났는데 무엇으로 막으면 좋을까요?": "Cái thùng này bị thủng một lỗ, bịt bằng gì thì được nhỉ?"
+  },
+  "전국": {
+    "내일은 전국이 대체로 맑겠고 가끔씩 구름이 끼는 지역도 있겠습니다.": "Ngày mai trời trên cả nước nhìn chung quang đãng, có nơi thỉnh thoảng có mây."
+  },
+  "오늘날": {
+    "오늘날 휴대 전화를 쓰지 않는 사람은 거의 없다.": "Ngày nay hầu như không ai là không dùng điện thoại di động."
+  },
+  "어쩌다": {
+    "그는 어쩌다 길에서 마주쳐도 아는 척도 안 했다.": "Có tình cờ chạm mặt trên đường, anh ta cũng chẳng thèm chào hỏi."
+  },
+  "옮기다": {
+    "인부들은 이삿짐들을 새집 안으로 옮겼다.": "Những người thợ chuyển đồ đạc vào trong ngôi nhà mới."
+  },
+  "받아들이다": {
+    "우리는 학생들로부터 받아들인 성금을 양로원에 전달했다.": "Chúng tôi đã chuyển số tiền quyên góp nhận được từ học sinh đến viện dưỡng lão."
+  },
+  "각종": {
+    "최근 건강에 관한 관심이 높아지면서 각종 야채들의 소비가 늘고 있다.": "Gần đây, khi mối quan tâm đến sức khỏe tăng lên, lượng tiêu thụ các loại rau cũng tăng."
+  },
+  "빛": {
+    "빛이 들지 않는 방 안에는 컴컴한 어둠뿐이었다.": "Trong căn phòng không có ánh sáng lọt vào chỉ có bóng tối mịt mù."
+  },
+  "기본": {
+    "그는 기본이 안 되어 있어 아주 기초적인 수학 문제도 못 풀었다.": "Anh ấy không có kiến thức cơ bản nên đến bài toán rất đơn giản cũng không giải được."
+  },
+  "관리": {
+    "동창회의 회계인 유민이는 회원들이 낸 회비 관리를 맡고 있다.": "Là thủ quỹ của hội cựu học sinh, Yumin phụ trách quản lý tiền hội phí của các thành viên."
+  },
+  "그룹": {
+    "개인으로 과외를 받는 것보다 그룹 과외가 더 쌉니다.": "Học nhóm với gia sư rẻ hơn học kèm riêng."
+  },
+  "인생": {
+    "그는 의사가 되어 아픈 사람을 돕는 것이 인생 최대의 목표였다.": "Trở thành bác sĩ để giúp người bệnh là mục tiêu lớn nhất trong cuộc đời anh ấy."
+  },
+  "커다랗다": {
+    "아이는 커다란 인형을 낑낑거리면서 들고 갔다.": "Đứa trẻ ì ạch ôm con búp bê to tướng đi."
+  },
+  "외": {
+    "그 외에는 다른 방법이 없었다.": "Ngoài cách đó ra thì không còn cách nào khác."
+  },
+  "기계": {
+    "기계가 돌아가자 선반 위에 놓인 통나무가 일정한 크기로 잘려 나갔다.": "Máy vừa chạy, khúc gỗ đặt trên bàn máy đã bị cắt thành từng đoạn đều nhau."
+  },
+  "종교": {
+    "보통 한 나라의 종교는 문화와 깊은 연관이 있다.": "Thông thường tôn giáo của một quốc gia có mối liên hệ sâu sắc với văn hóa."
+  },
+  "보호": {
+    "위험한 작업을 할 때에는 다치지 않게 보호 장비를 반드시 착용해야 한다.": "Khi làm công việc nguy hiểm, nhất định phải mang đồ bảo hộ để không bị thương."
+  },
+  "공동": {
+    "나는 얼마 전 다른 작가와 함께 공동으로 책을 펴냈다.": "Cách đây không lâu, tôi cùng một tác giả khác đồng xuất bản một cuốn sách."
+  },
+  "죽음": {
+    "장례식장에 모인 사람들은 모두 그의 죽음을 슬퍼하며 눈물을 흘렸다.": "Những người có mặt ở nhà tang lễ đều rơi nước mắt thương tiếc trước sự ra đi của ông."
+  },
+  "예정": {
+    "결과 발표가 원래 잡혀 있던 예정보다 하루 일찍 났다.": "Kết quả được công bố sớm hơn một ngày so với dự kiến ban đầu."
+  },
+  "흔히": {
+    "라면은 흔히 먹는 음식이다.": "Mì gói là món ăn thường ngày."
+  },
+  "없어지다": {
+    "약을 먹고 푹 쉬었더니 몸살 기운이 서서히 없어졌다.": "Uống thuốc rồi nghỉ ngơi đầy đủ, cảm giác đau mỏi người dần dần biến mất."
+  },
+  "떠오르다": {
+    "새벽이 되니 주변이 점점 밝아 오며 태양이 서서히 떠올랐다.": "Trời rạng sáng, xung quanh sáng dần lên và mặt trời từ từ nhô lên."
+  },
+  "지나치다": {
+    "선생님은 지나치게 까부는 아이에게 주의를 주었다.": "Thầy giáo nhắc nhở đứa trẻ nghịch ngợm quá mức."
+  },
+  "떼다": {
+    "아이는 스티커를 벽에 붙였다 떼었다 하면서 장난을 쳤다.": "Đứa trẻ nghịch ngợm dán miếng dán lên tường rồi lại bóc ra."
+  },
+  "그중": {
+    "내 친구들은 모두 잘생겼지만 그중에서 승규가 제일 잘생기고 멋있다.": "Bạn bè tôi ai cũng đẹp trai, nhưng trong số đó Seunggyu là người đẹp trai và phong độ nhất."
+  },
+  "살리다": {
+    "그 의사는 많은 환자들을 살렸다.": "Vị bác sĩ ấy đã cứu sống rất nhiều bệnh nhân."
+  },
+  "이미지": {
+    "두 단어가 주는 공통된 이미지는 무엇입니까?": "Hình ảnh chung mà hai từ này gợi ra là gì?"
+  },
+  "높이다": {
+    "우리는 단층집을 이 층으로 높여서 세를 놨다.": "Chúng tôi nâng ngôi nhà một tầng lên thành hai tầng rồi cho thuê."
+  },
+  "막": {
+    "오래도록 기다렸던 소포가 지금 막 도착했다.": "Bưu kiện chờ đợi bấy lâu vừa mới đến."
+  },
+  "원래": {
+    "그 사람, 원래는 좋은 사람이었어.": "Người đó vốn dĩ là người tốt mà."
+  },
+  "뿌리": {
+    "꽃에 물을 너무 자주 주어서 뿌리가 썩었다.": "Tưới hoa quá thường xuyên nên rễ bị thối."
+  },
+  "상대": {
+    "남편은 집에 오면 아이의 놀이 상대가 되어 주곤 한다.": "Chồng tôi về nhà là thường chơi cùng con."
+  },
+  "충분히": {
+    "나는 어제 충분히 자지 못해서 하루 종일 졸음이 쏟아졌다.": "Hôm qua tôi ngủ không đủ giấc nên cả ngày buồn ngủ díp mắt."
+  },
+  "에너지": {
+    "나는 에너지가 많이 소모되는 운동을 해서 살을 많이 뺐다.": "Tôi giảm được nhiều cân nhờ tập những môn tiêu hao nhiều năng lượng."
+  },
+  "집안": {
+    "그는 온 식구가 음악을 하는 음악가 집안에서 태어났다.": "Anh ấy sinh ra trong một gia đình nhạc sĩ, cả nhà đều làm âm nhạc."
+  },
+  "죽이다": {
+    "지수가 깜빡하고 물을 주지 않아 기르던 화초를 죽였다.": "Jisu quên tưới nước nên làm chết chậu cây đang trồng."
+  },
+  "걔": {
+    "형, 아까 형 옆에 서 있던 걔 누구야?": "Anh ơi, đứa đứng cạnh anh lúc nãy là ai thế?"
+  },
+  "기초": {
+    "철학은 모든 학문의 기초이다.": "Triết học là nền tảng của mọi ngành học."
+  },
+  "오랜": {
+    "컴퓨터 앞에 오랜 시간 앉아 있었더니 눈이 아팠다.": "Ngồi trước máy tính lâu nên mắt tôi bị đau."
+  },
+  "인구": {
+    "지나치게 많은 인구의 이동은 도시에 큰 문제를 만들고 있습니다.": "Việc di chuyển dân số quá lớn đang gây ra những vấn đề nghiêm trọng cho thành phố."
+  },
+  "당연하다": {
+    "청소년 시기에는 이성에 관심이 많은 것이 당연하다.": "Ở tuổi thanh thiếu niên, việc quan tâm nhiều đến người khác giới là điều đương nhiên."
+  },
+  "형님": {
+    "나는 형이 결혼을 하고 나서부터는 형을 형님이라고 불렀다.": "Từ khi anh trai lấy vợ, tôi gọi anh ấy là \"hyeongnim\"."
+  },
+  "당장": {
+    "이 환자는 가족이 없어 퇴원해도 당장에 갈 곳이 없다.": "Bệnh nhân này không có gia đình nên dù có xuất viện thì trước mắt cũng chẳng có nơi nào để đi."
+  },
+  "사물": {
+    "나는 시를 통해 일상에서 흔히 볼 수 있는 모든 사물에 생명을 불어넣었다.": "Qua thơ ca, tôi thổi sức sống vào mọi sự vật thường thấy trong cuộc sống hằng ngày."
+  },
+  "일반적": {
+    "일반적으로 아침을 먹는 것이 건강에 좋다.": "Nói chung, ăn sáng là tốt cho sức khỏe."
+  },
+  "곱다": {
+    "예쁘게 한복을 입은 우리 언니의 모습이 곱다.": "Chị tôi mặc hanbok trông thật duyên dáng."
+  },
+  "새끼": {
+    "어미 새는 새끼에게 줄 먹이를 구하러 다녔다.": "Chim mẹ đi kiếm mồi cho chim con."
+  },
+  "견디다": {
+    "이 정도 돈이면 열흘은 견딜 수 있을 것 같았다.": "Với số tiền này chắc tôi cầm cự được mười ngày."
+  },
+  "뿌리다": {
+    "아침부터 비가 뿌리는 것을 보니 오늘도 장사가 잘 안 될 것 같다.": "Thấy mưa lất phất từ sáng, chắc hôm nay buôn bán lại ế ẩm."
+  },
+  "어쩌면": {
+    "어쩌면 우리가 이길지도 모른다.": "Biết đâu chúng ta lại thắng."
+  },
+  "희다": {
+    "하늘의 구름이 유난히 희다.": "Mây trên trời trắng muốt lạ thường."
+  },
+  "발달": {
+    "적당한 운동은 신체의 발달을 촉진하여 운동 능력을 높여 준다.": "Vận động vừa phải giúp thúc đẩy sự phát triển của cơ thể và nâng cao khả năng vận động."
+  },
+  "수많다": {
+    "나는 몇천 명이 지원한 시험에서 수많은 경쟁자를 따돌리고 시험에 합격했다.": "Trong kỳ thi có vài nghìn người đăng ký, tôi đã vượt qua vô số đối thủ để thi đỗ."
+  },
+  "공사": {
+    "수도관을 교체하는 공사로 인해 이틀 동안 수돗물이 나오지 않았다.": "Do thi công thay ống nước nên suốt hai ngày không có nước máy."
+  },
+  "단지": {
+    "나는 광고지를 인쇄하기 위해 대규모 출판 단지를 찾아갔다.": "Tôi tìm đến một khu in ấn xuất bản quy mô lớn để in tờ quảng cáo."
+  },
+  "전하다": {
+    "이 고소설은 현재 원본은 전하지 않는다.": "Cuốn tiểu thuyết cổ này hiện nay không còn lưu truyền bản gốc."
+  },
+  "선수": {
+    "우리 아들은 축구를 좋아해 늘 축구 선수가 되고 싶다고 말한다.": "Con trai tôi thích bóng đá nên lúc nào cũng nói muốn trở thành cầu thủ bóng đá."
+  },
+  "기억": {
+    "옛 사진을 보니 어릴 때의 즐거웠던 기억이 떠오른다.": "Xem những bức ảnh cũ, những kỷ niệm vui vẻ thời thơ ấu lại hiện về."
+  },
+  "들리다": {
+    "지수가 남편과 통화하는 내용이 전화기 밖으로 다 들렸다.": "Nội dung cuộc gọi giữa Jisu và chồng nghe rõ mồn một ra ngoài điện thoại."
+  },
+  "달리다": {
+    "말들이 들판 위를 신나게 달린다.": "Những chú ngựa phi nước đại thỏa thích trên cánh đồng."
+  },
+  "시키다": {
+    "나는 그 아이에게 심부름을 시켰다.": "Tôi sai đứa trẻ ấy đi làm việc vặt."
+  },
+  "원하다": {
+    "나는 말다툼을 벌인 친구와 화해를 원했다.": "Tôi muốn làm lành với người bạn mà tôi đã cãi nhau."
+  },
+  "웃음": {
+    "웃음이 너무 컸는지 사람들이 모두 나를 쳐다보았다.": "Có lẽ vì tôi cười to quá nên mọi người đều nhìn tôi."
+  },
+  "아나운서": {
+    "마침 라디오에서는 아나운서가 야구 중계를 하고 있었다.": "Đúng lúc đó, trên radio phát thanh viên đang tường thuật trận bóng chày."
+  },
+  "훌륭하다": {
+    "김 화백의 그림은 언제나 색감이 매우 훌륭하다.": "Tranh của họa sĩ Kim lúc nào cũng có màu sắc vô cùng xuất sắc."
+  },
+  "찾아오다": {
+    "졸업생 몇 명이 선생님을 찾아왔다.": "Vài học sinh đã tốt nghiệp đến thăm thầy."
+  },
+  "직장": {
+    "형은 오랜 직장 생활을 그만두고 사업을 시작했다.": "Anh tôi đã thôi công việc ở cơ quan sau nhiều năm và bắt đầu kinh doanh."
+  },
+  "냄새": {
+    "들판에 바람이 부니 풀 냄새가 난다.": "Gió thổi qua cánh đồng mang theo mùi cỏ."
+  },
+  "노인": {
+    "한낮에 공원에는 할 일 없는 노인들만이 여기저기 앉아 있었다.": "Giữa trưa, trong công viên chỉ có những người già nhàn rỗi ngồi rải rác đây đó."
+  },
+  "결정": {
+    "나는 충분히 생각한 끝에 유학을 가기로 결정을 내렸다.": "Sau khi suy nghĩ kỹ, tôi đã quyết định đi du học."
+  },
+  "썰다": {
+    "아버지는 창고에서 톱으로 통나무를 썰고 있었다.": "Bố đang cưa khúc gỗ trong nhà kho."
+  },
+  "이기다": {
+    "나는 월드컵 우승 팀을 맞히는 내기에서 친구들에게 이겼다.": "Tôi đã thắng bạn bè trong vụ cá cược đoán đội vô địch World Cup."
+  },
+  "왕": {
+    "왕이 죽자 왕자가 왕의 자리에 올랐다.": "Nhà vua băng hà, hoàng tử lên ngôi vua."
+  },
+  "그치다": {
+    "다행히 오전에 비가 그쳐 우리는 늦게나마 소풍을 갈 수 있었다.": "May là mưa tạnh vào buổi sáng nên dù muộn chúng tôi vẫn đi dã ngoại được."
+  },
+  "옳다": {
+    "선생님은 나의 나쁜 태도들을 옳게 고쳐 주셨다.": "Thầy giáo đã sửa cho đúng những thái độ chưa tốt của tôi."
+  },
+  "쳐다보다": {
+    "아이는 나뭇가지에 걸린 풍선을 쳐다보며 울고 있었다.": "Đứa trẻ vừa khóc vừa ngước nhìn quả bóng bay mắc trên cành cây."
+  },
+  "흔들다": {
+    "아버지가 집에 돌아오자 우리 집 강아지가 반갑다고 꼬리를 흔들며 반겼다.": "Bố về đến nhà, chú cún nhà tôi mừng rỡ vẫy đuôi đón."
+  },
+  "드라마": {
+    "‘첫사랑’은 많은 사람들이 보는 인기 드라마이다.": "\"Mối tình đầu\" là bộ phim truyền hình ăn khách được nhiều người xem."
+  },
+  "가리키다": {
+    "아이는 땅에 떨어뜨린 아이스크림을 가리키며 울었다.": "Đứa trẻ vừa khóc vừa chỉ vào cây kem bị rơi xuống đất."
+  },
+  "돌": {
+    "동생이 길을 가다 돌에 걸려 넘어졌다.": "Em tôi đang đi trên đường thì vấp phải hòn đá và ngã."
+  },
+  "뜨다": {
+    "바람이 심하게 불어서 도저히 눈을 뜨고 있을 수가 없었다.": "Gió thổi mạnh đến mức tôi không tài nào mở mắt được."
+  },
+  "땀": {
+    "운동장을 두 바퀴 뛴 유민이는 땀을 식히기 위해 그늘에 앉았다.": "Chạy hai vòng sân xong, Yumin ngồi vào bóng râm cho ráo mồ hôi."
+  },
+  "끓이다": {
+    "물을 끓이면 몇몇 세균은 없앨 수 있다.": "Đun sôi nước có thể diệt được một số vi khuẩn."
+  },
+  "찾아가다": {
+    "나는 할머니가 보고 싶어 무작정 할머니 댁에 찾아갔다.": "Nhớ bà quá, tôi cứ thế tìm đến nhà bà."
+  },
+  "밀다": {
+    "학생들은 책상을 옆으로 밀어 줄을 맞췄다.": "Học sinh đẩy bàn sang bên để xếp cho thẳng hàng."
+  },
+  "올라오다": {
+    "아랫집 아주머니는 우리집에 자주 올라온다.": "Cô hàng xóm ở tầng dưới thường lên nhà tôi chơi."
+  },
+  "희망": {
+    "지수는 언젠가 가수가 되리라는 희망을 가지고 있다.": "Jisu luôn ấp ủ hy vọng một ngày nào đó sẽ trở thành ca sĩ."
+  },
+  "글자": {
+    "할머니는 글자를 모르셔서 내가 편지를 보내도 읽지 못하신다.": "Bà tôi không biết chữ nên tôi gửi thư bà cũng không đọc được."
+  },
+  "착하다": {
+    "나는 선한 인상 때문에 항상 착한 역할만을 했는데 가끔은 나쁜 역할도 한번 해 보고 싶다.": "Vì gương mặt hiền lành nên tôi toàn đóng vai người tốt, đôi khi tôi cũng muốn thử đóng vai phản diện."
+  },
+  "누르다": {
+    "사진사가 카메라 셔터를 찰칵 눌러서 멋진 사진을 찍었다.": "Người thợ ảnh bấm \"tách\" nút chụp và có được một bức ảnh đẹp."
+  },
+  "끊다": {
+    "할머니는 단추를 다 달고 나서 이로 실을 끊으셨다.": "Đính xong cúc áo, bà cắn đứt sợi chỉ bằng răng."
+  },
+  "기쁨": {
+    "친한 친구들과 함께하는 모임에는 언제나 기쁨이 넘쳤다.": "Những buổi gặp mặt cùng bạn thân lúc nào cũng tràn ngập niềm vui."
+  },
+  "무릎": {
+    "나는 무릎에 묻은 흙을 털며 일어섰다.": "Tôi phủi đất dính trên đầu gối rồi đứng dậy."
+  },
+  "지르다": {
+    "군인들은 우렁찬 함성을 지르며 씩씩하게 훈련을 받고 있었다.": "Các quân nhân vừa hô vang vừa hăng hái luyện tập."
+  },
+  "늙다": {
+    "저는 늙으신 부모님과 함께 살고 있습니다.": "Tôi đang sống cùng bố mẹ đã già."
+  },
+  "입술": {
+    "건조한 날씨 탓에 입술이 텄다.": "Vì thời tiết hanh khô nên môi tôi bị nứt nẻ."
+  },
+  "볶다": {
+    "콩을 볶을 때는 타지 않게 약한 불에서 볶는다.": "Khi rang đậu, phải rang ở lửa nhỏ để không bị cháy."
+  },
+  "식품": {
+    "최근 환자를 위한 다양한 영양 식품들이 판매되고 있다.": "Gần đây có bán nhiều loại thực phẩm dinh dưỡng dành cho bệnh nhân."
+  },
+  "주부": {
+    "주부로 살던 아내가 갑자기 취업을 하겠다고 나섰다.": "Vợ tôi vốn làm nội trợ bỗng tuyên bố sẽ đi làm."
+  },
+  "지다": {
+    "이기고 지는 것은 싸워 봐야 안다.": "Thắng hay thua thì phải đấu mới biết."
+  },
+  "피": {
+    "칼에 손가락을 베어서 피가 났다.": "Tôi bị dao cứa vào ngón tay nên chảy máu."
+  },
+  "궁금하다": {
+    "지수는 백화점이 명절에 문을 여는지 궁금했다.": "Jisu tò mò không biết trung tâm thương mại có mở cửa vào dịp lễ không."
+  },
+  "약하다": {
+    "발표자의 말소리가 약해서 무슨 말을 하는지 잘 안 들린다.": "Giọng người thuyết trình nhỏ quá nên không nghe rõ đang nói gì."
+  },
+  "잘못하다": {
+    "내가 잘못한 것도 없이 혼이 날 때에는 정말 억울하다.": "Bị mắng trong khi mình chẳng làm sai gì thì thật là oan ức."
+  },
+  "공무원": {
+    "아버지는 시청에서 공무원으로 일하고 계신다.": "Bố tôi đang làm công chức ở tòa thị chính."
+  },
+  "굽다": {
+    "옥수수에 버터를 발라서 구워 먹으면 맛이 좋다.": "Phết bơ lên bắp ngô rồi nướng ăn rất ngon."
+  },
+  "기름": {
+    "유민이는 팬에 기름을 두르고 고기를 볶았다.": "Yumin tráng dầu vào chảo rồi xào thịt."
+  },
+  "섞다": {
+    "맥주에 소주를 조금 섞어 마셨더니 맥주만 마실 때보다 금방 취했다.": "Pha một chút soju vào bia uống thì say nhanh hơn uống bia không."
+  },
+  "섬": {
+    "우리는 배를 타고 섬에 들어갔다.": "Chúng tôi đi thuyền ra đảo."
+  },
+  "성장": {
+    "민준이는 12살 이후로 성장이 멈춰서 키가 작다.": "Minjun ngừng phát triển chiều cao từ năm 12 tuổi nên người thấp."
+  },
+  "증가": {
+    "물가가 오르면 사업의 예산 증가도 불가피하다.": "Khi vật giá tăng thì việc tăng ngân sách cho dự án cũng là điều khó tránh khỏi."
+  },
+  "연구소": {
+    "연구원들은 실험에 쓰기 위해 연구소에 고성능 컴퓨터를 들여놓았다.": "Các nhà nghiên cứu đã đưa máy tính hiệu năng cao vào viện nghiên cứu để dùng cho thí nghiệm."
+  },
+  "국어": {
+    "캐나다는 영어와 프랑스어를 국어로 사용한다.": "Canada sử dụng tiếng Anh và tiếng Pháp làm quốc ngữ."
+  },
+  "기능": {
+    "자동차는 엔진의 기능이 좋은 것으로 선택해야 오래 탈 수 있다.": "Phải chọn ô tô có động cơ hoạt động tốt thì mới đi được lâu."
+  },
+  "아무래도": {
+    "아무래도 예감이 좋지 않아 우리는 그곳을 빨리 떠났다.": "Dù sao thì linh cảm cũng không tốt nên chúng tôi đã nhanh chóng rời khỏi nơi đó."
+  },
+  "소비": {
+    "정부는 에너지 소비 절약 운동을 펴고 있다.": "Chính phủ đang triển khai phong trào tiết kiệm tiêu thụ năng lượng."
+  },
+  "매장": {
+    "새로 들어선 백화점에는 큰 스포츠 용품 매장이 있다.": "Trong trung tâm thương mại mới mở có một cửa hàng đồ thể thao lớn."
+  },
+  "반면": {
+    "이 가수는 가창력이 뛰어난 반면 춤 실력이 부족하다.": "Ca sĩ này có giọng hát xuất sắc, trái lại khả năng nhảy lại còn yếu."
+  },
+  "대기업": {
+    "많은 이들이 월급도 높고 복지 혜택이 많은 대기업에 입사하기를 원한다.": "Nhiều người mong muốn được vào làm ở các doanh nghiệp lớn vì lương cao và nhiều chế độ phúc lợi."
+  },
+  "경제적": {
+    "경제가 어려워지면서 경제적인 문제로 인한 이혼이 급증하고 있다.": "Khi kinh tế trở nên khó khăn, số vụ ly hôn vì vấn đề kinh tế đang tăng vọt."
+  },
+  "업체": {
+    "우리 회사는 이번 심사에서 모범 업체로 선정이 되었다.": "Công ty chúng tôi đã được chọn là doanh nghiệp kiểu mẫu trong đợt thẩm định lần này."
+  },
+  "중소기업": {
+    "경제가 어려워지면서 여러 중소기업들이 기업 운영에 어려움을 겪고 있다.": "Khi kinh tế trở nên khó khăn, nhiều doanh nghiệp vừa và nhỏ đang gặp khó khăn trong việc vận hành doanh nghiệp."
+  },
+  "분석": {
+    "문제 해결을 위해서는 먼저 문제에 대한 분석이 이루어져야 한다.": "Để giải quyết vấn đề, trước hết cần phải phân tích vấn đề đó."
+  },
+  "체험": {
+    "그 소설가는 체험을 바탕으로 쓰지 않은 작품은 하나도 없다고 말했다.": "Nhà văn ấy nói rằng không có tác phẩm nào của ông không được viết dựa trên trải nghiệm thực tế."
+  },
+  "마련": {
+    "지수가 집 마련에 필요한 돈을 모으기 위해서 적금을 들었다.": "Jisu đã gửi tiết kiệm định kỳ để gom đủ tiền mua nhà."
+  },
+  "확인": {
+    "남편은 아들이 친아들이 맞는지 확인 검사를 해 보자고 했다.": "Người chồng đề nghị làm xét nghiệm để xác nhận xem đứa con trai có đúng là con ruột hay không."
+  },
+  "보고": {
+    "우리 조가 조사한 결과의 보고는 유민이가 맡았다.": "Yumin đảm nhận việc báo cáo kết quả mà nhóm chúng tôi đã điều tra."
+  },
+  "품질": {
+    "그 가게에서 산 양말은 싸고 품질도 좋아서 자꾸 사게 된다.": "Tất mua ở cửa hàng đó vừa rẻ vừa có chất lượng tốt nên tôi cứ mua mãi."
+  },
+  "해결": {
+    "두 나라 사이에는 해결이 어려운 외교 문제가 걸려 있었다.": "Giữa hai nước tồn tại một vấn đề ngoại giao khó giải quyết."
+  },
+  "일상": {
+    "그녀를 만난 것은 무료했던 나의 일상에 잊지 못할 순간이었다.": "Gặp cô ấy là một khoảnh khắc khó quên trong cuộc sống thường nhật tẻ nhạt của tôi."
+  },
+  "먼지": {
+    "지수는 옛날 물건을 찾느라 먼지가 풀풀 날리는 창고를 다 뒤지고 있다.": "Jisu đang lục tung cả cái nhà kho bụi bay mù mịt để tìm đồ cũ."
+  },
+  "일상생활": {
+    "아나운서인 내 친구는 일상생활에서 사용하는 언어도 바르다.": "Bạn tôi là phát thanh viên nên ngay cả ngôn ngữ dùng trong sinh hoạt hằng ngày cũng rất chuẩn mực."
+  },
+  "대중교통": {
+    "차가 많이 막히는 출퇴근 시에는 지하철과 같은 대중교통을 이용하는 편이 좋다.": "Vào giờ đi làm và tan làm khi xe cộ tắc nhiều, tốt hơn nên dùng phương tiện giao thông công cộng như tàu điện ngầm."
+  },
+  "정부": {
+    "오늘은 민주주의 정부 수립 기념일이다.": "Hôm nay là ngày kỷ niệm thành lập chính phủ dân chủ."
+  },
+  "실천": {
+    "공자는 말보다 실천이 중요하다고 했다.": "Khổng Tử từng nói rằng việc làm quan trọng hơn lời nói."
+  },
+  "비로소": {
+    "나는 애인이 떠나고 난 후야 비로소 내가 그를 얼마나 사랑했는지 깨달았다.": "Mãi đến khi người yêu ra đi, tôi mới nhận ra mình đã yêu người ấy nhiều đến nhường nào."
+  },
+  "대기": {
+    "이 도시의 대기는 매연으로 인해 심각하게 오염되었다.": "Bầu không khí của thành phố này bị ô nhiễm nghiêm trọng do khói thải."
+  },
+  "호흡": {
+    "긴장한 민준이는 호흡을 가다듬고 나서 면접장으로 들어갔다.": "Minjun đang căng thẳng nên đã điều hòa lại nhịp thở rồi mới bước vào phòng phỏng vấn."
+  },
+  "일회용": {
+    "알뜰하신 어머니께서는 일회용 종이컵도 씻어서 여러 번 사용하신다.": "Mẹ tôi rất tiết kiệm, đến cả cốc giấy dùng một lần mẹ cũng rửa sạch để dùng lại nhiều lần."
+  },
+  "야외": {
+    "오랜만에 도시를 벗어나 야외로 나오니 한적해서 좋다.": "Lâu lắm rồi mới rời thành phố ra vùng ngoại ô, thấy yên tĩnh thật dễ chịu."
+  },
+  "근무": {
+    "승규는 회사의 근무 조건이 좋지 않아서 직장을 그만두었다.": "Seunggyu đã bỏ việc vì điều kiện làm việc ở công ty không tốt."
+  },
+  "사회적": {
+    "현대에는 근대에 비해 여성의 사회적인 지위가 향상되었다.": "So với thời cận đại, địa vị xã hội của phụ nữ thời hiện đại đã được nâng cao."
+  },
+  "진출": {
+    "최근 여성의 사회 진출이 늘어나고 있다.": "Gần đây, việc phụ nữ tham gia vào các hoạt động xã hội đang ngày càng tăng."
+  },
+  "책임지다": {
+    "우리 집에서는 아버지가 집안일을 책임지신다.": "Ở nhà tôi, bố là người đảm nhận việc nhà."
+  },
+  "방식": {
+    "김 대리는 회의에서 문제를 해결하는 효과적인 방식을 제안했다.": "Trợ lý Kim đã đề xuất trong cuộc họp một phương thức giải quyết vấn đề hiệu quả."
+  },
+  "지적": {
+    "승규는 발표자로 지적을 당한 순간 당황하여 얼굴이 붉어졌다.": "Khoảnh khắc bị chỉ định làm người thuyết trình, Seunggyu bối rối đến đỏ cả mặt."
+  },
+  "도입": {
+    "국내 기업의 대다수는 명예퇴직 제도를 도입했거나 도입을 검토하고 있다.": "Phần lớn doanh nghiệp trong nước đã áp dụng hoặc đang xem xét áp dụng chế độ nghỉ hưu tự nguyện."
+  },
+  "분명히": {
+    "어둠 속에서 나를 부르는 누군가의 목소리가 분명히 들렸다.": "Trong bóng tối, tôi nghe rõ ràng có giọng ai đó gọi tên mình."
+  },
+  "집중": {
+    "우리는 적의 부대 중에서 가장 약한 부대에 집중 공격을 퍼부었다.": "Chúng tôi đã dồn lực tấn công tập trung vào đơn vị yếu nhất trong quân địch."
+  },
+  "분명": {
+    "그때 내가 본 사람은 분명 지수였는데 지수는 자신이 아니었다고 우겼다.": "Người tôi nhìn thấy lúc đó rõ ràng là Jisu, vậy mà Jisu cứ khăng khăng bảo không phải mình."
+  },
+  "존재": {
+    "사람들은 신의 존재를 확인하고 싶어 한다.": "Con người muốn xác nhận sự tồn tại của thần linh."
+  },
+  "과목": {
+    "김 선생님께서는 과학 과목과 과학부 지도를 담당하신다.": "Thầy Kim phụ trách môn khoa học và hướng dẫn câu lạc bộ khoa học."
+  },
+  "수학": {
+    "선생님은 수학 시간에 학생들에게 구구단을 다 외우라고 시켰다.": "Trong giờ toán, thầy giáo bắt học sinh học thuộc hết bảng cửu chương."
+  },
+  "신입생": {
+    "내가 벌써 이 학년이 되어 신입생을 맞이하게 되었다.": "Thế mà tôi đã lên năm hai và sắp đón tân sinh viên."
+  },
+  "졸업생": {
+    "중학교 졸업생의 대다수가 고등학교로 진학했다.": "Phần lớn học sinh tốt nghiệp trung học cơ sở đã học lên trung học phổ thông."
+  },
+  "학자": {
+    "우리는 저명한 학자들을 초청하여 우리가 진행한 연구에 대해 심도 있게 논의했다.": "Chúng tôi đã mời các học giả nổi tiếng đến để thảo luận chuyên sâu về nghiên cứu mà chúng tôi đã thực hiện."
+  },
+  "제자": {
+    "제자의 도리는 스승의 가르침을 잘 따르는 것이다.": "Đạo làm trò là phải nghe theo lời dạy bảo của thầy."
+  },
+  "학용품": {
+    "나는 용돈의 대부분을 필통이나 연필, 공책과 같은 학용품에 사용한다.": "Tôi dùng phần lớn tiền tiêu vặt để mua dụng cụ học tập như hộp bút, bút chì và vở."
+  },
+  "전자": {
+    "선생님은 전자의 이동이 전류의 흐름을 발생시킨다고 설명했다.": "Thầy giáo giải thích rằng sự di chuyển của các electron tạo ra dòng điện."
+  },
+  "피로": {
+    "나는 목욕을 하며 피로를 풀었다.": "Tôi vừa tắm vừa xua tan mệt mỏi."
+  },
+  "형태": {
+    "거북이와 자라는 형태가 비슷해서 구별하기 어렵다.": "Rùa cạn và ba ba có hình dáng giống nhau nên khó phân biệt."
+  },
+  "화면": {
+    "화면 속에는 아름다운 풍경이 담겨 있었다.": "Trên màn hình là một khung cảnh tuyệt đẹp."
+  },
+  "이동": {
+    "나는 점심 먹을 시간이 없어서 회사로 이동 중에 빵을 먹었다.": "Vì không có thời gian ăn trưa nên tôi đã ăn bánh mì trong lúc di chuyển đến công ty."
+  },
+  "대형": {
+    "이 대형 서점에는 문구점과 커피숍, 햄버거 가게까지 들어와 있다.": "Hiệu sách lớn này có cả cửa hàng văn phòng phẩm, quán cà phê và cả tiệm hamburger."
+  },
+  "싸움": {
+    "우리 군은 적과의 싸움에서 크게 승리하였다.": "Quân ta đã giành thắng lợi lớn trong trận chiến với kẻ thù."
+  },
+  "적극": {
+    "입맛이 까다로운 친구가 적극 추천한 음식점에 가보니 요리가 정말 맛있다.": "Tôi đến nhà hàng mà người bạn kén ăn hết lời giới thiệu, thấy đồ ăn quả thật rất ngon."
+  },
+  "봉지": {
+    "동생은 라면 봉지를 뜯어 면을 끓는 물에 넣었다.": "Em tôi xé gói mì rồi thả mì vào nồi nước đang sôi."
+  },
+  "기도": {
+    "지수는 하느님께 가족 모두가 건강하게 해 달라고 기도를 드렸다.": "Jisu cầu nguyện với Chúa xin cho cả gia đình đều khỏe mạnh."
+  },
+  "다만": {
+    "내게 소중한 사람은 다만 어머니뿐이다.": "Người quý giá đối với tôi chỉ có mẹ mà thôi."
+  },
+  "지원": {
+    "이 단체에서는 우수한 연구원들에게 연구비 지원을 하고 있다.": "Tổ chức này đang hỗ trợ kinh phí nghiên cứu cho những nhà nghiên cứu xuất sắc."
+  },
+  "고객": {
+    "호텔은 더 많은 고객을 유치하기 위해 숙박비를 내렸다.": "Khách sạn đã hạ giá phòng để thu hút thêm nhiều khách hàng."
+  },
+  "소문": {
+    "부자라고 소문이 난 김 사장은 사실 소문과 달리 돈이 별로 없다.": "Giám đốc Kim nổi tiếng là người giàu, nhưng thực ra khác với lời đồn, ông ấy chẳng có mấy tiền."
+  },
+  "과학자": {
+    "공룡이 멸망한 것이 혜성과의 충돌 때문이라고 주장하는 과학자들도 있다.": "Cũng có những nhà khoa học cho rằng khủng long bị tuyệt chủng là do va chạm với sao chổi."
+  },
+  "모델": {
+    "형은 새 차가 출시되자마자 새 모델로 차를 바꿨다.": "Xe mới vừa ra mắt là anh tôi đã đổi ngay sang mẫu mới."
+  },
+  "토론": {
+    "학생들은 낙태 문제에 대하여 찬반 토론을 벌였다.": "Các học sinh đã tổ chức tranh luận ủng hộ và phản đối về vấn đề phá thai."
+  },
+  "합격": {
+    "지수는 친구의 대학 합격 소식을 듣고 축하 전화를 걸었다.": "Nghe tin bạn đỗ đại học, Jisu đã gọi điện chúc mừng."
+  },
+  "논리": {
+    "선생님은 논리에 맞게 생각하기 위해 책을 많이 읽으라고 하셨다.": "Thầy giáo khuyên chúng tôi nên đọc nhiều sách để suy nghĩ một cách logic."
+  },
+  "이익": {
+    "학교 전체 이익을 위해서는 학생들이 조금씩 불편함을 겪어야 했다.": "Vì lợi ích chung của cả trường, học sinh phải chịu bất tiện một chút."
+  },
+  "근로자": {
+    "최근 들어 근로자 복지를 위해 노력하는 회사들이 늘어나고 있다.": "Gần đây, ngày càng nhiều công ty nỗ lực vì phúc lợi của người lao động."
+  },
+  "예금": {
+    "나는 취업 후 예금 계좌를 만들어서 매달 조금씩 저축을 하고 있다.": "Sau khi đi làm, tôi đã mở tài khoản tiền gửi và hàng tháng tiết kiệm một ít."
+  },
+  "장사": {
+    "트럭으로 생선 장사를 하던 승규는 돈을 금세 모아 가게를 내었다.": "Seunggyu từng bán cá bằng xe tải, chẳng mấy chốc đã gom đủ tiền mở cửa hàng."
+  },
+  "용돈": {
+    "민준이는 아내에게 용돈을 타서 쓰고 있다.": "Minjun đang sống bằng tiền tiêu vặt nhận từ vợ."
+  },
+  "계약": {
+    "계약에 위반되는 행위를 하면 위약금을 물어야 한다.": "Nếu có hành vi vi phạm hợp đồng thì phải nộp tiền phạt vi phạm."
+  },
+  "보험": {
+    "이 보험은 이십 년 만기이다.": "Hợp đồng bảo hiểm này có thời hạn hai mươi năm."
+  },
+  "매력": {
+    "피카소의 그림은 보는 사람의 눈길을 끄는 매력이 있다.": "Tranh của Picasso có sức hấp dẫn thu hút ánh nhìn của người xem."
+  },
+  "최선": {
+    "나는 글을 잘 쓰기 위한 최선의 방법으로 꾸준히 책을 읽었다.": "Tôi đã kiên trì đọc sách như là cách tốt nhất để viết hay."
+  },
+  "규칙적": {
+    "가로수들이 일정한 간격을 두고 규칙적으로 배열되어 있다.": "Hàng cây ven đường được trồng đều đặn theo những khoảng cách nhất định."
+  },
+  "새우": {
+    "어시장에서 산 새우가 무척 신선해서 회로 먹었다.": "Tôm mua ở chợ cá rất tươi nên tôi đã ăn sống."
+  },
+  "무리": {
+    "내 형편에 자동차를 사는 것은 무리였다.": "Với hoàn cảnh của tôi, mua ô tô là quá sức."
+  },
+  "괜히": {
+    "친구는 술에 취하면 괜히 심술을 부린다.": "Bạn tôi hễ say rượu là lại vô cớ gây khó chịu."
+  },
+  "도구": {
+    "학생들은 운동회 때 다 쓴 페트병에 물감을 칠해 응원 도구로 사용하였다.": "Trong ngày hội thể thao, các học sinh đã sơn màu lên những chai nhựa đã dùng hết để làm dụng cụ cổ vũ."
+  },
+  "즉시": {
+    "나는 그녀를 본 즉시에 사랑에 빠졌다.": "Tôi đã phải lòng cô ấy ngay khi vừa nhìn thấy."
+  },
+  "수준": {
+    "유권자들은 수준 높은 정치를 원한다.": "Cử tri mong muốn một nền chính trị có trình độ cao."
+  },
+  "수단": {
+    "문학은 작가의 의사를 효과적으로 전달하는 수단이다.": "Văn học là phương tiện truyền đạt hiệu quả ý tưởng của tác giả."
+  },
+  "우려": {
+    "집값 상승에 대한 우려의 목소리가 높아지고 있다.": "Những tiếng nói lo ngại về việc giá nhà tăng đang ngày càng lớn."
+  },
+  "실시": {
+    "다음 달부터 공공장소에서 흡연을 금지하는 법안이 실시가 된다.": "Từ tháng sau, luật cấm hút thuốc ở nơi công cộng sẽ được thi hành."
+  },
+  "전망": {
+    "사무실 앞에 건물이 새로 들어서서 전망을 가려 버렸다.": "Một tòa nhà mới mọc lên trước văn phòng đã che mất tầm nhìn."
+  },
+  "늘리다": {
+    "우리는 사무실을 사십 평에서 백 평으로 늘려 이사를 갔다.": "Chúng tôi đã mở rộng văn phòng từ bốn mươi pyeong lên một trăm pyeong và chuyển đi."
+  },
+  "줄어들다": {
+    "휴가 기간이어서 도시 안의 차량 수가 많이 줄어들었다.": "Vì đang là kỳ nghỉ nên số lượng xe cộ trong thành phố giảm đi nhiều."
+  },
+  "불리다": {
+    "어머니는 미역국을 끓이기 위해서는 말린 미역을 물에 불려야 한다고 말씀하셨다.": "Mẹ bảo rằng muốn nấu canh rong biển thì phải ngâm rong biển khô vào nước cho nở ra."
+  },
+  "차리다": {
+    "아내는 여러 요리를 만들어 상을 차렸다.": "Vợ tôi nấu nhiều món ăn rồi dọn lên bàn."
+  },
+  "그리": {
+    "영수를 그리 가도록 한 장본인인 승규는 정작 아직도 도착하지 않았다고 한다.": "Nghe nói Seunggyu, người đã bảo Yeongsu đi về hướng đó, thì chính mình lại vẫn chưa đến nơi."
+  },
+  "쌓이다": {
+    "청소를 안 해서 책상 위에 먼지가 많이 쌓였다.": "Vì không dọn dẹp nên bụi bám rất dày trên bàn."
+  },
+  "쥐다": {
+    "경기에 나가는 아들에게 어머니는 주먹을 쥐어 보이며 파이팅을 외쳤다.": "Mẹ nắm chặt tay giơ lên trước mặt cậu con trai sắp ra thi đấu và hô to: \"Cố lên!\""
+  },
+  "양": {
+    "양은 털이 부드럽고 성격이 온순하다.": "Cừu có bộ lông mềm và tính tình hiền lành."
+  },
+  "공기": {
+    "시골의 숲은 공기가 매우 맑았다.": "Không khí trong rừng ở vùng quê rất trong lành."
+  },
+  "닿다": {
+    "이 옷은 면으로 만들어져 피부에 닿는 느낌이 부드러웠다.": "Chiếc áo này được làm bằng vải bông nên cảm giác khi chạm vào da rất mềm mại."
+  },
+  "속하다": {
+    "토마토는 채소류에 속한다.": "Cà chua thuộc loại rau."
+  },
+  "이외": {
+    "승규는 여자 친구 이외는 다른 여자를 쳐다보지도 않는다.": "Ngoài bạn gái ra, Seunggyu không thèm nhìn đến người phụ nữ nào khác."
+  },
+  "기대": {
+    "우리 부모님은 나에게 거는 기대가 컸다.": "Bố mẹ tôi đặt rất nhiều kỳ vọng vào tôi."
+  },
+  "수표": {
+    "민준이는 은행에서 십만 원짜리 수표 한 장을 현금으로 바꿨다.": "Minjun đã đổi một tấm ngân phiếu mười vạn won thành tiền mặt ở ngân hàng."
+  },
+  "계산기": {
+    "민준이는 암산이 서툴러서 계산기를 자주 사용한다.": "Minjun tính nhẩm kém nên thường xuyên dùng máy tính."
+  },
+  "저축": {
+    "결혼 자금을 모으기 위해 나는 저축을 조금 더 늘리기로 결정했다.": "Để gom tiền cưới, tôi đã quyết định tăng thêm khoản tiết kiệm một chút."
+  },
+  "점원": {
+    "빵집 점원으로 일하는 승규는 모든 종류의 빵 이름을 외우고 있다.": "Seunggyu làm nhân viên ở tiệm bánh nên thuộc tên tất cả các loại bánh."
+  },
+  "노동": {
+    "나의 노동으로 우리 다섯 식구가 먹고산다.": "Cả gia đình năm người chúng tôi sống nhờ vào sức lao động của tôi."
+  },
+  "농민": {
+    "계속된 가뭄으로 농작물이 말라 죽어 농민들의 피해가 커지고 있다.": "Hạn hán kéo dài khiến hoa màu khô héo, thiệt hại của nông dân ngày càng lớn."
+  },
+  "달러": {
+    "미국 여행을 하려고 한화를 달러로 바꿨다.": "Tôi đã đổi tiền won sang đô la để đi du lịch Mỹ."
+  },
+  "주식": {
+    "민준은 열심히 번 돈을 전망 있는 회사의 주식에 모두 투자하였다.": "Minjun đã đầu tư toàn bộ số tiền vất vả kiếm được vào cổ phiếu của một công ty có triển vọng."
+  },
+  "농산물": {
+    "장마 때문에 모든 농산물의 가격이 올랐다.": "Vì mùa mưa mà giá của tất cả các loại nông sản đều tăng."
+  },
+  "액수": {
+    "그 정도면 적은 액수가 아니다.": "Mức đó không phải là số tiền nhỏ đâu."
+  },
+  "지출": {
+    "애들이 학교를 들어가자 교육비 지출이 늘었다.": "Khi bọn trẻ bắt đầu đi học thì khoản chi cho giáo dục cũng tăng lên."
+  },
+  "보람": {
+    "최선을 다해 노력하면 반드시 그만한 보람을 얻게 마련이다.": "Nếu nỗ lực hết mình thì nhất định sẽ nhận được thành quả xứng đáng."
+  },
+  "유교": {
+    "유교에서는 공자를 최고의 성인으로 꼽는다.": "Trong Nho giáo, Khổng Tử được coi là bậc thánh nhân vĩ đại nhất."
+  },
+  "담임": {
+    "김 선생님은 이 학년 때 우리 반 담임을 하셨던 분이다.": "Thầy Kim là người đã làm giáo viên chủ nhiệm lớp tôi hồi năm lớp hai."
+  },
+  "콩나물": {
+    "피아노 악보에는 콩나물 모양의 음표들이 어지럽게 그려져 있었다.": "Trên bản nhạc piano chi chít những nốt nhạc hình cây giá đỗ."
+  },
+  "받침": {
+    "라면을 끓여 온 그는 냄비 받침이 없어 책으로 냄비를 받쳤다.": "Anh ấy nấu mì xong mang ra nhưng không có miếng lót nồi nên đã kê nồi lên quyển sách."
+  },
+  "대가": {
+    "주문하신 물품에 대한 대가를 지불해 주십시오.": "Xin vui lòng thanh toán tiền cho các mặt hàng quý khách đã đặt."
+  },
+  "분리": {
+    "물과 기름은 분리가 되어서 층을 이룬다.": "Nước và dầu tách riêng ra và tạo thành các lớp."
+  },
+  "흙": {
+    "우리는 삽으로 흙을 파내고 나무를 심었다.": "Chúng tôi dùng xẻng đào đất rồi trồng cây."
+  },
+  "풀리다": {
+    "고삐가 풀린 망아지들은 제멋대로 목장 주변을 날뛰기 시작했다.": "Những chú ngựa con được tháo dây cương bắt đầu chạy nhảy tung tăng quanh trang trại."
+  },
+  "태양": {
+    "한낮의 태양은 모든 것을 태워 버릴 듯 뜨거웠다.": "Mặt trời giữa trưa nóng như muốn thiêu đốt mọi thứ."
+  },
+  "파도": {
+    "선원들은 밤새 폭풍우가 몰고 온 파도와 싸워야 했다.": "Các thủy thủ đã phải chống chọi suốt đêm với những con sóng do bão tố mang đến."
+  },
+  "가스": {
+    "나는 연구소에서 실험을 하다가 질소 가스를 마시고 어지럼증을 느꼈다.": "Trong lúc làm thí nghiệm ở viện nghiên cứu, tôi đã hít phải khí nitơ và cảm thấy chóng mặt."
+  },
+  "바위": {
+    "바닷가엔 기묘한 형상을 한 바위들이 늘어서 있었다.": "Trên bờ biển có những tảng đá hình thù kỳ lạ nằm nối tiếp nhau."
+  },
+  "햇살": {
+    "강물이 햇살을 받아 반짝였다.": "Dòng sông lấp lánh dưới ánh nắng."
+  },
+  "석유": {
+    "우리나라는 석유가 생산되지 않아서 대부분 수입에 의존하고 있다.": "Nước ta không sản xuất được dầu mỏ nên phần lớn phải phụ thuộc vào nhập khẩu."
+  },
+  "모래": {
+    "이 지역에서는 흙, 모래, 자갈의 채취가 엄격하게 금지되어 있다.": "Ở khu vực này, việc khai thác đất, cát và sỏi bị nghiêm cấm."
+  },
+  "강물": {
+    "폭우로 돌다리가 강물에 잠겼다.": "Vì mưa lớn, cây cầu đá đã bị nước sông nhấn chìm."
+  },
+  "더위": {
+    "논에서 농사일을 하던 농부들은 나무 그늘 아래 모여 더위를 식히고 있다.": "Những người nông dân đang làm việc ngoài ruộng tụ tập dưới bóng cây để tránh nóng."
+  },
+  "추위": {
+    "우리는 추위를 피해 모닥불 주위로 모여들었다.": "Chúng tôi quây quần quanh đống lửa trại để tránh rét."
+  },
+  "햇볕": {
+    "나는 뜨거운 햇볕에 얼굴이 까맣게 그을렸다.": "Mặt tôi bị cháy nắng đen sạm dưới cái nắng gay gắt."
+  },
+  "달빛": {
+    "오늘 밤은 보름달이 떠서 유난히도 달빛이 밝다.": "Đêm nay trăng tròn nên ánh trăng sáng lạ thường."
+  },
+  "경계": {
+    "두 나라 사이의 경계 지역에는 군사들이 대치하고 있었다.": "Ở khu vực biên giới giữa hai nước, quân lính đang đối đầu nhau."
+  },
+  "확보": {
+    "최근에는 기업들이 인재 확보를 위해 채용에 심혈을 기울이고 있다.": "Gần đây, các doanh nghiệp đang dồn tâm huyết vào việc tuyển dụng để đảm bảo nguồn nhân tài."
+  },
+  "위반": {
+    "나는 속도 위반으로 경찰에게 붙잡혔다.": "Tôi bị cảnh sát bắt vì vi phạm tốc độ."
+  },
+  "명령": {
+    "훈련을 받고 있는 군인들은 사격을 개시하라는 명령을 기다리고 있었다.": "Những người lính đang huấn luyện chờ lệnh bắt đầu nổ súng."
+  },
+  "역사가": {
+    "역사가는 객관적으로 역사 자료를 바라보려고 노력했다.": "Nhà sử học đã cố gắng nhìn nhận tư liệu lịch sử một cách khách quan."
+  },
+  "교류": {
+    "나라에서는 강물과 바닷물의 교류를 막기 위한 둑을 건설했다.": "Nhà nước đã xây đê để ngăn nước sông và nước biển hòa lẫn vào nhau."
+  },
+  "만남": {
+    "인맥을 소중한 재산이라고 생각하는 김 씨는 새로운 사람과의 만남을 중요하게 여긴다.": "Anh Kim coi các mối quan hệ là tài sản quý giá nên rất coi trọng những cuộc gặp gỡ với người mới."
+  },
+  "미디어": {
+    "고도의 정보화 시대로 접어들수록 미디어 산업은 더욱 발달하기 마련이다.": "Càng bước vào thời đại thông tin hóa cao độ, ngành công nghiệp truyền thông tất yếu càng phát triển."
+  },
+  "승용차": {
+    "민준이는 취업을 하자마자 승용차를 한 대 장만했다.": "Minjun vừa có việc làm là sắm ngay một chiếc ô tô con."
+  },
+  "물음": {
+    "어떤 현상에 대해 물음을 던지는 습관은 비판적인 사고를 돕는다.": "Thói quen đặt câu hỏi về một hiện tượng nào đó giúp ích cho tư duy phản biện."
+  },
+  "돌보다": {
+    "그들 부부는 너무 바빴기 때문에 자식들을 거의 돌보지 못했다.": "Hai vợ chồng họ quá bận rộn nên hầu như không chăm sóc được con cái."
+  },
+  "요청": {
+    "이번 무대의 재방송 요청이 쇄도했다.": "Yêu cầu phát lại tiết mục lần này dồn dập đổ về."
+  },
+  "악수": {
+    "한국 사회에서 악수는 높은 사람이 먼저 청하는 것이 보통이다.": "Trong xã hội Hàn Quốc, thông thường người bề trên sẽ là người chủ động đưa tay ra bắt tay trước."
+  },
+  "인터뷰": {
+    "감독은 잡지 기자들과의 인터뷰에서 신작 영화를 홍보하였다.": "Đạo diễn đã quảng bá bộ phim mới trong cuộc phỏng vấn với các phóng viên tạp chí."
+  },
+  "미팅": {
+    "지수는 지난주에 미팅에서 만난 남학생과 사귀기로 했다.": "Jisu đã quyết định hẹn hò với cậu sinh viên mà cô gặp trong buổi giao lưu kết bạn tuần trước."
+  },
+  "뵈다": {
+    "사장님을 뵈러 온 사람이 기다리고 있습니다.": "Có người đến gặp giám đốc đang chờ ạ."
+  },
+  "연구자": {
+    "그 회사는 태양열 건물을 짓기 위해 친환경 에너지 연구자를 고용했다.": "Công ty đó đã thuê các nhà nghiên cứu năng lượng thân thiện với môi trường để xây dựng tòa nhà dùng năng lượng mặt trời."
+  },
+  "풀": {
+    "나는 우표의 뒷면에 풀을 바른 후 봉투에 붙였다.": "Tôi bôi hồ vào mặt sau của con tem rồi dán lên phong bì."
+  },
+  "준비물": {
+    "민준이는 미술 시간에 쓸 준비물을 사려고 문방구에 갔다.": "Minjun đến cửa hàng văn phòng phẩm để mua đồ dùng cho giờ mỹ thuật."
+  },
+  "책가방": {
+    "나는 처음으로 책가방을 메고 학교에 가던 날의 기억이 아직도 생생하다.": "Kỷ niệm về ngày đầu tiên đeo cặp sách đến trường vẫn còn sống động trong tôi."
+  },
+  "테스트": {
+    "새로 개발된 자동차는 안전 테스트를 거친 뒤에야 시장에 출시되었다.": "Mẫu ô tô mới phát triển chỉ được tung ra thị trường sau khi đã trải qua các bài kiểm tra an toàn."
+  },
+  "과": {
+    "김 대리는 새로 옮긴 과에서 새 업무를 배웠다.": "Trợ lý Kim đã học công việc mới ở phòng ban mới chuyển đến."
+  },
+  "입시": {
+    "대다수의 학생들은 새로운 고등학교 입시 제도에 불만을 나타냈다.": "Đa số học sinh đã bày tỏ sự bất mãn với chế độ thi tuyển sinh vào trung học phổ thông mới."
+  },
+  "훈련": {
+    "나는 공 던지는 훈련을 계속한 끝에 공을 잘 던지게 되었다.": "Sau khi kiên trì luyện tập ném bóng, cuối cùng tôi đã ném bóng giỏi."
+  },
+  "상대적": {
+    "사람의 외모 판단의 기준은 상대적인 것이다.": "Tiêu chuẩn đánh giá ngoại hình của con người là một điều mang tính tương đối."
+  },
+  "실험": {
+    "세종 대왕은 훈민정음을 만든 후 삼 년간의 실험 기간을 두었다.": "Sau khi tạo ra Huấn dân chính âm, vua Sejong đã dành ba năm để thử nghiệm."
+  },
+  "강의": {
+    "수학 선생님은 항상 강의를 10분씩 일찍 끝내신다.": "Thầy dạy toán lúc nào cũng kết thúc bài giảng sớm mười phút."
+  },
+  "실습": {
+    "교생 실습은 선생님이 되기 위해 반드시 거쳐야 할 과정이다.": "Thực tập sư phạm là quá trình bắt buộc phải trải qua để trở thành giáo viên."
+  },
+  "학부모": {
+    "승규의 어머니는 오늘 학부모 모임에 참석하셨다.": "Hôm nay mẹ của Seunggyu đã tham dự buổi họp phụ huynh."
+  },
+  "과학적": {
+    "김 교수의 논문은 과학적인 실험 연구 방법에 기초해서 작성되었다.": "Luận văn của giáo sư Kim được viết dựa trên phương pháp nghiên cứu thực nghiệm khoa học."
+  },
+  "웃기다": {
+    "나는 그의 이야기가 너무 웃겨서 웃느라 말이 안 나왔다.": "Câu chuyện của anh ấy buồn cười quá đến nỗi tôi cười không nói nên lời."
+  },
+  "자꾸만": {
+    "나는 작년부터 자꾸만 살이 쪄서 옷이 맞지 않는다.": "Từ năm ngoái tôi cứ tăng cân mãi nên quần áo không còn vừa nữa."
+  },
+  "미술": {
+    "어렸을 때부터 조각을 좋아하던 지수는 대학에서 미술을 전공하고 있다.": "Jisu thích điêu khắc từ nhỏ nên hiện đang theo học chuyên ngành mỹ thuật ở đại học."
+  },
+  "예술가": {
+    "나는 유럽 예술가의 작품에서 느껴지는 고전적이고 우아한 아름다움을 좋아한다.": "Tôi thích vẻ đẹp cổ điển và thanh lịch toát ra từ tác phẩm của các nghệ sĩ châu Âu."
+  },
+  "관객": {
+    "이번 콘서트에서는 관객의 호응이 유독 좋았다.": "Trong buổi hòa nhạc lần này, khán giả hưởng ứng đặc biệt nhiệt tình."
+  },
+  "촬영": {
+    "우리는 사진 촬영이 길어질수록 힘들었지만 내내 미소를 지어야 했다.": "Buổi chụp ảnh càng kéo dài thì chúng tôi càng mệt, nhưng vẫn phải luôn nở nụ cười."
+  },
+  "대중문화": {
+    "인터넷 사용이 대중화되면서 채팅 언어와 같은 인터넷 대중문화가 형성되었다.": "Khi Internet trở nên phổ biến, văn hóa đại chúng trên mạng như ngôn ngữ chat đã hình thành."
+  },
+  "시청자": {
+    "다수의 시청자들이 이 다큐멘터리를 올해 최고의 프로그램으로 뽑았다.": "Rất nhiều khán giả truyền hình đã bình chọn bộ phim tài liệu này là chương trình hay nhất năm nay."
+  },
+  "탤런트": {
+    "신인 탤런트는 드라마의 성공과 함께 큰 인기를 얻었다.": "Nam diễn viên mới đã trở nên rất nổi tiếng cùng với thành công của bộ phim truyền hình."
+  },
+  "쇼": {
+    "큰길에서 우당탕 소리를 내며 넘어지는 바람에 한바탕 쇼를 하고 말았다.": "Tôi ngã đánh rầm một cái giữa đường lớn, thành ra diễn nguyên một màn trước mặt mọi người."
+  },
+  "소설가": {
+    "어릴 때부터 책을 많이 읽었던 지수는 커서 소설가가 되었다.": "Jisu đã đọc nhiều sách từ nhỏ nên khi lớn lên đã trở thành nhà văn."
+  },
+  "도자기": {
+    "도예가는 하나의 도자기를 빚고 굽는 데 온 정성을 들였다.": "Người thợ gốm đã dồn hết tâm huyết để nặn và nung một món đồ gốm."
+  },
+  "신문지": {
+    "아이들이 신문지를 가지고 종이접기 놀이를 하며 놀고 있다.": "Bọn trẻ đang chơi gấp giấy bằng giấy báo."
+  },
+  "자가용": {
+    "아버지는 매일 자가용으로 출근하신다.": "Ngày nào bố tôi cũng đi làm bằng xe riêng."
+  },
+  "앞길": {
+    "어젯밤에 비가 많이 와서 우리 집 앞길이 미끄럽다.": "Đêm qua mưa nhiều nên con đường trước nhà tôi trơn trượt."
+  },
+  "여쭈다": {
+    "나는 내 글에서 어디가 잘못된 것인지 교수님께 정중히 여쭸다.": "Tôi đã lễ phép hỏi giáo sư xem bài viết của mình sai ở chỗ nào."
+  },
+  "신문사": {
+    "민준이는 신문사에 취직해 기자로 맹활약을 하고 있다.": "Minjun vào làm ở tòa soạn báo và đang hoạt động rất tích cực với vai trò phóng viên."
+  },
+  "저자": {
+    "학원 강사인 문제집의 저자는 책을 사는 학생들에게 무료 강의 동영상을 제공한다.": "Tác giả cuốn sách bài tập là một giảng viên trung tâm luyện thi, cung cấp video bài giảng miễn phí cho học sinh mua sách."
+  },
+  "회화": {
+    "나는 말이 많아서 여러 사람이 모인 자리에서 회화를 주도하는 편이다.": "Tôi nói nhiều nên thường dẫn dắt cuộc trò chuyện ở những nơi đông người."
+  },
+  "사무": {
+    "꼼꼼하고 성실한 그는 사무에도 매우 능하여 업무 효율이 높다.": "Anh ấy tỉ mỉ và chăm chỉ, lại rất giỏi công việc văn phòng nên hiệu suất làm việc cao."
+  },
+  "운전기사": {
+    "그는 지나가던 택시를 잡아타고 운전기사에게 행선지를 말했다.": "Anh ấy vẫy một chiếc taxi đang chạy ngang qua rồi nói điểm đến với tài xế."
+  },
+  "소문나다": {
+    "똑똑하다고 소문난 지수가 이번에 명문대에 합격했다.": "Jisu, người nổi tiếng là thông minh, lần này đã đỗ vào một trường đại học danh tiếng."
+  },
+  "큰길": {
+    "나는 친구들과 큰길로 나가서 축구를 하고 놀았다.": "Tôi cùng bạn bè ra đường lớn chơi đá bóng."
+  },
+  "옛날이야기": {
+    "어린 소년은 할머니의 무릎에 누워 옛날이야기를 들었다.": "Cậu bé nằm gối đầu lên đùi bà và nghe kể chuyện cổ tích."
+  },
+  "웃어른": {
+    "우리는 명절을 맞아 친척 웃어른들께 세배를 올렸다.": "Nhân dịp lễ tết, chúng tôi đã cúi lạy chúc tết các bậc bề trên trong họ hàng."
+  },
+  "초청장": {
+    "연말이 되니까 다양한 행사의 초청장이 많이 온다.": "Cuối năm đến nên có rất nhiều thư mời tham dự các sự kiện khác nhau."
+  },
+  "디자이너": {
+    "새로 산 이 가방은 디자이너의 작품이라 가격이 비싼 편이다.": "Chiếc túi mới mua này là tác phẩm của nhà thiết kế nên giá khá đắt."
+  },
+  "시내버스": {
+    "나는 집에 갈 때 시내버스를 탄다.": "Tôi đi xe buýt nội thành khi về nhà."
+  },
+  "독일어": {
+    "나는 삼 개월간 학원에서 독일어 회화를 배우며 독일 유학을 준비했다.": "Tôi đã chuẩn bị đi du học Đức bằng cách học hội thoại tiếng Đức ở trung tâm trong ba tháng."
+  },
+  "작업": {
+    "내가 할당받은 작업은 서류를 시대별로 정리하는 것이었다.": "Công việc được giao cho tôi là sắp xếp tài liệu theo từng thời kỳ."
+  },
+  "삼다": {
+    "아버지는 자상한 성격의 남자를 사위로 삼고 싶어 하셨다.": "Bố tôi muốn chọn một người đàn ông có tính cách chu đáo làm con rể."
+  },
+  "주장": {
+    "직원들이 사장에게 월급을 올려 달라는 주장을 멈추지 않고 있다.": "Nhân viên không ngừng đòi giám đốc tăng lương."
+  },
+  "한마디": {
+    "이 배우의 첫 배역은 대사 한마디 없는 단역이었다.": "Vai diễn đầu tiên của diễn viên này là một vai phụ không có lấy một câu thoại."
+  },
+  "평가": {
+    "김 시장은 훌륭한 정책으로 시민들에게 좋은 평가를 받았다.": "Thị trưởng Kim đã nhận được đánh giá tốt từ người dân nhờ những chính sách xuất sắc."
+  },
+  "넘어서다": {
+    "이제 산 하나만 넘어서면 고향집에 곧 도착이다.": "Giờ chỉ cần vượt qua một ngọn núi nữa là về đến nhà ở quê."
+  },
+  "프로": {
+    "승규는 당장 프로 무대에 데뷔해도 좋을 만큼 가창력이 뛰어나다.": "Seunggyu có giọng hát xuất sắc đến mức có thể ra mắt trên sân khấu chuyên nghiệp ngay lập tức."
+  },
+  "무조건": {
+    "회사는 우리가 요구한 사항의 무조건 수용을 약속했다.": "Công ty đã hứa sẽ chấp nhận vô điều kiện những yêu cầu mà chúng tôi đưa ra."
+  },
+  "요구": {
+    "휴식 공간이 필요하다는 직원들의 요구가 받아들여져서 휴게실이 생겼다.": "Yêu cầu cần có không gian nghỉ ngơi của nhân viên đã được chấp nhận, nhờ đó có thêm một phòng nghỉ."
+  },
+  "넘기다": {
+    "나는 마감 기한을 넘기지 않으려고 서둘러 원고를 썼다.": "Tôi đã vội vàng viết bản thảo để không bị trễ hạn chót."
+  },
+  "용어": {
+    "나는 보고서에 정확한 용어를 쓰기 위해 사전을 찾았다.": "Tôi đã tra từ điển để dùng đúng thuật ngữ trong bản báo cáo."
+  },
+  "경쟁력": {
+    "경쟁력이 있는 제품을 개발해야 세계 시장에서 살아남을 수 있다.": "Phải phát triển được những sản phẩm có sức cạnh tranh thì mới có thể tồn tại trên thị trường thế giới."
+  },
+  "이룩하다": {
+    "뜻한 바를 이룩하려면 많은 정성과 노력이 필요하다.": "Muốn đạt được điều mình mong muốn thì cần rất nhiều tâm huyết và nỗ lực."
+  },
+  "말기": {
+    "1970년대 말기에 마당극이 크게 활성화되었다.": "Vào cuối thập niên 1970, kịch sân đình (madanggeuk) đã phát triển rất mạnh mẽ."
+  },
+  "적어도": {
+    "승규는 부상을 당해 적어도 한 달은 병원에 입원해 있어야 했다.": "Seunggyu bị chấn thương nên phải nằm viện ít nhất một tháng."
+  },
+  "온": {
+    "밤새 눈이 내려서 온 세상이 하얗다.": "Tuyết rơi suốt đêm nên cả thế giới phủ một màu trắng xóa."
+  },
+  "최대": {
+    "서울은 우리나라 최대의 도시이다.": "Seoul là thành phố lớn nhất nước ta."
+  },
+  "농사": {
+    "올해는 비가 자주 내리지 않아서 농사를 망쳤다.": "Năm nay mưa không thường xuyên nên mùa màng bị thất bát."
+  },
+  "더구나": {
+    "폭력 범죄의 증가, 더구나 살인 범죄의 증가는 우리 사회에 심각한 위험 요소이다.": "Sự gia tăng của tội phạm bạo lực, hơn thế nữa là sự gia tăng của tội phạm giết người, là một yếu tố nguy hiểm nghiêm trọng đối với xã hội chúng ta."
+  },
+  "어둠": {
+    "조금씩 어둠이 걷히고 새벽이 밝아 왔다.": "Bóng tối dần tan đi và bình minh ló rạng."
+  },
+  "농촌": {
+    "나는 농촌에서 농사를 지으며 살고 있다.": "Tôi đang sống ở nông thôn và làm nghề nông."
+  },
+  "저지르다": {
+    "그는 학교에 불을 내는 큰일을 저질러 놓고 아무렇지 않은 얼굴로 앉아 있었다.": "Anh ta gây ra chuyện tày đình là đốt trường học, vậy mà vẫn ngồi đó với vẻ mặt như không có chuyện gì."
+  },
+  "불러일으키다": {
+    "대통령의 갑작스러운 죽음은 나라에 큰 충격을 불러일으켰다.": "Cái chết đột ngột của tổng thống đã gây ra một cú sốc lớn cho cả đất nước."
+  },
+  "그림자": {
+    "해가 질 때가 되자 사람들의 그림자가 길어졌다.": "Khi mặt trời sắp lặn, bóng của mọi người dài ra."
+  },
+  "마침내": {
+    "나는 화를 꾹 참았지만 마침내 폭발하고 말았다.": "Tôi đã cố nén giận nhưng cuối cùng vẫn bùng nổ."
+  },
+  "커지다": {
+    "학생들이 집중하지 않자 선생님의 목소리가 커졌다.": "Học sinh không tập trung nên giọng thầy giáo to dần lên."
+  },
+  "한쪽": {
+    "책상 다리가 부러져 책상이 한쪽으로 기울어졌다.": "Chân bàn bị gãy nên chiếc bàn nghiêng hẳn về một phía."
+  },
+  "맡기다": {
+    "회사 행사 때 주차 안내를 맡길 사람이 없다.": "Không có ai để giao việc hướng dẫn đỗ xe trong sự kiện của công ty."
+  },
+  "짓": {
+    "나는 친구를 속이는 짓 따위는 절대로 할 수 없어.": "Tôi tuyệt đối không thể làm cái trò lừa gạt bạn bè được."
+  },
+  "그만큼": {
+    "물건이 일찍 매진돼서 우리는 그만큼의 물량을 더 주문했다.": "Hàng bán hết sớm nên chúng tôi đã đặt thêm một lượng hàng tương đương như thế."
+  },
+  "상대방": {
+    "나는 대화를 할 때 되도록 상대방과 눈을 맞추면서 이야기를 하려고 노력하는 편이다.": "Khi nói chuyện, tôi thường cố gắng nhìn vào mắt người đối diện nhiều nhất có thể."
+  },
+  "내밀다": {
+    "그는 나에게 손을 내밀며 악수를 청했다.": "Anh ấy chìa tay về phía tôi để xin bắt tay."
+  },
+  "시리즈": {
+    "김 감독은 사랑을 주제로 하여 세 편의 영화를 시리즈로 만들었다.": "Đạo diễn Kim đã làm ba bộ phim thành một loạt phim lấy chủ đề tình yêu."
+  },
+  "임신": {
+    "그녀는 계속 임신에 실패하고 결국 아이를 입양했다.": "Cô ấy mang thai thất bại liên tục và cuối cùng đã nhận con nuôi."
+  },
+  "잡히다": {
+    "경찰에게 잡힌 강도는 순순히 범행을 자백했다.": "Tên cướp bị cảnh sát bắt đã ngoan ngoãn khai nhận hành vi phạm tội."
+  },
+  "그램": {
+    "김치찌개를 끓이려고 나는 돼지고기 이백 그램을 샀다.": "Để nấu canh kim chi, tôi đã mua hai trăm gam thịt lợn."
+  },
+  "울리다": {
+    "잠깐 눈을 감은 것 같은데 어느새 기상 시간을 알리는 알람이 울린다.": "Tưởng như mới nhắm mắt một lát mà chuông báo thức giờ dậy đã reo rồi."
+  },
+  "제한": {
+    "학교 도서관은 모든 학생들에게 제한 없이 개방되었다.": "Thư viện trường được mở cửa cho tất cả học sinh mà không có giới hạn nào."
+  },
+  "예상": {
+    "강력한 해군을 앞세운 적의 예상 퇴로는 서쪽 바다였다.": "Đường rút lui dự kiến của quân địch, vốn dựa vào lực lượng hải quân hùng mạnh, là vùng biển phía tây."
+  },
+  "자동": {
+    "나는 아이를 위해 자동으로 흔들리는 흔들 침대를 샀다.": "Tôi đã mua cho con một chiếc nôi tự động đung đưa."
+  },
+  "공급": {
+    "세계 각지에서 구호품 공급이 계속되었다.": "Hàng cứu trợ tiếp tục được cung cấp từ khắp nơi trên thế giới."
+  },
+  "지혜": {
+    "우리는 속담에서 조상들의 지혜를 엿볼 수 있다.": "Chúng ta có thể thấy được trí tuệ của ông cha qua các câu tục ngữ."
+  },
+  "선진국": {
+    "그 나라는 일 인당 국민 소득 수준이 높아지면서 선진국 대열에 들어섰다.": "Khi thu nhập bình quân đầu người tăng lên, đất nước đó đã gia nhập hàng ngũ các nước phát triển."
+  },
+  "적용": {
+    "그의 다이어트 방법은 아주 쉽고 간편해서 실생활에서 바로 적용이 가능하다.": "Phương pháp ăn kiêng của anh ấy rất dễ và đơn giản nên có thể áp dụng ngay vào cuộc sống thực tế."
+  },
+  "제약": {
+    "우리 기숙사는 귀가 시간에 엄격한 제약을 두고 있다.": "Ký túc xá của chúng tôi có quy định giới hạn nghiêm ngặt về giờ về."
+  },
+  "향상": {
+    "품질 향상에 힘쓴 결과 매출이 증가했다.": "Nhờ nỗ lực nâng cao chất lượng mà doanh thu đã tăng."
+  },
+  "저절로": {
+    "자동문은 가까이만 가면 밀지 않아도 저절로 열려서 신기하다.": "Cửa tự động thật kỳ diệu, chỉ cần lại gần là tự mở ra mà không cần đẩy."
+  },
+  "확실하다": {
+    "동생은 곧 돈을 갚겠다고 확실하게 약속했다.": "Em tôi đã hứa chắc chắn rằng sẽ sớm trả tiền."
+  },
+  "부동산": {
+    "삼촌은 부동산에 투자하여 큰돈을 벌었다.": "Chú tôi đã kiếm được bộn tiền nhờ đầu tư vào bất động sản."
+  },
+  "조상": {
+    "이곳이 조상 대대로 살아온 우리 가문의 종가이다.": "Đây là nhà thờ tổ của dòng họ chúng tôi, nơi tổ tiên đã sinh sống qua bao đời."
+  },
+  "검다": {
+    "바닷가로 놀러 간 승규는 피부가 검게 타서 돌아왔다.": "Seunggyu đi chơi biển về với làn da cháy nắng đen sạm."
+  },
+  "곁": {
+    "밥그릇 곁에는 수저가 가지런히 놓여 있었다.": "Bên cạnh bát cơm, thìa và đũa được đặt ngay ngắn."
+  },
+  "따다": {
+    "나는 딸기가 먹고 싶어 밭에서 딸기를 따 왔다.": "Tôi thèm ăn dâu nên đã ra vườn hái dâu về."
+  },
+  "문제점": {
+    "새로 출시된 자동차에서 중대한 문제점이 발견되어 급히 모든 차가 회수되었다.": "Một lỗi nghiêm trọng được phát hiện ở mẫu ô tô mới ra mắt nên toàn bộ xe đã bị thu hồi khẩn cấp."
+  },
+  "꽤": {
+    "그녀가 헤어진 남자 친구를 깨끗이 잊기까지는 꽤 오랜 시간이 걸렸다.": "Phải mất một thời gian khá lâu cô ấy mới hoàn toàn quên được người bạn trai đã chia tay."
+  },
+  "한참": {
+    "친구는 한참 전에 싸웠던 일을 마음에 담아 두고 있었다.": "Bạn tôi vẫn còn để bụng chuyện cãi nhau từ lâu lắm rồi."
+  },
+  "넘어가다": {
+    "큰 나무가 나무꾼의 힘찬 도끼질에 못 이겨서 넘어갔다.": "Cái cây to không chịu nổi những nhát rìu mạnh mẽ của người tiều phu nên đã đổ xuống."
+  },
+  "담기다": {
+    "승규는 초콜릿이 가득 담겨 있는 상자를 내게 주었다.": "Seunggyu đưa cho tôi một chiếc hộp đựng đầy sô-cô-la."
+  },
+  "꾸미다": {
+    "나는 곧 태어날 아기를 위해 방을 아기자기하게 꾸몄다.": "Tôi đã trang trí căn phòng thật xinh xắn cho em bé sắp chào đời."
+  },
+  "겨우": {
+    "새벽까지 일을 하던 오빠는 아침에 겨우 눈을 떴다.": "Anh tôi làm việc đến tận rạng sáng nên buổi sáng mới khó khăn lắm mở được mắt."
+  },
+  "높아지다": {
+    "폭풍으로 파도가 높아져 배가 심하게 흔들렸다.": "Vì bão nên sóng dâng cao, con tàu chao đảo dữ dội."
+  },
+  "몹시": {
+    "나는 동생이 내 물건을 망가뜨려서 몹시 화가 났다.": "Em tôi làm hỏng đồ của tôi nên tôi vô cùng tức giận."
+  },
+  "언젠가": {
+    "지수는 열심히 일하면 언젠가 인정받을 수 있다고 생각했다.": "Jisu nghĩ rằng nếu làm việc chăm chỉ thì một ngày nào đó sẽ được công nhận."
+  },
+  "연기": {
+    "졸업 연기 신청 기간은 이번 주까지이다.": "Thời hạn đăng ký hoãn tốt nghiệp kéo dài đến hết tuần này."
+  },
+  "떠올리다": {
+    "나는 친구들을 골려 줄 계획을 떠올렸다.": "Tôi đã nghĩ ra một kế hoạch để trêu chọc lũ bạn."
+  },
+  "맨": {
+    "우리는 강의실 맨 앞자리로 가서 앉았다.": "Chúng tôi đi lên ngồi ở hàng ghế đầu tiên của giảng đường."
+  },
+  "대표적": {
+    "북한은 쿠바와 함께 대표적인 폐쇄 국가로 꼽힌다.": "Triều Tiên cùng với Cuba được xem là những quốc gia khép kín tiêu biểu."
+  },
+  "생겨나다": {
+    "사람들이 사회 생활을 하는 과정에서 생겨나는 일들을 사회 현상이라 한다.": "Những việc phát sinh trong quá trình con người sinh hoạt xã hội được gọi là hiện tượng xã hội."
+  },
+  "틀림없다": {
+    "나는 틀림없는 정보라는 말에 속아 거액의 주식을 투자했다.": "Tôi đã bị lừa bởi câu nói rằng đó là thông tin chắc chắn chính xác và đã đầu tư một khoản tiền lớn vào cổ phiếu."
+  },
+  "비하다": {
+    "명품은 일반 제품과 비할 수 없을 만큼 비싸다.": "Hàng hiệu đắt đến mức không thể so sánh với các sản phẩm thông thường."
+  },
+  "감각": {
+    "나는 사고로 몸의 감각이 마비되어 통증을 느낄 수 없었다.": "Do tai nạn, cơ thể tôi bị tê liệt cảm giác nên không thể cảm thấy đau."
+  },
+  "제작": {
+    "나는 제작 기간만 일 년이 걸린 조각품을 완성했다.": "Tôi đã hoàn thành tác phẩm điêu khắc mà chỉ riêng thời gian chế tác đã mất một năm."
+  },
+  "거꾸로": {
+    "영어 선생님은 지수의 이름을 수지라고 거꾸로 부르셨다.": "Thầy dạy tiếng Anh gọi ngược tên của Jisu thành Suji."
+  },
+  "채우다": {
+    "지수는 중요한 서류를 서랍에 넣고 자물쇠를 채웠다.": "Jisu cất giấy tờ quan trọng vào ngăn kéo rồi khóa lại."
+  },
+  "더하다": {
+    "지금 모인 회비를 다 더하면 이십만 원이다.": "Cộng tất cả tiền hội phí đã thu được thì là hai mươi vạn won."
+  },
+  "단순히": {
+    "그 건축가는 이 요양원은 최대한 내부 구조를 단순히 만들겠다고 했다.": "Kiến trúc sư đó nói rằng sẽ thiết kế cấu trúc bên trong của viện dưỡng lão này đơn giản nhất có thể."
+  },
+  "실제": {
+    "지진 대피 훈련은 실제를 방불케 했다.": "Buổi diễn tập sơ tán động đất giống hệt như thật."
+  },
+  "밀리미터": {
+    "일반 자의 눈금은 보통 밀리미터 단위로 표시한다.": "Vạch chia trên thước kẻ thông thường thường được biểu thị theo đơn vị milimét."
+  },
+  "붓다": {
+    "밤늦게 라면을 먹으면 다음 날 얼굴이 붓는다.": "Ăn mì gói vào đêm khuya thì hôm sau mặt sẽ bị sưng."
+  },
+  "딱": {
+    "그는 토론자의 막힘 없는 말솜씨에 입이 딱 벌어졌다.": "Anh ấy há hốc miệng trước tài ăn nói trôi chảy của người tham gia tranh luận."
+  },
+  "쏟아지다": {
+    "컵에 담겨 있던 물이 지수에게 쏟아져 지수의 옷이 다 젖고 말았다.": "Nước trong cốc đổ ập vào người Jisu làm quần áo của Jisu ướt hết."
+  },
+  "고급": {
+    "고급 아파트는 비싸지만 넓고 시설이 좋았다.": "Căn hộ cao cấp tuy đắt nhưng rộng rãi và có cơ sở vật chất tốt."
+  },
+  "고생": {
+    "유민이는 부유한 가정에서 자라서 고생을 모른다.": "Yumin lớn lên trong một gia đình giàu có nên không biết cực khổ là gì."
+  },
+  "없애다": {
+    "그는 인종 차별을 없애기 위해 한평생 노력한 인권 운동가이다.": "Ông ấy là nhà hoạt động nhân quyền đã nỗ lực cả đời để xóa bỏ nạn phân biệt chủng tộc."
+  },
+  "정상": {
+    "우리 학교는 방학식 날에도 정상 수업을 하였다.": "Trường chúng tôi vẫn học bình thường ngay cả vào ngày lễ bế giảng."
+  },
+  "산속": {
+    "그 부부는 교통이 불편한 산속 마을에서 살고 있었다.": "Đôi vợ chồng ấy sống trong một ngôi làng trên núi, nơi giao thông bất tiện."
+  },
+  "소나기": {
+    "소나기가 메마른 들판을 적셔 주었다.": "Cơn mưa rào đã làm ướt những cánh đồng khô cằn."
+  },
+  "무더위": {
+    "내일은 비가 내리고 무더위가 한풀 꺾일 전망이다.": "Ngày mai dự báo trời sẽ mưa và cái nóng oi bức sẽ dịu bớt."
+  },
+  "섭씨": {
+    "섭씨 25도 정도의 물은 미지근한 느낌을 준다.": "Nước ở khoảng 25 độ C cho cảm giác âm ấm."
+  },
+  "우주": {
+    "광활한 우주는 많은 문학 작품의 소재가 되고 있다.": "Vũ trụ bao la đang là đề tài của rất nhiều tác phẩm văn học."
+  },
+  "계곡": {
+    "꽁꽁 언 계곡 물을 보니 이번 겨울 추위가 얼마나 혹독한지 알 수 있었다.": "Nhìn dòng suối trong thung lũng đóng băng cứng, có thể biết được cái lạnh mùa đông năm nay khắc nghiệt đến mức nào."
+  },
+  "대단하다": {
+    "헌법을 고치는 것에 대한 사람들의 반대는 대단했다.": "Sự phản đối của người dân đối với việc sửa đổi hiến pháp vô cùng dữ dội."
+  },
+  "한꺼번에": {
+    "귀경 차량이 한꺼번에 몰리면서 고속도로가 극심히 정체됐다.": "Các xe trở về Seoul đổ dồn cùng một lúc khiến đường cao tốc ùn tắc nghiêm trọng."
+  },
+  "나빠지다": {
+    "내 이야기를 지수가 비웃자 나는 기분이 몹시 나빠졌다.": "Jisu cười nhạo câu chuyện của tôi khiến tâm trạng tôi trở nên vô cùng tồi tệ."
+  },
+  "긴급": {
+    "영수는 집에 불이 나자 소방서에 긴급 구조를 요청하였다.": "Khi nhà bị cháy, Yeongsu đã gọi cho sở cứu hỏa yêu cầu cứu hộ khẩn cấp."
+  },
+  "자연환경": {
+    "아이들은 오염되지 않은 깨끗한 자연환경에서 마음껏 뛰어놀아야 한다.": "Trẻ em cần được thỏa sức vui chơi trong môi trường tự nhiên sạch sẽ, không bị ô nhiễm."
+  },
+  "낡다": {
+    "형은 오래된 낡은 의자를 버리고 새 의자를 샀다.": "Anh tôi đã vứt chiếc ghế cũ kỹ lâu năm và mua một chiếc ghế mới."
+  },
+  "눈앞": {
+    "영수가 갑자기 내 눈앞에 나타났다.": "Yeongsu bỗng nhiên xuất hiện ngay trước mắt tôi."
+  },
+  "여유": {
+    "식사를 마치자 담배 피울 여유도 없이 다시 일을 시작했다.": "Ăn xong, chẳng có lấy chút thời gian rảnh để hút điếu thuốc, tôi lại bắt tay vào làm việc."
+  },
+  "단": {
+    "승규는 단 하루도 쉬지 않고 열심히 공부해서 시험에 합격했다.": "Seunggyu đã học hành chăm chỉ, không nghỉ dù chỉ một ngày, nên đã thi đỗ."
+  },
+  "숨다": {
+    "토끼는 여우를 피해 산 속으로 숨었다.": "Con thỏ đã trốn vào trong núi để tránh con cáo."
+  },
+  "의지": {
+    "할아버지는 지팡이에 의지를 하고 조심스럽게 걸음을 옮겼다.": "Ông tôi tựa vào cây gậy và thận trọng bước đi."
+  },
+  "언론": {
+    "언론의 기능 중에 중요한 하나는 정치가들이 권력을 함부로 휘두르지 못하게 하는 것이다.": "Một trong những chức năng quan trọng của báo chí là ngăn không cho các chính trị gia lạm dụng quyền lực."
+  },
+  "교장": {
+    "우리 아버지께서는 교감에서 교장으로 승진하셨다.": "Bố tôi đã được thăng chức từ phó hiệu trưởng lên hiệu trưởng."
+  },
+  "이끌다": {
+    "그는 집에서 키우는 개들을 이끌고 밖에 다니는 것을 좋아한다.": "Anh ấy thích dắt những chú chó nuôi trong nhà ra ngoài đi dạo."
+  },
+  "더불다": {
+    "친구들과 더불어 여행하니 혼자 여행할 때보다 더 즐거웠다.": "Đi du lịch cùng bạn bè vui hơn so với khi đi một mình."
+  },
+  "비판": {
+    "그는 잘못 뱉은 말 한마디로 많은 비판을 받았다.": "Anh ấy đã hứng chịu nhiều chỉ trích chỉ vì một câu lỡ lời."
+  },
+  "외치다": {
+    "길을 걷다 가방을 도둑맞은 여자는 “도둑이야!” 하고 외쳤다.": "Người phụ nữ bị giật túi khi đang đi trên đường đã hét lên: \"Cướp! Cướp!\""
+  },
+  "참여": {
+    "선생님은 학생들에게 학교 행사 참여를 부탁했다.": "Thầy giáo nhờ học sinh tham gia sự kiện của trường."
+  },
+  "지위": {
+    "사람은 지위가 오를수록 더 겸손하고 아랫사람을 존중해야 한다.": "Con người càng lên địa vị cao thì càng phải khiêm tốn hơn và tôn trọng người dưới."
+  },
+  "차량": {
+    "경찰은 사고가 난 도로에 차량 진입을 금지했다.": "Cảnh sát đã cấm xe cộ đi vào con đường xảy ra tai nạn."
+  },
+  "지시": {
+    "선장이 손끝으로 지시를 한 곳이 바로 북쪽이었다.": "Nơi thuyền trưởng chỉ bằng đầu ngón tay chính là hướng bắc."
+  },
+  "인연": {
+    "우리가 살면서 많은 사람들과 인연을 맺는다.": "Trong cuộc đời, chúng ta kết duyên với rất nhiều người."
+  },
+  "일행": {
+    "승규는 다리를 다쳐서 일행과 떨어져 혼자 병원에 가기로 했다.": "Seunggyu bị thương ở chân nên đã quyết định tách khỏi đoàn để một mình đi bệnh viện."
+  },
+  "침묵": {
+    "한참의 침묵 끝에 지수가 꺼낸 말은 충격적이었다.": "Sau một hồi im lặng thật lâu, điều Jisu nói ra thật gây sốc."
+  },
+  "다투다": {
+    "아이들이 서로 좋은 장난감을 가지려고 티격태격 다퉜다.": "Bọn trẻ cãi cọ chí chóe với nhau để giành món đồ chơi tốt."
+  },
+  "영상": {
+    "우리는 설악산의 설경을 고스란히 영상에 담았다.": "Chúng tôi đã ghi lại trọn vẹn cảnh tuyết của núi Seorak vào thước phim."
+  },
+  "등록금": {
+    "우리 학교에서는 등록금을 낼 형편이 안되는 학생들을 위한 장학금 지급을 대폭 늘리기로 했다.": "Trường chúng tôi đã quyết định tăng mạnh việc cấp học bổng cho những sinh viên không có điều kiện đóng học phí."
+  },
+  "읽히다": {
+    "이 잡지는 전 세계에서 두루 읽히는 경제 잡지이다.": "Tạp chí này là tạp chí kinh tế được đọc rộng rãi trên toàn thế giới."
+  },
+  "초보자": {
+    "여름이 되자 수영을 배우려는 초보자들이 수영장에 몰리고 있다.": "Khi mùa hè đến, những người mới tập bơi đổ xô đến các bể bơi."
+  },
+  "증거": {
+    "이 아이가 화분을 깨뜨렸다는 증거가 없으므로 아이에게 잘못을 물을 수는 없다.": "Vì không có bằng chứng cho thấy đứa trẻ này đã làm vỡ chậu hoa nên không thể bắt lỗi đứa trẻ được."
+  },
+  "창조": {
+    "패션 감각이 뛰어난 그녀는 유행 창조의 선두 주자였다.": "Có khiếu thời trang xuất sắc, cô ấy là người tiên phong trong việc tạo ra xu hướng."
+  },
+  "물다": {
+    "어미 새는 새끼들이 먹을 모이를 열심히 물어다 날랐다.": "Chim mẹ chăm chỉ ngậm mồi tha về cho những chú chim non ăn."
+  },
+  "어느새": {
+    "어느새 한국에 온 지도 일 년이 지났다.": "Thoắt cái mà đã một năm trôi qua kể từ khi tôi đến Hàn Quốc."
+  },
+  "구멍": {
+    "오래된 양말을 계속 신었더니 구멍이 났다.": "Cứ đi mãi đôi tất cũ nên nó đã bị thủng lỗ."
+  },
+  "살짝": {
+    "지수는 남들 몰래 떡 하나를 살짝 입에 넣었다.": "Jisu lén lút nhét một miếng bánh gạo vào miệng mà không để ai biết."
+  },
+  "날개": {
+    "지붕에 앉아 있던 비둘기가 갑자기 날개를 퍼덕이며 날아갔다.": "Con bồ câu đang đậu trên mái nhà bỗng vỗ cánh phành phạch bay đi."
+  },
+  "눈빛": {
+    "그녀의 눈빛엔 외로움이 가득했다.": "Ánh mắt cô ấy chất chứa đầy nỗi cô đơn."
+  },
+  "물속": {
+    "우리는 바다를 보고 신이 나서 물속으로 뛰어들었다.": "Nhìn thấy biển, chúng tôi phấn khích nhảy ùm xuống nước."
+  },
+  "소나무": {
+    "식목일을 맞아 마을에서는 어린 소나무 묘목들을 산에 심었다.": "Nhân Ngày trồng cây, làng tôi đã trồng những cây thông non lên núi."
+  },
+  "딴": {
+    "김 대리는 하라는 일은 안 해 놓고 전혀 상관 없는 딴 일을 해 놓았다.": "Trợ lý Kim không làm việc được giao mà lại đi làm một việc khác hoàn toàn chẳng liên quan."
+  },
+  "몇몇": {
+    "퇴근 후에 직원들 몇몇이 모여서 술을 마시곤 한다.": "Sau giờ làm, vài nhân viên thường tụ tập lại uống rượu."
+  },
+  "세계적": {
+    "한옥이 세계적인 건축 대회에서 대상을 받아 그 가치를 인정받았다.": "Hanok đã giành giải thưởng lớn tại một cuộc thi kiến trúc mang tầm thế giới và được công nhận giá trị."
+  },
+  "감상": {
+    "음악 감상이 취미인 나는 항상 음악을 듣는다.": "Sở thích của tôi là thưởng thức âm nhạc nên lúc nào tôi cũng nghe nhạc."
+  },
+  "작품": {
+    "피라미드는 외계인의 작품이 아닐까 싶을 만큼 위대했다.": "Kim tự tháp vĩ đại đến mức người ta phải tự hỏi liệu đó có phải là tác phẩm của người ngoài hành tinh hay không."
+  },
+  "문화재": {
+    "박물관에는 다양한 문화재가 전시되어 있다.": "Trong bảo tàng có trưng bày nhiều loại di sản văn hóa khác nhau."
+  },
+  "신화": {
+    "서양 신화에는 많은 신들이 등장한다.": "Trong thần thoại phương Tây có rất nhiều vị thần xuất hiện."
+  },
+  "연기자": {
+    "그녀는 이번 드라마를 통해 연기자로서의 가능성을 보여 주었다.": "Qua bộ phim truyền hình lần này, cô ấy đã cho thấy tiềm năng của mình với tư cách là một diễn viên."
+  },
+  "한자": {
+    "우리나라에서도 한글이 창제되기 전에는 한자만 사용했다.": "Ở nước ta cũng vậy, trước khi chữ Hangeul được sáng tạo thì người ta chỉ dùng chữ Hán."
+  },
+  "비난": {
+    "환경을 파괴시키는 골프장 사업에 대한 비난 여론이 일고 있다.": "Dư luận chỉ trích đang dấy lên đối với các dự án sân golf phá hoại môi trường."
+  },
+  "위협": {
+    "용감한 행인은 강도의 위협에 눈 하나 깜짝하지 않았다.": "Người qua đường dũng cảm không hề chớp mắt trước sự đe dọa của tên cướp."
+  },
+  "주고받다": {
+    "명절이 되자 친척들은 새해 인사를 주고받았다.": "Đến dịp lễ tết, họ hàng trao nhau những lời chúc mừng năm mới."
+  },
+  "경고": {
+    "태풍이 다가오고 있다는 경고 방송에 사람들은 안전한 곳으로 대피했다.": "Nghe thông báo cảnh báo bão đang đến gần, mọi người đã sơ tán đến nơi an toàn."
+  },
+  "논쟁": {
+    "그 두 사람은 항상 결론도 없는 소모적인 논쟁을 한다.": "Hai người đó lúc nào cũng tranh cãi vô ích mà chẳng đi đến kết luận nào."
+  },
+  "승리": {
+    "이순신 장군은 목숨을 바쳐 마지막 전투를 위대한 승리로 이끌었다.": "Tướng quân Yi Sun-sin đã hy sinh tính mạng để đưa trận chiến cuối cùng đến một chiến thắng vĩ đại."
+  },
+  "홍보": {
+    "각 대학은 신입생 유치를 위해 홍보에 열을 올렸다.": "Các trường đại học ra sức quảng bá để thu hút tân sinh viên."
+  },
+  "항의": {
+    "지역의 재개발 문제로 고향을 떠나게 된 주민들이 당국에 항의를 했다.": "Những người dân phải rời bỏ quê hương vì vấn đề tái phát triển khu vực đã phản đối chính quyền."
+  },
+  "농부": {
+    "농부들이 논에서 벼를 추수하고 있다.": "Những người nông dân đang thu hoạch lúa trên ruộng."
+  },
+  "영업": {
+    "약국은 법에 따라 약사만이 영업을 할 수 있다.": "Theo luật, chỉ có dược sĩ mới được kinh doanh nhà thuốc."
+  },
+  "맞이하다": {
+    "시민들이 행진하는 군인들을 따뜻하게 맞이한다.": "Người dân nồng nhiệt chào đón những người lính đang diễu hành."
+  },
+  "욕": {
+    "나는 욕이 섞인 사내의 말을 들으며 인상을 찌푸렸다.": "Tôi nhăn mặt khi nghe những lời lẫn cả tiếng chửi của gã đàn ông."
+  },
+  "허가": {
+    "출입 허가가 나기 전에는 밖으로 나갈 수 없다.": "Trước khi có giấy phép ra vào thì không thể ra ngoài."
+  },
+  "기본적": {
+    "성실한 태도와 노력은 성공의 가장 기본적인 조건이다.": "Thái độ chân thành và sự nỗ lực là những điều kiện cơ bản nhất của thành công."
+  },
+  "드물다": {
+    "인적이 드문 거리는 적막한 느낌을 주었다.": "Con phố vắng người qua lại mang lại cảm giác tịch mịch."
+  },
+  "아울러": {
+    "지수는 실력과 아울러 미모도 갖추고 있다.": "Jisu vừa có thực lực, hơn nữa lại còn có nhan sắc."
+  },
+  "근본": {
+    "우리나라는 민주주의를 나라의 근본으로 하는 국가이다.": "Nước ta là quốc gia lấy dân chủ làm nền tảng của đất nước."
+  },
+  "아마도": {
+    "그건 아마도 내가 한 열 살 때쯤에 있었던 일일 거야.": "Đó có lẽ là chuyện xảy ra khi tôi khoảng mười tuổi."
+  },
+  "앓다": {
+    "아버지는 이유도 없이 시름시름 앓다가 일 년도 안 되어서 돌아가셨다.": "Bố tôi ốm dặt dẹo mà không rõ nguyên nhân, rồi chưa đầy một năm thì qua đời."
+  },
+  "오직": {
+    "나는 오직 내 아내만을 사랑한다.": "Tôi chỉ yêu duy nhất vợ mình."
+  },
+  "덜": {
+    "승규는 잠이 덜 깬 채로 세수를 하러 욕실로 향했다.": "Seunggyu vẫn còn ngái ngủ đi vào phòng tắm để rửa mặt."
+  },
+  "둥글다": {
+    "나는 둥근 보름달을 보며 소원을 빌었다.": "Tôi ngắm vầng trăng rằm tròn vành vạnh và ước nguyện."
+  },
+  "본래": {
+    "나는 모범생인 형과 달리 본래부터 말썽꾸러기였다.": "Khác với anh trai là học sinh gương mẫu, tôi vốn dĩ là đứa hay quậy phá."
+  },
+  "잔뜩": {
+    "할머니는 등에 짐을 잔뜩 지고 힘들게 걸어가셨다.": "Bà cõng một đống hành lý đầy trên lưng và chật vật bước đi."
+  },
+  "최소한": {
+    "앞으로 최소한 30분은 더 가야 해.": "Từ giờ phải đi thêm ít nhất 30 phút nữa đấy."
+  },
+  "펼쳐지다": {
+    "거실에는 어제 사용하던 도구들이 펼쳐져 있다.": "Trong phòng khách, những dụng cụ dùng hôm qua vẫn đang bày ra."
+  },
+  "넘치다": {
+    "비가 많이 와서 강물이 주변 논과 밭으로 넘쳤다.": "Mưa nhiều nên nước sông tràn vào ruộng đồng xung quanh."
+  },
+  "놓치다": {
+    "유민은 바닥이 미끄러워 들고 있던 컵을 놓치고 말았다.": "Sàn nhà trơn nên Yumin lỡ tay đánh rơi chiếc cốc đang cầm."
+  },
+  "돌아보다": {
+    "나는 자동차 경적 소리에 놀라 주변을 돌아보았다.": "Giật mình vì tiếng còi ô tô, tôi ngoái nhìn xung quanh."
+  },
+  "또다시": {
+    "김 작가는 여러 번 말했던 마감일을 또다시 강조하는 출판사가 부담스러웠다.": "Nhà văn Kim cảm thấy áp lực vì nhà xuất bản lại một lần nữa nhấn mạnh hạn chót đã nói nhiều lần."
+  },
+  "머릿속": {
+    "나는 이제부터 달라질 내 모습을 머릿속에 그려 보았다.": "Tôi đã hình dung trong đầu dáng vẻ của mình sẽ thay đổi kể từ bây giờ."
+  },
+  "평생": {
+    "여왕은 결혼을 하지 않고 평생을 독신으로 살았다.": "Nữ hoàng không kết hôn và sống độc thân suốt cuộc đời."
+  },
+  "굉장히": {
+    "이 거리에 있는 건물들은 다들 굉장히 높고 으리으리했다.": "Các tòa nhà trên con phố này đều vô cùng cao và nguy nga."
+  },
+  "덮다": {
+    "간밤에 내린 눈이 땅을 하얗게 덮었다.": "Tuyết rơi đêm qua đã phủ trắng mặt đất."
+  },
+  "몰다": {
+    "저녁이 되자 목동은 풀밭에 있는 양들을 다시 우리 안으로 몰고 갔다.": "Khi chiều tối đến, người chăn cừu lại lùa đàn cừu trên đồng cỏ về chuồng."
+  },
+  "알": {
+    "암탉이 닭장에서 포근히 알을 품고 있다.": "Con gà mái đang ấp trứng ấm áp trong chuồng gà."
+  },
+  "앞서다": {
+    "앞서서 걸어가는 친구의 뒷모습이 쓸쓸해 보였다.": "Bóng lưng của người bạn đang đi phía trước trông thật cô đơn."
+  },
+  "자격": {
+    "법대 학생들이 참관인 자격으로 재판정을 찾았다.": "Các sinh viên trường luật đã đến tòa án với tư cách là người quan sát."
+  },
+  "낯설다": {
+    "우리 집 개가 낯선 사람을 보고 으르렁거리기 시작했다.": "Con chó nhà tôi thấy người lạ liền bắt đầu gầm gừ."
+  },
+  "마음속": {
+    "할머니는 돌아가셨지만 내 마음속에 항상 살아 계신다.": "Dù bà đã mất nhưng bà vẫn luôn sống trong lòng tôi."
+  },
+  "너머": {
+    "산 너머로 해가 지는 모습은 마치 그림 같았다.": "Cảnh mặt trời lặn phía bên kia núi đẹp như tranh vẽ."
+  },
+  "스타일": {
+    "항상 독특한 스타일을 선보이는 그녀를 따라하는 여자들이 최근에 많아지고 있다.": "Gần đây ngày càng nhiều phụ nữ bắt chước cô ấy, người luôn thể hiện phong cách độc đáo."
+  },
+  "큰일": {
+    "언젠가는 나라를 위해서 큰일을 하겠다고 다짐하던 청년은 결국 대통령이 되었다.": "Chàng thanh niên từng quyết tâm một ngày nào đó sẽ làm việc lớn cho đất nước cuối cùng đã trở thành tổng thống."
+  },
+  "대단히": {
+    "최고급 호텔 방은 대단히 넓고 화려했다.": "Phòng khách sạn hạng sang bậc nhất vô cùng rộng rãi và lộng lẫy."
+  },
+  "마주": {
+    "둘은 얼굴을 마주 보며 활짝 웃었다.": "Hai người nhìn nhau và cười rạng rỡ."
+  },
+  "온통": {
+    "그의 머릿속에는 온통 그 여자 생각뿐이었다.": "Trong đầu anh ấy toàn là hình bóng cô gái đó."
+  },
+  "정확히": {
+    "김 기자는 정확히 모르는 내용은 신문 기사로 쓰지 않았다.": "Phóng viên Kim không viết thành bài báo những nội dung mà mình không biết chính xác."
+  },
+  "마침": {
+    "목이 마르던 차에 마침 근처에 약수터가 있었다.": "Đang lúc khát nước thì vừa khéo gần đó có một giếng nước suối."
+  },
+  "신용": {
+    "민준이는 거짓말을 잘 해서 친구들 사이에서 신용이 없다.": "Minjun hay nói dối nên không được bạn bè tin tưởng."
+  },
+  "정신적": {
+    "일을 빨리 하라는 부장의 재촉에 직원들은 정신적인 압박을 느꼈다.": "Trước sự hối thúc làm việc nhanh của trưởng phòng, các nhân viên cảm thấy áp lực về mặt tinh thần."
+  },
+  "강제": {
+    "불량배들이 강제로 학생들의 돈을 빼앗고 때렸다.": "Bọn côn đồ đã cưỡng đoạt tiền của học sinh và đánh các em."
+  },
+  "가리다": {
+    "나는 글의 틀린 부분을 가려 바르게 고치는 것이 가장 어렵다.": "Với tôi, khó nhất là tìm ra những chỗ sai trong bài viết và sửa lại cho đúng."
+  },
+  "껍질": {
+    "할머니는 껍질을 벗긴 감자를 썰어 끓는 국에 넣으셨다.": "Bà gọt vỏ khoai tây rồi thái ra cho vào nồi canh đang sôi."
+  },
+  "몰래": {
+    "아이들은 밭에서 주인 몰래 참외 두어 개를 땄다.": "Bọn trẻ đã lén hái vài quả dưa lê ngoài ruộng mà không để chủ biết."
+  },
+  "반장": {
+    "박 씨는 공장에서 오후 전담반의 반장이었다.": "Anh Park là tổ trưởng của tổ chuyên trách ca chiều trong nhà máy."
+  },
+  "부근": {
+    "그의 눈초리 부근에는 작은 흉터가 있었다.": "Gần đuôi mắt anh ấy có một vết sẹo nhỏ."
+  },
+  "조그맣다": {
+    "동생은 조그만 목소리로 비밀을 속삭였다.": "Em tôi thì thầm điều bí mật bằng giọng nhỏ xíu."
+  },
+  "줄기": {
+    "우리는 인기척을 느끼고 소나무 줄기 뒤에 숨었다.": "Cảm thấy có người, chúng tôi nấp sau thân cây thông."
+  },
+  "찾아내다": {
+    "아내는 창고에서 옛날 사진첩을 하나 찾아냈다.": "Vợ tôi đã tìm thấy một cuốn album ảnh cũ trong nhà kho."
+  },
+  "권하다": {
+    "미용사가 손님에게 파마 머리를 할 것을 권하고 있다.": "Thợ làm tóc đang khuyên khách nên uốn tóc."
+  },
+  "끝내": {
+    "민준은 고된 훈련을 끝내 견디지 못하고 중도에 포기하였다.": "Cuối cùng, Minjun đã không chịu nổi những buổi huấn luyện khắc nghiệt và bỏ cuộc giữa chừng."
+  },
+  "실내": {
+    "여름철 실내 온도를 적절하게 유지해 주세요.": "Vào mùa hè, xin hãy duy trì nhiệt độ trong phòng ở mức thích hợp."
+  },
+  "쏟다": {
+    "아내는 방바닥에 한가득 쏟은 쌀을 주워 담고 있었다.": "Vợ tôi đang nhặt lại số gạo bị đổ tung tóe đầy sàn nhà."
+  },
+  "과장": {
+    "한 배우가 과장된 몸짓으로 연기를 해서 관객들이 크게 웃었다.": "Một diễn viên diễn bằng những cử chỉ cường điệu khiến khán giả cười ồ."
+  },
+  "아픔": {
+    "환자는 입술을 꾹 깨물면서 극심한 아픔을 견뎌 냈다.": "Bệnh nhân cắn chặt môi để chịu đựng cơn đau dữ dội."
+  },
+  "날아가다": {
+    "풍선이 하늘로 둥둥 날아갔다.": "Quả bóng bay lơ lửng bay lên trời."
+  },
+  "많아지다": {
+    "이번 달은 돈 쓸 일이 늘어나서 생각보다 지출이 많아졌다.": "Tháng này có thêm nhiều khoản phải tiêu nên chi tiêu nhiều hơn tôi nghĩ."
+  },
+  "전체적": {
+    "민준이의 글은 전체적인 흐름이 일관되지 않아 주제가 잘 나타나지 않았다.": "Bài viết của Minjun có mạch tổng thể không nhất quán nên chủ đề không được thể hiện rõ."
+  },
+  "확실히": {
+    "열심히 공부했더니 확실히 효과가 있었다.": "Học hành chăm chỉ quả thật đã có hiệu quả rõ rệt."
+  },
+  "갈다": {
+    "지수는 교실 화병의 물을 갈고 있었다.": "Jisu đang thay nước bình hoa trong lớp học."
+  },
+  "내내": {
+    "장마철이라 오후 내내 장대비가 주룩주룩 내린다.": "Đang mùa mưa nên suốt cả buổi chiều mưa như trút nước."
+  },
+  "섞이다": {
+    "양부모님은 피가 한 방울도 섞이지 않은 나를 사랑해 주셨다.": "Bố mẹ nuôi đã yêu thương tôi dù tôi không cùng chung một giọt máu với họ."
+  },
+  "쏘다": {
+    "적군은 우리 비행기를 미사일로 쏘았다.": "Quân địch đã bắn tên lửa vào máy bay của chúng ta."
+  },
+  "정말로": {
+    "나는 화목한 우리 가정이 정말로 좋다.": "Tôi thực sự yêu gia đình hòa thuận của mình."
+  },
+  "코너": {
+    "이번 자동차 경주 코스에는 코너 구간이 많다.": "Đường đua ô tô lần này có nhiều đoạn khúc cua."
+  },
+  "그늘": {
+    "이 나무는 햇빛이 안 드는 그늘에서 자라서 그런지 키가 잘 안 큰다.": "Có lẽ vì cây này mọc trong bóng râm không có ánh nắng nên không cao lớn được mấy."
+  },
+  "솔직히": {
+    "그 영화배우는 일반인과의 교제 사실을 솔직히 밝혔다.": "Nam diễn viên điện ảnh đó đã thẳng thắn công khai việc đang hẹn hò với một người ngoài giới."
+  },
+  "전통적": {
+    "한국의 전통적인 식습관을 따르는 민준이는 아침을 가장 배부르게 먹는다.": "Minjun theo thói quen ăn uống truyền thống của Hàn Quốc nên ăn bữa sáng no nhất."
+  },
+  "그다지": {
+    "나는 그다지 배가 고프지 않아서 점심을 좀 늦게 먹었다.": "Tôi không đói lắm nên đã ăn trưa muộn một chút."
+  },
+  "따라가다": {
+    "나는 좋은 한의원을 안다는 친구를 따라가 약을 지어 왔다.": "Tôi đã đi theo người bạn nói là biết một phòng khám Đông y tốt để bốc thuốc về."
+  },
+  "부처": {
+    "부처는 보리수 나무 아래에서 도를 닦으며 깨달음을 얻었다.": "Đức Phật đã tu đạo dưới gốc cây bồ đề và đạt được giác ngộ."
+  },
+  "숙이다": {
+    "민준이는 고개를 푹 숙인 채 땅만 바라보며 걸었다.": "Minjun cúi gằm mặt bước đi, mắt chỉ nhìn xuống đất."
+  },
+  "절대로": {
+    "그런 일은 절대로 일어나지 않을 것이다.": "Chuyện như thế tuyệt đối sẽ không xảy ra."
+  },
+  "짙다": {
+    "그 포도주는 붉은색이 선명하고 짙었다.": "Rượu vang đó có màu đỏ tươi và đậm."
+  },
+  "창밖": {
+    "낮잠을 자고 일어나 보니 벌써 밤이 됐는지 창밖이 어두워져 있었다.": "Ngủ trưa dậy, tôi thấy bên ngoài cửa sổ đã tối, có lẽ trời đã sang đêm."
+  },
+  "불빛": {
+    "뜨겁게 달아오른 불길은 푸른 불빛을 내며 넘실댔다.": "Ngọn lửa nóng rực bập bùng tỏa ra ánh lửa màu xanh."
+  },
+  "절": {
+    "석가 탄신일을 맞이하여 많은 불교 신도들이 절을 찾았다.": "Nhân dịp lễ Phật đản, rất nhiều Phật tử đã đến chùa."
+  },
+  "한동안": {
+    "생각에 잠겨 있던 승규는 한동안의 침묵 끝에 입을 열었다.": "Seunggyu chìm trong suy nghĩ, sau một hồi lâu im lặng mới cất lời."
+  },
+  "목사": {
+    "목사가 예배 시간에 설교 말씀을 전하였다.": "Mục sư đã giảng đạo trong buổi lễ."
+  },
+  "바늘": {
+    "모녀는 서로 마주 보며 바늘에 실을 꿰어 떨어진 버선을 꿰매기 시작했다.": "Hai mẹ con ngồi đối diện nhau, xâu chỉ vào kim rồi bắt đầu khâu lại đôi tất vải bị rách."
+  },
+  "부": {
+    "우리 부에서는 영업을 담당하고 있다.": "Bộ phận chúng tôi phụ trách mảng kinh doanh."
+  },
+  "양쪽": {
+    "부러진 안경다리의 양쪽을 접착제로 붙였다.": "Tôi đã dán hai bên của chiếc gọng kính bị gãy lại bằng keo."
+  },
+  "뻗다": {
+    "담벼락에는 나팔꽃이 덩굴을 뻗으면서 자라고 있었다.": "Trên bức tường rào, hoa bìm bìm đang vươn dây leo mà lớn lên."
+  },
+  "젓다": {
+    "나는 뜨거운 차를 숟가락으로 저으며 식혔다.": "Tôi dùng thìa khuấy cốc trà nóng cho nguội bớt."
+  },
+  "터뜨리다": {
+    "물집을 함부로 터뜨리는 것은 감염의 위험이 있다.": "Tùy tiện chọc vỡ vết phồng rộp có nguy cơ bị nhiễm trùng."
+  },
+  "마구": {
+    "그는 모든 것을 다 잊기 위해 있는 힘을 다해 마구 달렸다.": "Anh ấy dốc hết sức chạy thục mạng để quên đi tất cả."
+  },
+  "복도": {
+    "아버지가 입원해 계신 병실은 병원 삼 층의 긴 복도의 끝에 있었다.": "Phòng bệnh nơi bố tôi đang nằm viện ở cuối dãy hành lang dài trên tầng ba của bệnh viện."
+  },
+  "곳곳": {
+    "최근 세계 곳곳에서 폭우와 지진 등 자연재해가 발생한다.": "Gần đây, các thảm họa thiên nhiên như mưa lớn và động đất xảy ra ở khắp nơi trên thế giới."
+  },
+  "역사적": {
+    "이 소설은 역사적인 사실을 왜곡했다는 비난을 받았다.": "Cuốn tiểu thuyết này đã bị chỉ trích vì xuyên tạc sự thật lịch sử."
+  },
+  "잠들다": {
+    "아기는 자정이 넘어서야 겨우 잠들었다.": "Mãi đến quá nửa đêm em bé mới chịu ngủ."
+  },
+  "정식": {
+    "약사 자격증을 취득한 사람들은 약사 협회의 정식 회원으로 가입된다.": "Những người đã lấy được chứng chỉ dược sĩ sẽ được kết nạp làm hội viên chính thức của hiệp hội dược sĩ."
+  },
+  "탑": {
+    "공원에는 독립을 기념하는 탑이 세워졌다.": "Trong công viên đã dựng một tòa tháp kỷ niệm ngày độc lập."
+  },
+  "건축": {
+    "새로 개발될 지역에는 공장과 상가 건물 등의 건축 공사가 한창이다.": "Ở khu vực sắp được phát triển, công trình xây dựng nhà máy, các tòa nhà thương mại... đang diễn ra rầm rộ."
+  },
+  "떨어뜨리다": {
+    "사냥꾼은 날아가는 꿩을 쏘아 아래로 떨어뜨렸다.": "Người thợ săn đã bắn rơi con chim trĩ đang bay."
+  },
+  "벌리다": {
+    "지수가 민준이를 보자 입을 벌려 활짝 웃었다.": "Vừa nhìn thấy Minjun, Jisu đã há miệng cười tươi."
+  },
+  "보고서": {
+    "나는 실험 결과를 보고서로 작성해서 제출했다.": "Tôi đã viết kết quả thí nghiệm thành bản báo cáo và nộp lên."
+  },
+  "부딪치다": {
+    "승용차가 버스와 부딪치는 대형 사고가 발생했다.": "Đã xảy ra một vụ tai nạn lớn, một chiếc ô tô con đâm vào xe buýt."
+  },
+  "상하다": {
+    "그는 배구를 하다 네트에 걸려 이가 많이 상했다.": "Anh ấy đang chơi bóng chuyền thì vướng vào lưới nên bị tổn thương răng khá nặng."
+  },
+  "질": {
+    "여가 활동은 삶의 질을 높여 만족스러운 삶을 살도록 해 준다.": "Các hoạt động giải trí giúp nâng cao chất lượng cuộc sống, để ta có một cuộc sống mãn nguyện."
+  },
+  "부작용": {
+    "화폐의 가치가 떨어지면 다양한 부작용이 뒤따른다.": "Khi giá trị đồng tiền giảm thì nhiều hệ quả tiêu cực khác nhau sẽ kéo theo."
+  },
+  "털다": {
+    "나는 먼지가 묻은 옷을 털기 위해 밖으로 나갔다.": "Tôi đi ra ngoài để giũ bụi bám trên quần áo."
+  },
+  "달아나다": {
+    "사냥꾼에게 쫓기던 사슴 한 마리가 숲 속으로 달아났다.": "Một con hươu đang bị thợ săn đuổi đã chạy biến vào trong rừng."
+  },
+  "장래": {
+    "박 군은 가까운 장래에 독립하기 위해 돈을 모은다.": "Cậu Park đang dành dụm tiền để ra ở riêng trong tương lai gần."
+  },
+  "추억": {
+    "사진첩 속에는 내 어린 시절의 추억들이 담겨 있었다.": "Trong cuốn album ảnh lưu giữ những kỷ niệm thời thơ ấu của tôi."
+  },
+  "하여튼": {
+    "나는 수학이든 국어든 하여튼 공부는 다 싫다.": "Dù là toán hay quốc văn, nói chung là môn học nào tôi cũng ghét."
+  },
+  "향기": {
+    "꽃병에 꽂아 둔 백합이 은은한 향기를 냈다.": "Những bông hoa huệ tây cắm trong bình tỏa hương thơm dịu nhẹ."
+  },
+  "개인적": {
+    "사람마다 취향이 다르겠지만 나는 개인적으로 재미있는 영화를 좋아한다.": "Mỗi người có sở thích khác nhau, nhưng cá nhân tôi thì thích những bộ phim thú vị."
+  },
+  "넓히다": {
+    "그는 논 주변에 있는 주인 없는 땅을 가꾸어 논을 넓혔다.": "Anh ấy đã khai khẩn những mảnh đất vô chủ quanh ruộng lúa để mở rộng ruộng."
+  },
+  "발생": {
+    "최근 우리 동네에 범죄 발생 횟수가 증가하여 경찰의 순찰이 강화되었다.": "Gần đây, số vụ phạm tội xảy ra ở khu phố tôi tăng lên nên cảnh sát đã tăng cường tuần tra."
+  },
+  "얹다": {
+    "나는 지수를 위로하려고 어깨에 손을 얹었다.": "Tôi đặt tay lên vai Jisu để an ủi cô ấy."
+  },
+  "가루": {
+    "아이들이 옷에 묻은 하얀색의 분필 가루를 털었다.": "Bọn trẻ phủi bụi phấn trắng dính trên quần áo."
+  },
+  "건지다": {
+    "홍수에 살림살이들이 다 떠내려가고 그릇 몇 개만 겨우 건졌다.": "Lũ lụt cuốn trôi hết đồ đạc trong nhà, chúng tôi chỉ vớt lại được vài cái bát."
+  },
+  "볼일": {
+    "어제는 사업상 볼일이 있어서 제주도에 다녀왔다.": "Hôm qua tôi có việc làm ăn nên đã đi đảo Jeju về."
+  },
+  "개선": {
+    "시에서 생활 환경 개선을 위해 공원을 만들었다.": "Thành phố đã xây công viên để cải thiện môi trường sống."
+  },
+  "깨지다": {
+    "도자기는 바닥에 떨어져 산산이 깨졌다.": "Món đồ gốm rơi xuống sàn và vỡ tan tành."
+  },
+  "이튿날": {
+    "나는 하루 종일 무리해서 운동을 하고 이튿날 바로 몸살이 났다.": "Tôi tập thể dục quá sức cả ngày, ngay hôm sau đã bị ê ẩm khắp người."
+  },
+  "임시": {
+    "급작스러운 정리 해고 소식에 직원들은 임시 노조를 결성했다.": "Trước tin bị sa thải đột ngột, nhân viên đã thành lập một công đoàn lâm thời."
+  },
+  "통": {
+    "수업에 통 안 나오던 학생이 갑자기 나와서는 시끄럽게 떠들고 있었다.": "Một học sinh trước giờ hoàn toàn không đến lớp bỗng nhiên xuất hiện và nói chuyện ồn ào."
+  },
+  "팬": {
+    "내한한 미국 배우들이 합동 팬 사인회를 가졌다.": "Các diễn viên Mỹ đến thăm Hàn Quốc đã tổ chức buổi ký tặng người hâm mộ chung."
+  },
+  "합치다": {
+    "김 사장은 회계과와 경리과를 합쳐 하나의 부서로 만들었다.": "Giám đốc Kim đã gộp phòng kế toán và phòng tài vụ thành một bộ phận."
+  },
+  "골목": {
+    "우리 집 앞 골목은 너무 좁아서 주차를 하기가 어렵다.": "Con hẻm trước nhà tôi quá hẹp nên rất khó đỗ xe."
+  },
+  "기운": {
+    "계속된 야근으로 매우 지쳐서 집으로 걸어갈 기운조차 남아 있지 않다.": "Liên tục làm đêm khiến tôi kiệt sức đến mức không còn sức để đi bộ về nhà."
+  },
+  "돌아서다": {
+    "내가 이름을 부르자 민준이는 뒤로 돌아서서 나를 봤다.": "Khi tôi gọi tên, Minjun quay người lại nhìn tôi."
+  },
+  "동화": {
+    "어머니는 아이에게 동화를 읽어 주었다.": "Người mẹ đọc truyện cổ tích cho con nghe."
+  },
+  "맞서다": {
+    "나는 친구와 맞서서 두 손을 마주 잡았다.": "Tôi đứng đối diện với bạn và nắm lấy hai tay nhau."
+  },
+  "날아오다": {
+    "뒷산에 있던 까마귀가 집 쪽으로 날아온다.": "Con quạ ở ngọn núi sau nhà đang bay về phía nhà tôi."
+  },
+  "도중": {
+    "나는 집으로 가는 도중에 그 사고 장면을 목격했다.": "Tôi đã chứng kiến cảnh tai nạn đó trên đường về nhà."
+  },
+  "각국": {
+    "각국의 대표들이 모여 지구 온난화에 대한 대책을 마련했다.": "Đại biểu của các nước đã họp lại và đưa ra đối sách về vấn đề nóng lên toàn cầu."
+  },
+  "년도": {
+    "2010년도 전기 졸업식은 이월 마지막 주 금요일에 열릴 예정이다.": "Lễ tốt nghiệp đợt đầu năm học 2010 dự kiến sẽ được tổ chức vào thứ Sáu tuần cuối cùng của tháng Hai."
+  },
+  "다수": {
+    "민주주의 사회에서는 다수의 지지를 받은 의견이 채택된다.": "Trong xã hội dân chủ, ý kiến nhận được sự ủng hộ của đa số sẽ được thông qua."
+  },
+  "두드리다": {
+    "우리는 북을 신나게 두드렸다.": "Chúng tôi hào hứng gõ trống."
+  },
+  "빌다": {
+    "언제 어디서나 건강하게 지내시기를 빌겠습니다.": "Tôi cầu chúc ông bà luôn mạnh khỏe dù ở bất cứ đâu, bất cứ lúc nào."
+  },
+  "스님": {
+    "나는 오래전 우연히 스님의 강연을 듣고 출가하여 스님께 가르침을 받았다.": "Từ lâu, tình cờ nghe một bài giảng của nhà sư, tôi đã xuất gia và theo học thầy."
+  },
+  "썩다": {
+    "시장 바닥에서 생선 썩는 냄새가 고약하게 풍겨 왔다.": "Mùi cá ươn bốc lên nồng nặc từ nền chợ."
+  },
+  "여보": {
+    "여보, 여기 길 좀 물읍시다.": "Này anh ơi, cho tôi hỏi đường một chút."
+  },
+  "조각": {
+    "민준이는 사과를 여러 사람이 먹기 좋게 작은 조각으로 나누었다.": "Minjun cắt quả táo thành những miếng nhỏ cho nhiều người dễ ăn."
+  },
+  "태우다": {
+    "그는 마른 잎을 모아 모닥불에 태웠다.": "Anh ấy gom lá khô lại rồi đốt trong đống lửa."
+  },
+  "해석": {
+    "이 원문은 어려운 단어가 많아서 해석에 시간이 걸렸다.": "Văn bản gốc này có nhiều từ khó nên mất thời gian để dịch."
+  },
+  "마음대로": {
+    "여러 가지 음식이 있으니 마음대로 골라 드세요.": "Có nhiều món ăn, xin cứ tự nhiên chọn tùy ý."
+  },
+  "며느리": {
+    "그녀는 신세대 며느리를 대표하는 미시족 스타이다.": "Cô ấy là ngôi sao \"missy\" (bà mẹ trẻ sành điệu) tiêu biểu cho thế hệ nàng dâu mới."
+  },
+  "발견": {
+    "이 사람은 신대륙의 발견으로 유명한 유럽의 탐험가이다.": "Người này là nhà thám hiểm châu Âu nổi tiếng với việc khám phá ra tân lục địa."
+  },
+  "우연히": {
+    "나는 옛 친구의 결혼 소식을 술자리에서 우연히 전해 들었다.": "Tôi tình cờ nghe được tin người bạn cũ kết hôn trong một buổi nhậu."
+  },
+  "뒤집다": {
+    "이 티셔츠는 뒤집어서 세탁하세요.": "Chiếc áo phông này hãy lộn trái rồi mới giặt."
+  },
+  "아무튼": {
+    "차 사고가 나서 약간의 부상을 당하기는 했지만 아무튼 무사해서 다행이었다.": "Bị tai nạn xe nên có hơi bị thương nhưng dù sao thì không sao là may rồi."
+  },
+  "유물": {
+    "관리를 철저히 하지 않으면 유물은 쉽게 훼손될 수 있다.": "Nếu không bảo quản kỹ lưỡng thì di vật có thể dễ dàng bị hư hại."
+  },
+  "성별": {
+    "어린 아기들은 생김새만 봐서는 성별을 구분하기가 쉽지 않다.": "Trẻ sơ sinh nếu chỉ nhìn qua vẻ ngoài thì không dễ phân biệt được giới tính."
+  },
+  "풍습": {
+    "정월 대보름에는 오곡밥을 먹는 것이 한국 고유의 풍습이다.": "Ăn cơm ngũ cốc vào ngày rằm tháng Giêng là phong tục riêng của Hàn Quốc."
+  },
+  "왠지": {
+    "아무 일도 없었는데 왠지 기분이 좋았다.": "Chẳng có chuyện gì xảy ra cả mà không hiểu sao tâm trạng tôi lại vui."
+  },
+  "우승": {
+    "선수들 간의 우승 경쟁이 치열했다.": "Cuộc cạnh tranh giành chức vô địch giữa các vận động viên diễn ra rất gay gắt."
+  },
+  "흘러나오다": {
+    "도시락 뚜껑이 제대로 닫히지 않아 반찬 국물이 다 흘러나와 버렸다.": "Nắp hộp cơm không đóng kỹ nên nước của món ăn kèm đã chảy ra hết."
+  },
+  "되게": {
+    "민준이는 추위를 되게 싫어해서 겨울엔 거의 집밖으로 나가지 않는다.": "Minjun rất ghét lạnh nên mùa đông hầu như không ra khỏi nhà."
+  },
+  "리듬": {
+    "그녀는 박자나 리듬, 가사 어디 하나 틀린 곳 없이 합창을 무사히 마쳤다.": "Cô ấy đã hoàn thành phần hợp xướng suôn sẻ, không sai chỗ nào dù là nhịp phách, tiết tấu hay lời bài hát."
+  },
+  "운": {
+    "무당은 내게 죽을 운이 들었다며 굿을 해야 한다고 말했다.": "Bà đồng nói với tôi rằng tôi đang gặp vận chết nên phải làm lễ cúng."
+  },
+  "흘러가다": {
+    "돌다리 아래로 차고 맑은 강물이 흘러간다.": "Dòng nước sông trong mát chảy qua bên dưới cây cầu đá."
+  },
+  "비닐": {
+    "과자 상자를 열어 보니 먹기 좋게 한 개씩 따로 비닐 포장이 되어 있었다.": "Mở hộp bánh ra thì thấy từng chiếc được đóng gói riêng trong túi ni lông để dễ ăn."
+  },
+  "꿈꾸다": {
+    "민우는 한창 꿈꾸다가 갑자기 잠에서 깨었다.": "Minwoo đang mơ thì bỗng nhiên tỉnh giấc."
+  },
+  "얘": {
+    "얘야, 이리 오너라.": "Con ơi, lại đây nào."
+  },
+  "일정": {
+    "나는 수술 후 일정 기간마다 병원에 검진을 받으러 간다.": "Sau phẫu thuật, tôi đến bệnh viện kiểm tra theo định kỳ nhất định."
+  },
+  "테이프": {
+    "크리스마스트리에는 갖가지 색의 테이프가 치렁치렁 걸려 있었다.": "Trên cây thông Noel treo lòa xòa những dải ruy băng đủ màu sắc."
+  },
+  "동양": {
+    "동양 사람들은 서양인들에 비해 몸집이 비교적 작은 편이다.": "Người phương Đông có vóc dáng tương đối nhỏ hơn so với người phương Tây."
+  },
+  "올려놓다": {
+    "어머니는 사탕 봉지를 아이의 손이 닿지 않는 곳에 올려놓았다.": "Mẹ đặt túi kẹo lên chỗ mà tay đứa trẻ không với tới được."
+  },
+  "당기다": {
+    "지수에게는 은근히 마음이 당기는 매력이 있었다.": "Jisu có một sức hấp dẫn khiến người ta bị cuốn hút một cách khó tả."
+  },
+  "손자": {
+    "우리 부모님은 누나가 아들을 낳은 다음부터 손자 보는 재미에 푹 빠지셨다.": "Từ khi chị tôi sinh con trai, bố mẹ tôi say mê niềm vui chăm cháu."
+  },
+  "제법": {
+    "오늘 날씨가 제법 춥다.": "Hôm nay trời khá lạnh."
+  },
+  "멀어지다": {
+    "구급차 소리는 점점 멀어졌다.": "Tiếng xe cứu thương xa dần."
+  },
+  "곧바로": {
+    "그 문서를 메일로 보내주시면 곧바로 처리해 드리겠습니다.": "Nếu anh gửi tài liệu đó qua email, tôi sẽ xử lý ngay lập tức."
+  },
+  "나뭇가지": {
+    "연이 나뭇가지 끝에 걸려서 바람에 이리저리 흔들리고 있었다.": "Con diều mắc vào đầu cành cây, đung đưa qua lại trong gió."
+  },
+  "쥐": {
+    "할아버지는 쥐를 잡아야 한다며 집 곳곳에 쥐덫을 놓으셨다.": "Ông tôi nói phải bắt chuột nên đã đặt bẫy chuột khắp nơi trong nhà."
+  },
+  "금년": {
+    "금년 여름에는 예년에 비해 무덥고 비가 많이 내렸다.": "Mùa hè năm nay oi bức và mưa nhiều hơn so với mọi năm."
+  },
+  "등록": {
+    "이번 방학에는 영어 학원에 등록을 해서 다녀 볼 생각이다.": "Kỳ nghỉ này tôi định đăng ký học ở trung tâm tiếng Anh."
+  },
+  "무늬": {
+    "아이는 나비의 무늬를 보고 도화지에 따라 그렸다.": "Đứa trẻ nhìn hoa văn trên cánh bướm rồi vẽ theo lên giấy vẽ."
+  },
+  "문장": {
+    "이 문장을 한국어로 번역해 보세요.": "Hãy thử dịch câu này sang tiếng Hàn."
+  },
+  "파일": {
+    "나는 과목별로 시험지를 모아 파일로 묶어 두었다.": "Tôi đã gom các đề thi theo từng môn và kẹp lại vào bìa tài liệu."
+  },
+  "오가다": {
+    "그들은 의견 차이가 좁혀지지 않는지 거친 말이 오가고 있는 듯했다.": "Có vẻ như bất đồng ý kiến giữa họ không thu hẹp được nên những lời lẽ gay gắt đang được trao qua đổi lại."
+  },
+  "전날": {
+    "유민이는 회사 면접 전날부터 긴장이 되어서 잠을 이루지 못했다.": "Yumin căng thẳng đến mất ngủ từ hôm trước buổi phỏng vấn xin việc."
+  },
+  "웬일": {
+    "네가 가장 일찍 출근을 하다니, 웬일이니?": "Cậu mà lại đi làm sớm nhất ư, có chuyện gì thế?"
+  },
+  "절대": {
+    "나는 깨끗한 우리 마을에 공장을 짓는다는 것에 절대 반대한다.": "Tôi tuyệt đối phản đối việc xây nhà máy ở ngôi làng sạch đẹp của chúng tôi."
+  },
+  "종일": {
+    "나는 집 대청소를 하는 데만 종일이 걸렸다.": "Riêng việc tổng vệ sinh nhà cửa đã mất của tôi cả ngày."
+  },
+  "군데": {
+    "그의 몸에는 여러 군데 파란 멍이 들어 있었다.": "Trên người anh ấy có nhiều chỗ bị bầm tím."
+  },
+  "영원히": {
+    "쾌락이란 영원히 만족될 수 없는 것이다.": "Khoái lạc là thứ mãi mãi không bao giờ thỏa mãn được."
+  },
+  "이리": {
+    "할 얘기가 있으니 이리 가까이 와서 앉아 봐라.": "Có chuyện muốn nói, lại đây ngồi gần đây xem nào."
+  },
+  "제발": {
+    "제발 제 말 좀 믿어 주세요.": "Xin hãy tin lời tôi."
+  },
+  "가득하다": {
+    "밥솥에는 열 명이 먹고도 남을 만큼 밥이 가득했다.": "Trong nồi cơm đầy ắp cơm, đủ cho mười người ăn vẫn còn dư."
+  },
+  "각자": {
+    "각자가 맡은 역할을 열심히 해서 일이 생각보다 빨리 끝났다.": "Mỗi người đều chăm chỉ làm phần việc mình đảm nhận nên công việc đã xong sớm hơn dự tính."
+  },
+  "경기장": {
+    "깃발을 든 선수들이 손을 흔들며 경기장에 입장하였다.": "Các vận động viên cầm cờ vừa vẫy tay vừa tiến vào sân vận động."
+  },
+  "도시락": {
+    "유민이는 학교에 점심을 싸 가지고 다니려고 작은 도시락을 샀다.": "Yumin đã mua một hộp cơm nhỏ để mang bữa trưa đến trường."
+  },
+  "요새": {
+    "요새 사춘기 아들의 키가 부쩍 컸다.": "Dạo này cậu con trai tuổi dậy thì cao lên trông thấy."
+  },
+  "여름철": {
+    "여름철 피서객들이 바닷가에 몰려 해변은 사람으로 가득 찼다.": "Vào mùa hè, khách tránh nóng đổ xô ra biển khiến bãi biển chật kín người."
+  },
+  "꺼지다": {
+    "바람이 불 때마다 희미한 등불은 금방 꺼질 것 같이 흔들렸다.": "Mỗi khi gió thổi, ngọn đèn leo lét lại chao đảo như sắp tắt đến nơi."
+  },
+  "꼭대기": {
+    "화산으로 알려진 그 산의 맨 꼭대기에는 큰 호수가 있다.": "Trên đỉnh ngọn núi được biết đến là núi lửa đó có một cái hồ lớn."
+  },
+  "끊어지다": {
+    "팽팽하게 당겨진 고무줄 가닥이 하나씩 툭툭 끊어졌다.": "Từng sợi dây chun bị kéo căng lần lượt đứt phựt."
+  },
+  "시집": {
+    "우리 시집 식구들은 다 친정 식구들처럼 편해요.": "Người nhà chồng tôi ai cũng thân thiết như người nhà đẻ của tôi vậy."
+  },
+  "사촌": {
+    "명절을 맞아 오랜만에 사촌 형제들이 모여 즐겁게 이야기를 나누었다.": "Nhân dịp lễ tết, lâu lắm rồi các anh em họ mới tụ họp và trò chuyện vui vẻ."
+  },
+  "다행히": {
+    "친구가 교통사고를 당했지만 다행히 많이 다치지는 않았다.": "Bạn tôi bị tai nạn giao thông nhưng may là không bị thương nặng."
+  },
+  "동아리": {
+    "봉사 동아리의 회원들이 지역의 사회 복지 센터를 방문해 봉사 활동을 하였다.": "Các thành viên của câu lạc bộ tình nguyện đã đến thăm trung tâm phúc lợi xã hội của địa phương và làm tình nguyện."
+  },
+  "따라오다": {
+    "자, 다들 짝꿍 손잡고 선생님을 잘 따라오세요.": "Nào, các con nắm tay bạn cùng cặp rồi đi theo cô nhé."
+  },
+  "벌레": {
+    "엄마는 화초의 벌레를 없애기 위해 살충제를 뿌렸다.": "Mẹ phun thuốc trừ sâu để diệt sâu bọ trên cây hoa."
+  },
+  "증세": {
+    "나는 약을 먹은 후 한결 위염 증세가 좋아졌다.": "Sau khi uống thuốc, triệu chứng viêm dạ dày của tôi đã đỡ hơn hẳn."
+  },
+  "거짓": {
+    "나는 떨리는 그의 목소리로 그가 거짓을 말하고 있음을 감지했다.": "Qua giọng nói run run, tôi nhận ra anh ta đang nói dối."
+  },
+  "대도시": {
+    "서울을 비롯한 대도시는 중소 도시에 비해 인구 밀도가 높다.": "Các đô thị lớn, trong đó có Seoul, có mật độ dân số cao hơn so với các thành phố vừa và nhỏ."
+  },
+  "어쩐지": {
+    "오늘 경기는 어쩐지 우리가 이길 것 같다.": "Không hiểu sao tôi có cảm giác trận đấu hôm nay chúng ta sẽ thắng."
+  },
+  "장남": {
+    "고모네 장남은 치과 의사, 차남은 정신과 의사가 되었다.": "Con trai cả nhà cô tôi trở thành nha sĩ, còn con trai thứ hai thì trở thành bác sĩ tâm thần."
+  },
+  "앞뒤": {
+    "경찰들은 죄수가 도망치지 못하도록 죄수의 앞뒤에 섰다.": "Các cảnh sát đứng ở phía trước và phía sau tên tù nhân để hắn không thể bỏ trốn."
+  },
+  "체중": {
+    "나는 갑자기 키가 부쩍 자라면서 체중도 함께 증가했다.": "Khi tôi đột nhiên cao vọt lên, cân nặng cũng tăng theo."
+  },
+  "막내": {
+    "막내인 나는 형이나 누나가 입던 옷을 물려받아 입곤 했다.": "Là con út nên tôi thường mặc lại quần áo của anh chị."
+  },
+  "인원": {
+    "지금 사무실에는 최소한의 인원만 남아서 일하고 있다.": "Hiện tại trong văn phòng chỉ còn số người tối thiểu ở lại làm việc."
+  },
+  "뚜껑": {
+    "지수는 밥을 먹고 난 후 반찬 그릇의 뚜껑을 덮었다.": "Ăn cơm xong, Jisu đậy nắp các hộp đựng thức ăn lại."
+  },
+  "암": {
+    "저 환자는 암에 걸려서 앞으로 몇 달 못 산다고 한다.": "Nghe nói bệnh nhân kia bị ung thư nên chỉ sống được vài tháng nữa."
+  },
+  "닫히다": {
+    "사람들이 타자 열린 엘리베이터 문은 곧 자동으로 닫혔다.": "Mọi người vừa bước vào là cửa thang máy đang mở liền tự động đóng lại."
+  },
+  "병들다": {
+    "김 씨는 늙고 병들어 더 이상 일을 계속할 수가 없었다.": "Ông Kim đã già yếu và mắc bệnh nên không thể tiếp tục làm việc được nữa."
+  },
+  "불꽃": {
+    "매서운 겨울바람에 모닥불의 불꽃이 금방이라도 꺼질 것 같았다.": "Trong cơn gió đông buốt giá, ngọn lửa trại như sắp tắt đến nơi."
+  },
+  "좌석": {
+    "평일 오전의 극장 안에는 빈 좌석이 즐비했다.": "Trong rạp chiếu phim vào buổi sáng ngày thường, ghế trống nhiều vô kể."
+  },
+  "개구리": {
+    "나는 어릴 적에 개구리를 잡아 뒷다리를 구워 먹었다.": "Hồi nhỏ, tôi từng bắt ếch rồi nướng đùi sau để ăn."
+  },
+  "길가": {
+    "봄이 되니 길가에 각양각색의 꽃들이 예쁘게 피었다.": "Mùa xuân đến, muôn loài hoa đủ màu sắc nở rộ xinh đẹp bên vệ đường."
+  },
+  "남매": {
+    "오빠와 나는 열 살 터울의 남매 지간이다.": "Anh trai tôi và tôi là hai anh em cách nhau mười tuổi."
+  },
+  "가짜": {
+    "남자는 가짜 돈을 만들어 쓰다가 경찰에게 붙잡혔다.": "Người đàn ông làm tiền giả để tiêu thì bị cảnh sát bắt."
+  },
+  "곰": {
+    "동물원에 가면 호랑이, 사자, 곰 등의 동물을 볼 수 있다.": "Đến sở thú, bạn có thể thấy các loài động vật như hổ, sư tử, gấu."
+  },
+  "빗물": {
+    "어머니는 단수 기간 동안 쓸 물을 얻기 위해 미리 빗물을 받아 두셨다.": "Mẹ đã hứng sẵn nước mưa để có nước dùng trong thời gian bị cắt nước."
+  },
+  "사위": {
+    "언니가 데려온 남자 친구는 벌써부터 사위 대접을 받았다.": "Bạn trai mà chị tôi dẫn về đã được đối đãi như con rể ngay từ bây giờ."
+  },
+  "나뭇잎": {
+    "거센 바람이 불어서 나뭇가지에서 나뭇잎이 우수수 떨어졌다.": "Gió thổi mạnh khiến lá cây rơi lả tả khỏi cành."
+  },
+  "넓어지다": {
+    "여행을 많이 하면 시야가 넓어집니다.": "Nếu đi du lịch nhiều thì tầm nhìn sẽ được mở rộng."
+  },
+  "헌": {
+    "이제는 쓸모없는 헌 책상과 헌 가구들을 우리는 버리기로 했다.": "Chúng tôi quyết định bỏ đi chiếc bàn cũ và những món đồ gỗ cũ giờ không còn dùng được nữa."
+  },
+  "가죽": {
+    "사냥꾼이 너구리를 잡아 가죽을 벗기고 있다.": "Người thợ săn bắt được con lửng chó và đang lột da nó."
+  },
+  "자라나다": {
+    "귀여웠던 강아지는 어느새 커다랗게 자라났다.": "Chú cún con đáng yêu ngày nào thoắt cái đã lớn phổng phao."
+  },
+  "렌즈": {
+    "유민이는 사진을 찍기 전 카메라 렌즈를 조정해서 정확히 초점을 맞췄다.": "Trước khi chụp ảnh, Yumin đã điều chỉnh ống kính máy ảnh để lấy nét chính xác."
+  },
+  "밤늦다": {
+    "승규는 매일 가족들이 모두 잠든 밤늦은 시간까지 일을 했다.": "Ngày nào Seunggyu cũng làm việc đến tận khuya, khi cả nhà đã ngủ say."
+  },
+  "금": {
+    "학원 수업은 월, 수, 금으로 일주일에 세 번 있다.": "Lớp học thêm có ba buổi một tuần vào thứ Hai, thứ Tư và thứ Sáu."
+  },
+  "낙엽": {
+    "나뭇가지에서 낙엽이 다 질 무렵 첫눈이 내렸다.": "Đúng lúc những chiếc lá cuối cùng rụng hết khỏi cành thì tuyết đầu mùa rơi."
+  },
+  "동창": {
+    "올해 신입 사원 중에는 나와 동창인 후배들이 많다.": "Trong số nhân viên mới năm nay có nhiều đàn em học cùng trường với tôi."
+  },
+  "맞은편": {
+    "약국이 병원 맞은편에 있어서 진료를 마친 환자들의 눈에 잘 띄었다.": "Hiệu thuốc nằm đối diện bệnh viện nên rất dễ lọt vào mắt những bệnh nhân vừa khám xong."
+  },
+  "씨름": {
+    "힘이 센 승규는 씨름 경기에 나가 우승을 차지했다.": "Seunggyu khỏe mạnh nên đã tham gia thi đấu vật ssireum và giành chức vô địch."
+  },
+  "여관": {
+    "휴가철에는 여관을 구하기가 힘들다.": "Vào mùa nghỉ lễ rất khó tìm được nhà nghỉ."
+  },
+  "채널": {
+    "중요한 정보들은 사실상 공식 채널보다는 비공식 네트워크나 비밀 소식통 등에 의해 전달되는 경우가 더 많다.": "Trên thực tế, những thông tin quan trọng thường được truyền đi qua mạng lưới không chính thức hoặc các nguồn tin bí mật nhiều hơn là qua kênh chính thức."
+  },
+  "이웃집": {
+    "내일은 동네 주부들끼리 이웃집에서 모임이 있다.": "Ngày mai các bà nội trợ trong khu phố sẽ có buổi họp mặt ở nhà hàng xóm."
+  },
+  "플라스틱": {
+    "플라스틱 장난감을 난로 옆에 두었더니 녹아서 못 쓰게 됐다.": "Tôi để món đồ chơi bằng nhựa cạnh lò sưởi nên nó bị chảy ra, không dùng được nữa."
+  },
+  "가져다주다": {
+    "지수는 편지 한 통을 우편함에서 꺼내 내게 가져다주었다.": "Jisu lấy một bức thư từ hộp thư ra rồi đem đến cho tôi."
+  },
+  "골프": {
+    "그는 모든 운동을 좋아하지만 그 중에서도 특히 골프를 좋아한다.": "Anh ấy thích tất cả các môn thể thao, nhưng trong đó đặc biệt thích chơi gôn."
+  },
+  "귀국": {
+    "그는 나의 귀국 소식을 듣고 공항에 마중을 나왔다.": "Nghe tin tôi về nước, anh ấy đã ra sân bay đón tôi."
+  },
+  "바닷물": {
+    "친구들이 나를 들어서 바닷물에 던져 빠뜨렸다.": "Đám bạn nhấc bổng tôi lên rồi ném xuống nước biển."
+  },
+  "금연": {
+    "나는 금연 장소를 피해 흡연실에서 담배를 피웠다.": "Tôi tránh những nơi cấm hút thuốc và hút thuốc trong phòng hút thuốc."
+  },
+  "꿈속": {
+    "백화점에서 본 가방이 어찌나 사고 싶던지 꿈속에까지 나타났다.": "Cái túi tôi thấy ở trung tâm thương mại khiến tôi thèm mua đến mức xuất hiện cả trong giấc mơ."
+  },
+  "나비": {
+    "나비 한 마리가 나풀나풀 날아서 사뿐히 꽃에 앉았다.": "Một con bướm bay chập chờn rồi nhẹ nhàng đậu xuống bông hoa."
+  },
+  "비키다": {
+    "여기에 서 있으면 불꽃이 튈 수도 있으니 멀리 비켜 있어라.": "Nếu đứng ở đây thì tia lửa có thể bắn vào người, hãy tránh ra xa."
+  },
+  "겨울철": {
+    "추운 겨울철에는 다른 계절에 비해 난방비가 많이 든다.": "Vào mùa đông giá lạnh, tiền sưởi tốn hơn so với các mùa khác."
+  },
+  "뒷산": {
+    "아버지는 저녁마다 뒷산에 올라 운동을 하신다.": "Tối nào bố tôi cũng leo lên ngọn núi sau nhà để tập thể dục."
+  },
+  "비타민": {
+    "비타민이 부족하면 뼈가 약해지거나 쉽게 피로감을 느끼게 된다.": "Nếu thiếu vitamin thì xương sẽ yếu đi hoặc dễ cảm thấy mệt mỏi."
+  },
+  "송이": {
+    "승규는 꽃병에 담긴 꽃 중에 시든 송이를 빼내어 버렸다.": "Seunggyu nhặt những bông hoa đã héo trong bình ra và vứt đi."
+  },
+  "오래도록": {
+    "나는 밤하늘의 별을 오래도록 바라보았다.": "Tôi đã ngắm nhìn những ngôi sao trên bầu trời đêm thật lâu."
+  },
+  "쟤": {
+    "운동장에서 뛰어 놀고 있는 쟤가 저의 아들입니다.": "Cậu bé đang chạy nhảy chơi đùa trên sân vận động kia là con trai tôi."
+  },
+  "고속": {
+    "그는 뛰어난 능력을 인정받아 회사에서 고속 승진을 했다.": "Được công nhận năng lực vượt trội, anh ấy đã thăng tiến thần tốc trong công ty."
+  },
+  "도망가다": {
+    "많은 죄수들이 감옥에서 도망가 어디로 갔는지 알 수 없었다.": "Nhiều tù nhân đã trốn khỏi nhà tù và không biết đã đi đâu."
+  },
+  "월드컵": {
+    "우리나라는 한일 공동 월드컵을 개최하면서 세계에 더 많이 알려지게 되었다.": "Nhờ đồng tổ chức World Cup Hàn - Nhật, nước ta đã được thế giới biết đến nhiều hơn."
+  },
+  "잘살다": {
+    "잘사는 부모님 덕분에 나는 돈 걱정 없이 살 수 있었다.": "Nhờ bố mẹ khá giả, tôi đã có thể sống mà không phải lo lắng về tiền bạc."
+  },
+  "장가": {
+    "나의 남동생은 장가 밑천을 모으느라 푼돈도 쓰지 않고 아낀다.": "Em trai tôi tiết kiệm từng đồng bạc lẻ để dành vốn cưới vợ."
+  },
+  "수년": {
+    "김 박사는 수년 동안 한 가지 연구에 매진해 왔다.": "Tiến sĩ Kim đã dồn hết tâm sức cho một đề tài nghiên cứu suốt nhiều năm."
+  },
+  "그만하다": {
+    "승규는 하루 종일 하던 공부를 이제 그만하고 조금 쉬기로 했다.": "Seunggyu quyết định thôi không học nữa sau cả ngày học và nghỉ ngơi một chút."
+  },
+  "저리": {
+    "차가 지나가야 하니 길을 막고 서 있지 말고 저리 좀 비켜요.": "Xe cần đi qua, đừng đứng chắn đường nữa, tránh sang bên kia đi."
+  },
+  "길거리": {
+    "길을 잃은 아이가 울면서 길거리를 헤매고 있었다.": "Đứa trẻ bị lạc vừa khóc vừa lang thang trên đường phố."
+  },
+  "꽃잎": {
+    "봄이 되자 어머니께서는 산에서 진달래 꽃잎을 따다가 전을 만들어 주셨다.": "Mùa xuân đến, mẹ lên núi hái cánh hoa đỗ quyên về làm bánh rán cho chúng tôi."
+  },
+  "오리": {
+    "강가에는 오리 떼가 꽥꽥거리며 먹잇감을 찾고 있었다.": "Bên bờ sông, đàn vịt đang kêu cạc cạc tìm mồi."
+  },
+  "북": {
+    "마을 남쪽으로 적이 침략해 오자, 사람들은 북으로 피해 올라갔다.": "Khi quân địch xâm lược từ phía nam làng, mọi người đã chạy lên phía bắc lánh nạn."
+  },
+  "외삼촌": {
+    "작은 외삼촌은 엄마 형제들 중에 엄마랑 가장 많이 닮았다.": "Trong số anh chị em của mẹ, cậu út là người giống mẹ nhất."
+  },
+  "터널": {
+    "기차가 터널을 빠져나오자 눈부신 빛이 쏟아졌다.": "Khi tàu vừa ra khỏi đường hầm, ánh sáng chói lòa ùa vào."
+  },
+  "번역": {
+    "지수는 한시 번역 일을 한다.": "Jisu làm công việc dịch thơ chữ Hán."
+  },
+  "손잡이": {
+    "우리 오빠의 책상 서랍은 손잡이가 빠져서 열기 힘들었다.": "Ngăn kéo bàn của anh tôi bị rơi mất tay nắm nên rất khó mở."
+  },
+  "연하다": {
+    "소고기는 가장 살이 연한 안심이 최고다.": "Thịt bò thì thăn nội, phần thịt mềm nhất, là ngon nhất."
+  },
+  "원숭이": {
+    "원숭이는 호랑이가 나타나자 빠르게 나무로 올라갔다.": "Khi con hổ xuất hiện, con khỉ nhanh chóng trèo lên cây."
+  },
+  "이혼": {
+    "가정 폭력에 시달려 오던 지수는 결국 이혼을 결심했다.": "Jisu chịu đựng bạo lực gia đình suốt bấy lâu, cuối cùng đã quyết định ly hôn."
+  },
+  "편히": {
+    "나는 새 침대가 너무 딱딱해서 편히 잘 수가 없었다.": "Chiếc giường mới quá cứng nên tôi không thể ngủ thoải mái được."
+  },
+  "개나리": {
+    "봄이 되자 캠퍼스 언덕에 노란 개나리가 피었다.": "Mùa xuân đến, những bông hoa gaenari vàng rực đã nở trên ngọn đồi trong khuôn viên trường."
+  },
+  "골목길": {
+    "우리 동네의 좁은 골목길을 빠져나오면 큰길이 나타난다.": "Ra khỏi con hẻm nhỏ hẹp của khu phố tôi là đến đường lớn."
+  },
+  "놀이터": {
+    "나는 수업이 끝난 뒤 친구들과 놀이터에 모여 미끄럼틀을 타고 놀았다.": "Tan học, tôi cùng bạn bè tụ tập ở sân chơi và chơi cầu trượt."
+  },
+  "다녀가다": {
+    "서울에 출장 온 조카가 잠시 우리 집을 다녀갔다.": "Cháu tôi lên Seoul công tác đã ghé qua nhà tôi một lát."
+  },
+  "때때로": {
+    "지수는 때때로 부모님의 일을 도와드리는 효녀이다.": "Jisu là một cô con gái hiếu thảo, thỉnh thoảng lại giúp đỡ công việc của bố mẹ."
+  },
+  "사이좋다": {
+    "그는 부모님과 매우 사이좋아 보였다.": "Anh ấy có vẻ rất hòa thuận với bố mẹ."
+  },
+  "국기": {
+    "올림픽 개회식에서 각 나라 선수단은 자국의 국기를 들고 입장했다.": "Tại lễ khai mạc Thế vận hội, đoàn vận động viên của từng nước đã cầm quốc kỳ của nước mình tiến vào."
+  },
+  "복사": {
+    "화가의 그림은 단순히 자연의 복사가 아니라 자연에 대한 해석이다.": "Tranh của họa sĩ không đơn thuần là bản sao chép thiên nhiên mà là sự diễn giải về thiên nhiên."
+  },
+  "소용없다": {
+    "과거의 일은 후회해 봤자 소용없다며 실수를 한 후배를 격려했다.": "Tôi động viên cậu đàn em mắc lỗi rằng chuyện đã qua thì có hối hận cũng vô ích."
+  },
+  "송아지": {
+    "시골 할아버지 댁에 있는 소가 낳은 송아지는 튼튼하게 자랐다.": "Con bê do con bò ở nhà ông ở quê đẻ ra đã lớn lên khỏe mạnh."
+  },
+  "수돗물": {
+    "배탈이 나기 쉬운 여름에는 수돗물이라도 끓여 먹는 것이 안전하다.": "Vào mùa hè, khi dễ bị đau bụng, dù là nước máy thì cũng nên đun sôi rồi uống mới an toàn."
+  },
+  "일등": {
+    "직장도 좋고 요리도 잘하는 언니는 일등 신붓감이다.": "Chị tôi vừa có công việc tốt vừa nấu ăn giỏi nên là người vợ lý tưởng hạng nhất."
+  },
+  "줄무늬": {
+    "나는 까만 줄무늬의 얼룩말을 한참 동안 바라보았다.": "Tôi ngắm nhìn con ngựa vằn có những sọc đen một lúc lâu."
+  },
+  "한국적": {
+    "한복에는 단아하고 우아한 한국적인 아름다움이 있다.": "Hanbok mang vẻ đẹp đậm chất Hàn Quốc, thanh nhã và duyên dáng."
+  },
+  "마사지": {
+    "과도한 운동으로 굳어진 근육을 풀어 주는 데에는 스포츠 마사지가 그만이다.": "Để làm giãn các cơ bị cứng do vận động quá sức thì mát-xa thể thao là tuyệt nhất."
+  },
+  "몸살": {
+    "나는 매년 꼭 한 번씩은 자리에서 일어날 수도 없을 만큼 몸살을 크게 앓는다.": "Năm nào tôi cũng nhất định bị một trận ốm ê ẩm toàn thân đến mức không thể dậy nổi."
+  },
+  "박스": {
+    "민준은 두꺼운 종이로 겨울옷을 보관해 둘 박스를 만들었다.": "Minjun đã làm một chiếc thùng bằng giấy dày để cất quần áo mùa đông."
+  },
+  "외할머니": {
+    "외할머니는 엄마가 고등학생일 때 돌아가셨다고 했다.": "Mẹ kể rằng bà ngoại đã mất khi mẹ còn là học sinh cấp ba."
+  },
+  "홈페이지": {
+    "회사 홈페이지에서 신입 사원 모집 공고를 확인할 수 있다.": "Có thể xem thông báo tuyển nhân viên mới trên trang chủ của công ty."
+  },
+  "녹음": {
+    "김 기자는 취재 내용 녹음을 바탕으로 기사를 재구성했다.": "Phóng viên Kim đã viết lại bài báo dựa trên bản ghi âm nội dung phỏng vấn."
+  },
+  "밤중": {
+    "어두운 밤중에 으슥한 골목길을 다니는 것은 매우 위험하다.": "Đi qua những con hẻm vắng vẻ vào lúc nửa đêm tối tăm là rất nguy hiểm."
+  },
+  "버튼": {
+    "나는 세탁기에 빨랫감을 넣고 시작 버튼을 눌렀다.": "Tôi cho quần áo cần giặt vào máy giặt rồi nhấn nút khởi động."
+  },
+  "서투르다": {
+    "그는 아직 한국말이 서툴러서, 한국 생활에 어려움이 많다.": "Anh ấy vẫn chưa thạo tiếng Hàn nên gặp nhiều khó khăn trong cuộc sống ở Hàn Quốc."
+  },
+  "신혼부부": {
+    "그들은 아직 결혼한 지 한 달밖에 안 된 신혼부부이다.": "Họ là đôi vợ chồng mới cưới, kết hôn mới được có một tháng."
+  },
+  "저녁때": {
+    "오늘 저녁은 어제 저녁때와 달리 가게에 손님들로 북적인다.": "Tối nay, khác với lúc tối hôm qua, cửa hàng đông nghịt khách."
+  },
+  "적어지다": {
+    "이번 여름은 작년보다 덥지 않아 에어컨 판매량이 적어졌다.": "Mùa hè năm nay không nóng bằng năm ngoái nên lượng điều hòa bán ra đã giảm."
+  },
+  "가로": {
+    "정사각형은 가로와 세로의 길이가 똑같다.": "Hình vuông có chiều ngang và chiều dọc dài bằng nhau."
+  },
+  "밤새다": {
+    "오늘까지 제출해야 하는 보고서가 있어서 밤새어 준비했다.": "Vì có bản báo cáo phải nộp trong hôm nay nên tôi đã thức trắng đêm để chuẩn bị."
+  },
+  "부잣집": {
+    "부잣집에서 자란 지수는 어릴 때부터 여러 가지 악기를 배웠다.": "Lớn lên trong một gia đình giàu có, Jisu đã được học nhiều loại nhạc cụ từ nhỏ."
+  },
+  "스케줄": {
+    "스케줄을 지나치게 빡빡하게 짜는 것보다는 중간에 여유 시간을 두는 것이 효율적이다.": "Thay vì xếp lịch trình quá dày đặc, để ra thời gian trống ở giữa sẽ hiệu quả hơn."
+  },
+  "얕다": {
+    "언덕 같은 얕은 산을 몇 번 오르자 곧 정상이 나타났다.": "Leo qua vài ngọn núi thấp như những quả đồi, chẳng mấy chốc đã đến đỉnh."
+  },
+  "엊그제": {
+    "그녀는 엊그제 밤에 기차를 타고 고향으로 내려갔다.": "Cô ấy đã lên tàu về quê vào đêm hôm kia."
+  },
+  "이곳저곳": {
+    "어머니는 이사 갈 집의 이곳저곳을 꼼꼼히 살펴보셨다.": "Mẹ đã xem xét kỹ lưỡng từng chỗ trong ngôi nhà sắp chuyển đến."
+  },
+  "초보": {
+    "이제 막 뜨개질을 배우기 시작한 나는 초보 중의 초보였다.": "Tôi vừa mới bắt đầu học đan len nên là người mới trong số những người mới."
+  },
+  "깜빡": {
+    "밤하늘을 수놓은 별빛이 깜빡 빛나고 있었다.": "Ánh sao điểm xuyết bầu trời đêm đang lấp lánh nhấp nháy."
+  },
+  "명함": {
+    "처음 만난 두 사람은 악수를 하고 명함을 주고받았다.": "Hai người lần đầu gặp mặt đã bắt tay và trao đổi danh thiếp."
+  },
+  "사자": {
+    "혼자 풀을 뜯고 있던 어린 사슴 한 마리가 사자들에게 잡아먹히고 말았다.": "Một chú hươu non đang gặm cỏ một mình đã bị bầy sư tử ăn thịt."
+  },
+  "시부모": {
+    "그녀는 시부모에게도 친부모처럼 살갑게 대한다.": "Cô ấy đối xử với bố mẹ chồng cũng ân cần, thân thiết như với bố mẹ ruột."
+  },
+  "위아래": {
+    "모르는 사람이 나를 위아래로 훑어봐서 기분이 나빴다.": "Một người lạ nhìn tôi từ đầu đến chân khiến tôi thấy khó chịu."
+  },
+  "재작년": {
+    "작년보다는 재작년이 전반적으로 날씨가 좋았다.": "Nhìn chung thời tiết năm kia tốt hơn năm ngoái."
+  },
+  "한둘": {
+    "넓은 운동장에는 아이가 한둘 눈에 띌 뿐 한적했다.": "Trên sân vận động rộng lớn chỉ thấy lác đác một hai đứa trẻ, thật vắng vẻ."
+  },
+  "국립": {
+    "김 씨는 국립 병원에서 전염병에 대한 연구와 치료를 한다.": "Ông Kim nghiên cứu và điều trị bệnh truyền nhiễm tại bệnh viện quốc gia."
+  },
+  "밤낮": {
+    "지수는 아기가 밤낮으로 울어 대서 쉴 틈이 없다고 말했다.": "Jisu nói rằng em bé khóc suốt ngày đêm nên cô không có lúc nào để nghỉ ngơi."
+  },
+  "배구": {
+    "내 친구는 배구 선수처럼 배구를 잘한다.": "Bạn tôi chơi bóng chuyền giỏi như vận động viên bóng chuyền."
+  },
+  "세로": {
+    "이 바지는 줄무늬가 세로로 나 있어서 다리가 길어 보이는 효과가 있다.": "Chiếc quần này có sọc dọc nên tạo hiệu ứng làm chân trông dài hơn."
+  },
+  "종이컵": {
+    "야외로 놀러 갈 때 종이컵을 사용하면 편리하다.": "Khi đi chơi ngoài trời, dùng cốc giấy sẽ rất tiện lợi."
+  },
+  "아래층": {
+    "민준이는 방문을 꼭 닫고 아래층으로 내려갔다.": "Minjun đóng chặt cửa phòng rồi đi xuống tầng dưới."
+  },
+  "닷새": {
+    "내가 편지를 보냈는데도 아들은 닷새 동안 연락이 없었다.": "Dù tôi đã gửi thư nhưng suốt năm ngày con trai tôi vẫn không liên lạc gì."
+  },
+  "위층": {
+    "위층에 사는 아이들이 뛰면 우리 집 천장이 무너질 것 같다.": "Mỗi khi bọn trẻ sống ở tầng trên chạy nhảy, tôi có cảm giác trần nhà mình như sắp sập."
+  },
+  "시아버지": {
+    "남편은 시아버지를 꼭 닮았다.": "Chồng tôi giống hệt bố chồng."
+  },
+  "그녀": {
+    "그녀는 예전에 내가 가난할 때 나를 항상 도와주었던 사람이었다.": "Cô ấy là người ngày trước đã luôn giúp đỡ tôi khi tôi còn nghèo khó."
+  },
+  "그러다": {
+    "설거지는 내가 할 테니까 우선 좀 쉬라는데도 그러네.": "Đã bảo để tôi rửa bát cho, cứ nghỉ ngơi trước đi, vậy mà vẫn cứ làm thế."
+  },
+  "퍼센트": {
+    "물은 우리 인체의 70퍼센트 정도를 차지한다.": "Nước chiếm khoảng 70 phần trăm cơ thể con người."
+  },
+  "삶": {
+    "그 영화는 인간의 삶과 죽음에 대해 이야기한다.": "Bộ phim đó nói về sự sống và cái chết của con người."
+  },
+  "생명": {
+    "모든 생명은 그 자체로서 보호받아야 한다.": "Mọi sinh mệnh đều phải được bảo vệ bởi chính giá trị tự thân của nó."
+  },
+  "사건": {
+    "경찰은 사건을 해결하기 위해 최선을 다하고 있다.": "Cảnh sát đang làm hết sức mình để phá vụ án."
+  },
+  "상황": {
+    "택시 운전사는 교통 상황이 나쁜 것에 대해 계속해서 투덜거렸다.": "Người tài xế taxi liên tục càu nhàu về tình hình giao thông tồi tệ."
+  },
+  "상태": {
+    "할머니의 건강 상태가 호전되어서 퇴원하실 수 있게 되었다.": "Tình trạng sức khỏe của bà đã chuyển biến tốt nên bà có thể xuất viện."
+  },
+  "당시": {
+    "나는 지수의 졸업식 때 당시에 유행했던 신발을 선물했다.": "Tôi đã tặng Jisu đôi giày thịnh hành thời đó nhân lễ tốt nghiệp của cô ấy."
+  },
+  "현실": {
+    "언론은 우리가 현재 살고 있는 사회 현실을 알려 주는 역할을 한다.": "Báo chí có vai trò cho chúng ta biết hiện thực của xã hội mà chúng ta đang sống."
+  },
+  "구조": {
+    "캄캄한 산속에서 구조를 요청하는 조난자의 불빛이 깜빡거렸다.": "Giữa núi rừng tối đen, ánh đèn cầu cứu của người gặp nạn nhấp nháy."
+  },
+  "산업": {
+    "그는 섬유 산업에 종사하고 있다.": "Anh ấy đang làm việc trong ngành công nghiệp dệt may."
+  },
+  "바": {
+    "이 작품에 대해서는 아직 자세히 연구된 바가 없다.": "Về tác phẩm này vẫn chưa có nghiên cứu chi tiết nào."
+  },
+  "기관": {
+    "증기 기관은 수증기를 동력원으로 이용한다.": "Động cơ hơi nước sử dụng hơi nước làm nguồn động lực."
+  },
+  "입장": {
+    "시험장에는 수험생을 제외한 학부모님들의 입장이 금지됐다.": "Phụ huynh, ngoại trừ thí sinh, bị cấm vào khu vực phòng thi."
+  },
+  "지니다": {
+    "그 군인은 어머니의 사진을 보물인 것처럼 몸에 소중하게 지녔다.": "Người lính ấy luôn mang theo bên mình tấm ảnh của mẹ, nâng niu như báu vật."
+  },
+  "행위": {
+    "선생님은 학교 안에서 폭력 행위를 한 학생들을 엄중하게 처벌하였다.": "Thầy giáo đã xử phạt nghiêm khắc những học sinh có hành vi bạo lực trong trường."
+  },
+  "집단": {
+    "그들은 적은 수의 사람이 모인 소수 집단이지만 가장 큰 영향력을 가졌다.": "Họ tuy là một nhóm thiểu số với số ít người tập hợp lại nhưng lại có tầm ảnh hưởng lớn nhất."
+  },
+  "면": {
+    "닥나무로 만든 전통 한지는 면이 골라 광택이 난다.": "Giấy hanji truyền thống làm từ cây dó có bề mặt đều mịn và bóng."
+  },
+  "부모": {
+    "첫 아이가 태어나면 나와 남편도 드디어 부모가 된다.": "Khi đứa con đầu lòng chào đời, tôi và chồng cuối cùng cũng sẽ trở thành cha mẹ."
+  },
+  "당하다": {
+    "민준이는 친구들에게 억울하게 당했지만 부모님이나 선생님께 말하지 못했다.": "Minjun bị bạn bè đối xử oan ức nhưng không dám nói với bố mẹ hay thầy cô."
+  },
+  "달리": {
+    "지난 시험과 달리 이번 시험은 잘 봐서 기분이 좋다.": "Khác với lần thi trước, lần này tôi làm bài tốt nên rất vui."
+  },
+  "대다": {
+    "우리는 약속한 시간에 대기 위해 정신없이 뛰었다.": "Chúng tôi chạy cuống cuồng để đến kịp giờ hẹn."
+  },
+  "무대": {
+    "극장은 무대와 객석이 매우 가까워서 배우의 표정이 생생하게 보였다.": "Sân khấu và hàng ghế khán giả của nhà hát rất gần nhau nên có thể thấy rõ biểu cảm của diễn viên."
+  },
+  "인하다": {
+    "눈병으로 인해 결석한 학생이 많아졌다.": "Số học sinh nghỉ học do bệnh đau mắt đã tăng lên."
+  },
+  "잇다": {
+    "이 선을 조금 전에 그린 파란색 선에 이어 보세요.": "Hãy thử nối đường này với đường màu xanh vừa vẽ lúc nãy."
+  },
+  "결코": {
+    "나는 선생님께서 베풀어 주신 은혜를 결코 잊지 못할 것이다.": "Tôi sẽ không bao giờ quên ơn mà thầy đã dành cho tôi."
+  },
+  "규모": {
+    "이재민을 돕기 위한 모금 운동이 전국적인 규모로 확대되고 있다.": "Phong trào quyên góp giúp đỡ người dân vùng thiên tai đang được mở rộng trên quy mô toàn quốc."
+  },
+  "갖추다": {
+    "나는 여권을 만들기 위해 필요한 서류를 모두 갖추고 구청에 갔다.": "Tôi đã chuẩn bị đầy đủ các giấy tờ cần thiết để làm hộ chiếu rồi đến văn phòng quận."
+  },
+  "현장": {
+    "우리는 금괴가 묻혀 있는 현장으로 직접 찾아갔다.": "Chúng tôi đã trực tiếp tìm đến hiện trường nơi có chôn vàng thỏi."
+  },
+  "건설": {
+    "자금 부족으로 결국 아파트 건설이 중단되고 말았다.": "Do thiếu vốn nên cuối cùng việc xây dựng chung cư đã bị đình chỉ."
+  },
+  "피하다": {
+    "어려운 일을 피하는 것만이 능사는 아니다.": "Né tránh việc khó không phải là cách duy nhất."
+  },
+  "거치다": {
+    "이 버스는 시청을 거쳐 서울역까지 간다.": "Xe buýt này đi qua tòa thị chính rồi đến ga Seoul."
+  },
+  "나아가다": {
+    "배가 앞으로 천천히 나아가기 시작했다.": "Con thuyền bắt đầu chầm chậm tiến về phía trước."
+  },
+  "지식": {
+    "그 학생은 책을 많이 읽어서 다양한 지식을 가지고 있다.": "Học sinh đó đọc nhiều sách nên có kiến thức đa dạng."
+  },
+  "선": {
+    "아이들은 노트에 선을 긋고 글씨를 연습 중이다.": "Bọn trẻ đang kẻ dòng vào vở và tập viết chữ."
+  },
+  "인류": {
+    "올림픽은 세계 여러 나라가 참여하는 인류 평화의 축제이다.": "Thế vận hội là lễ hội hòa bình của nhân loại với sự tham gia của nhiều quốc gia trên thế giới."
+  },
+  "형식": {
+    "내가 자주 가는 가게는 형식만 갖춘 서비스가 아닌 진심에서 우러나오는 서비스로 손님을 대접한다.": "Cửa hàng tôi hay đến tiếp đón khách bằng sự phục vụ xuất phát từ tấm lòng chân thành chứ không phải chỉ cho có hình thức."
+  },
+  "겪다": {
+    "세계적 경제 위기로 자동차 수출에 어려움을 겪고 있다.": "Do khủng hoảng kinh tế toàn cầu, việc xuất khẩu ô tô đang gặp nhiều khó khăn."
+  },
+  "관점": {
+    "친구는 객관적인 관점에서 내 잘못을 지적해 주었다.": "Bạn tôi đã chỉ ra lỗi sai của tôi từ góc nhìn khách quan."
+  },
+  "구성": {
+    "우리 반은 남녀 각각의 구성 비율이 오 대 오로 똑같다.": "Lớp tôi có tỷ lệ cơ cấu nam nữ bằng nhau, năm trên năm."
+  },
+  "실제로": {
+    "어린 동생은 마법사가 실제로 있다고 믿는다.": "Đứa em nhỏ của tôi tin rằng phù thủy có thật trên đời."
+  },
+  "불구하다": {
+    "가정 형편이 어려운 상황임에도 불구하고 민준이는 항상 밝고 씩씩하다.": "Mặc dù hoàn cảnh gia đình khó khăn nhưng Minjun lúc nào cũng vui vẻ và mạnh mẽ."
+  },
+  "물질": {
+    "이 이론은 정신과 물질의 주종 관계에 대해서 이야기하고 있다.": "Lý thuyết này bàn về quan hệ chủ - tớ giữa tinh thần và vật chất."
+  },
+  "살아가다": {
+    "동물들은 매일 서로 먹고 먹히며 살아간다.": "Động vật hằng ngày sống bằng cách ăn thịt lẫn nhau và bị ăn thịt."
+  },
+  "엄청나다": {
+    "전에 살던 집에 비하면 새로 이사 온 집은 엄청나게 컸다.": "So với ngôi nhà ở trước đây thì ngôi nhà mới chuyển đến rộng lớn khủng khiếp."
+  },
+  "편": {
+    "물건이 쌓여 있는 편으로 가니 내가 찾는 물건이 있었다.": "Đi về phía có chất đống đồ đạc thì thấy món đồ tôi đang tìm."
+  },
+  "바탕": {
+    "이 영화는 실제 일어난 사건을 바탕으로 만들어졌다.": "Bộ phim này được làm dựa trên một sự kiện có thật."
+  },
+  "초기": {
+    "조선 초기에는 문화와 과학 기술이 발달하였다.": "Vào đầu thời Joseon, văn hóa và khoa học kỹ thuật đã phát triển."
+  },
+  "시선": {
+    "그녀는 놀라서 나의 시선을 피했다.": "Cô ấy giật mình và tránh ánh mắt của tôi."
+  },
+  "아무런": {
+    "나는 속이 좋지 않아서 아무런 것도 먹고 싶지 않다.": "Tôi thấy khó chịu trong bụng nên không muốn ăn bất cứ thứ gì."
+  },
+  "피해": {
+    "우리 마을은 폭설로 큰 피해를 입었다.": "Làng tôi đã chịu thiệt hại nặng nề vì bão tuyết."
+  },
+  "작용": {
+    "숯은 공기를 맑게 하는 정화 작용 능력이 있다고 알려져 있다.": "Than củi được biết đến là có tác dụng làm sạch không khí."
+  },
+  "골": {
+    "골 밑에 있던 지수가 내 공을 받아 재빨리 한 골을 넣었다.": "Jisu đang đứng dưới rổ nhận bóng từ tôi rồi nhanh chóng ghi một bàn."
+  },
+  "공업": {
+    "우리나라의 공업 구조는 경공업 중심에서 중화학 중심으로 바뀌었다.": "Cơ cấu công nghiệp của nước ta đã chuyển từ tập trung vào công nghiệp nhẹ sang công nghiệp nặng và hóa chất."
+  },
+  "출신": {
+    "할아버지는 이름 있는 집안의 출신이었는데, 여러 가지 일을 당하여 가난해지셨다고 한다.": "Nghe nói ông tôi xuất thân từ một gia đình danh giá nhưng vì gặp phải nhiều biến cố nên đã trở nên nghèo khó."
+  },
+  "기록": {
+    "나는 결혼식장에 가서 방명록에 축하 기록을 남겼다.": "Tôi đến lễ cưới và ghi lại lời chúc mừng vào sổ lưu bút."
+  },
+  "나름": {
+    "그가 시험에 붙느냐 못 붙느냐는 오직 자신이 노력할 나름이다.": "Anh ấy thi đỗ hay không là tùy thuộc hoàn toàn vào sự nỗ lực của bản thân."
+  },
+  "터지다": {
+    "쌓아 놓은 둑이 터져서 마을이 물에 잠겼다.": "Con đê đắp lên bị vỡ khiến cả làng chìm trong nước."
+  },
+  "다루다": {
+    "민준은 쇠를 다루는 일을 하기 때문에 손이 거칠었다.": "Minjun làm công việc liên quan đến sắt thép nên tay rất thô ráp."
+  },
+  "세월": {
+    "네가 벌써 그렇게 크다니 세월 참 빠르구나.": "Cháu mà đã lớn ngần ấy rồi sao, thời gian trôi nhanh thật đấy."
+  },
+  "정말": {
+    "이 영화는 정말 재미있어요.": "Bộ phim này thật sự rất hay."
+  },
+  "교수": {
+    "김 교수님은 대학교에서 한국어를 가르치세요.": "Giáo sư Kim dạy tiếng Hàn ở trường đại học."
+  },
+  "수업": {
+    "오늘은 아홉 시에 수업이 시작돼요.": "Hôm nay giờ học bắt đầu lúc chín giờ."
+  },
+  "땅": {
+    "비가 와서 땅이 젖었어요.": "Trời mưa nên mặt đất bị ướt."
+  },
+  "매일": {
+    "저는 매일 아침 커피를 마셔요.": "Sáng nào tôi cũng uống cà phê."
+  },
+  "서울": {
+    "서울은 한국의 수도예요.": "Seoul là thủ đô của Hàn Quốc."
+  },
+  "살": {
+    "제 동생은 열 살이에요.": "Em tôi mười tuổi."
+  },
+  "층": {
+    "제 사무실은 이 건물 오 층에 있어요.": "Văn phòng của tôi ở tầng năm của tòa nhà này."
+  },
+  "휴지": {
+    "화장실에 휴지가 없어요.": "Trong nhà vệ sinh không có giấy vệ sinh."
+  },
+  "한번": {
+    "이 음식을 한번 먹어 보세요.": "Bạn ăn thử món này một lần xem."
+  },
+  "잠시": {
+    "잠시만 기다려 주세요.": "Xin vui lòng đợi một lát."
+  },
+  "계속": {
+    "어제부터 비가 계속 와요.": "Trời mưa liên tục từ hôm qua."
+  },
+  "바로": {
+    "수업이 끝나고 바로 집에 갔어요.": "Tan học xong tôi về nhà ngay."
+  },
+  "못하다": {
+    "저는 노래를 정말 못해요.": "Tôi hát rất dở."
+  },
+  "잘하다": {
+    "제 친구는 한국어를 아주 잘해요.": "Bạn tôi nói tiếng Hàn rất giỏi."
+  },
+  "남성": {
+    "이 회사에는 남성 직원이 많아요.": "Công ty này có nhiều nhân viên nam."
+  },
+  "없다": {
+    "오늘은 수업이 없어요.": "Hôm nay không có giờ học."
+  },
+  "담배": {
+    "아버지는 건강을 위해 담배를 끊으셨어요.": "Bố tôi đã bỏ thuốc lá vì sức khỏe."
+  },
+  "손가락": {
+    "아이가 손가락으로 숫자를 세고 있어요.": "Đứa bé đang đếm số bằng ngón tay."
+  },
+  "예술": {
+    "저는 음악이나 미술 같은 예술에 관심이 많아요.": "Tôi rất quan tâm đến nghệ thuật như âm nhạc hay mỹ thuật."
+  },
+  "아저씨": {
+    "가게 아저씨가 사과를 하나 더 주셨어요.": "Chú bán hàng cho tôi thêm một quả táo."
+  },
+  "괜찮다": {
+    "이 식당은 음식 맛이 괜찮아요.": "Đồ ăn ở quán này khá ngon."
+  },
+  "글": {
+    "저는 매일 한국어로 짧은 글을 써요.": "Ngày nào tôi cũng viết một đoạn văn ngắn bằng tiếng Hàn."
+  },
+  "다": {
+    "숙제를 다 했어요.": "Tôi đã làm xong hết bài tập."
+  },
+  "필요": {
+    "도움이 필요하면 언제든지 말해 주세요.": "Nếu cần giúp đỡ thì cứ nói với tôi bất cứ lúc nào."
+  },
+  "나라": {
+    "세계에는 많은 나라가 있어요.": "Trên thế giới có rất nhiều quốc gia."
+  },
+  "아니요": {
+    "“숙제 다 했어요?” “아니요, 아직 못 했어요.”": "“Bạn làm xong bài tập chưa?” “Chưa, tôi vẫn chưa làm xong.”"
+  },
+  "그래": {
+    "“같이 밥 먹으러 갈래?” “그래, 같이 가자.”": "“Đi ăn cơm cùng không?” “Ừ, đi cùng nhau đi.”"
+  },
+  "아니": {
+    "“이거 네 책이야?” “아니, 내 책이 아니야.”": "“Đây là sách của bạn à?” “Không, không phải sách của mình.”"
+  },
+  "거": {
+    "이 가방은 새 거예요.": "Cái túi này là đồ mới."
+  },
+  "개": {
+    "우리 집에는 작은 개가 한 마리 있어요.": "Nhà tôi có một con chó nhỏ."
+  },
+  "누구": {
+    "저 사람은 누구예요?": "Người kia là ai vậy?"
+  },
+  "잘": {
+    "어젯밤에 잘 잤어요?": "Tối qua bạn ngủ ngon không?"
+  },
+  "바라보다": {
+    "우리는 바다를 바라보며 이야기를 나누었어요.": "Chúng tôi vừa ngắm biển vừa trò chuyện."
+  },
+  "그때": {
+    "그때 저는 대학생이었어요.": "Lúc đó tôi là sinh viên đại học."
+  },
+  "죽다": {
+    "물을 안 줘서 꽃이 죽었어요.": "Vì không tưới nước nên hoa đã chết."
+  },
+  "먼저": {
+    "밥을 먹기 전에 먼저 손을 씻으세요.": "Trước khi ăn cơm, hãy rửa tay trước đã."
+  },
+  "치다": {
+    "주말에 친구와 테니스를 쳐요.": "Cuối tuần tôi chơi quần vợt với bạn."
+  },
+  "번": {
+    "저는 제주도에 두 번 가 봤어요.": "Tôi đã đến đảo Jeju hai lần."
+  },
+  "몇": {
+    "동생은 몇 살이에요?": "Em của bạn mấy tuổi?"
+  },
+  "그렇다": {
+    "“오늘 날씨가 정말 좋네요.” “네, 그렇네요.”": "“Hôm nay thời tiết đẹp thật.” “Vâng, đúng vậy.”"
+  },
+  "내다": {
+    "오늘 커피값은 제가 낼게요.": "Hôm nay để tôi trả tiền cà phê."
+  },
+  "일": {
+    "나는 일을 마치고 열두 시가 다 돼서야 집에 왔다.": "Tôi làm việc xong, mãi gần mười hai giờ mới về đến nhà."
+  },
+  "다니다": {
+    "저는 한국어 학원에 다녀요.": "Tôi đang theo học ở trung tâm tiếng Hàn."
+  },
+  "둘째": {
+    "저는 우리 집 둘째예요.": "Tôi là con thứ hai trong nhà."
+  },
+  "셋째": {
+    "우리는 매달 셋째 주 토요일에 만나요.": "Chúng tôi gặp nhau vào thứ Bảy của tuần thứ ba mỗi tháng."
+  },
+  "넷째": {
+    "저는 교실 넷째 줄에 앉아요.": "Tôi ngồi ở hàng thứ tư trong lớp."
+  },
+  "다섯째": {
+    "다섯째 시간은 한국어 수업이에요.": "Tiết thứ năm là giờ học tiếng Hàn."
+  },
+  "풀다": {
+    "더워서 목도리를 풀었어요.": "Trời nóng nên tôi tháo khăn quàng cổ ra."
+  },
+  "새": {
+    "나무 위에서 새가 노래해요.": "Chim đang hót trên cây."
+  },
+  "돌아가다": {
+    "수업이 끝나면 바로 집으로 돌아가요.": "Tan học là tôi về nhà ngay."
+  },
+  "참": {
+    "오늘 날씨가 참 좋네요.": "Hôm nay thời tiết đẹp thật."
+  },
+  "사실": {
+    "그 이야기는 사실이에요.": "Câu chuyện đó là sự thật."
+  },
+  "세우다": {
+    "여름 방학 계획을 세웠어요.": "Tôi đã lập kế hoạch cho kỳ nghỉ hè."
+  },
+  "동시": {
+    "두 사람이 동시에 대답했어요.": "Hai người trả lời cùng một lúc."
+  },
+  "강하다": {
+    "오늘은 바람이 강하게 불어요.": "Hôm nay gió thổi mạnh."
+  },
+  "빠지다": {
+    "휴대폰이 물에 빠졌어요.": "Điện thoại di động bị rơi xuống nước."
+  },
+  "얘기": {
+    "친구와 카페에서 오랫동안 얘기를 했어요.": "Tôi đã nói chuyện rất lâu với bạn ở quán cà phê."
+  },
+  "군인": {
+    "우리 오빠는 군인이에요.": "Anh trai tôi là quân nhân."
+  },
+  "대회": {
+    "다음 달에 한국어 말하기 대회에 나가요.": "Tháng sau tôi sẽ tham gia cuộc thi nói tiếng Hàn."
+  },
+  "비디오": {
+    "주말에 집에서 비디오를 봤어요.": "Cuối tuần tôi xem video ở nhà."
   }
 }

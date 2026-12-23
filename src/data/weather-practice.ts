@@ -6,7 +6,7 @@ const visits = [
   [
     "오늘 아침에 봄비가 내려요.|Sáng nay có mưa xuân.",
     "학교까지 걸어가려고 했어요.|Tôi định đi bộ tới trường.",
-    "하지만 비가 많이 와서 버스를 타요.|Nhưng vì mưa to nên tôi đi xe buýt.",
+    "하지만 비가 많이 와서 버스를 탔어요.|Nhưng vì mưa to nên tôi đã đi xe buýt.",
     "Người kể đến trường bằng cách nào?|버스|지하철|자전거|걸어서",
     "밖에 비가 와요. 우산 있어요?|Ngoài trời đang mưa. Bạn có ô không?",
     "아니요. 집에 두고 왔어요.|Không. Tôi để quên ở nhà rồi.",

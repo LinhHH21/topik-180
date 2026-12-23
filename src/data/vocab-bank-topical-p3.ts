@@ -1,0 +1,207 @@
+import type { TopikLevel } from "@/types/curriculum";
+import { toPhoneticHangul } from "@/lib/korean-phonetics";
+import type { RawVocabSeed } from "./vocab-bank";
+
+type CompactVocab = [
+  korean: string,
+  vietnamese: string,
+  pos: string,
+  level: TopikLevel,
+  topic: string,
+  exampleKo: string,
+  exampleVi: string,
+];
+
+/**
+ * TOPIK 2-3 words for the days of the third phase (days 121-180) whose topic the word lists barely
+ * cover: statistics and charts, consumption, environment, policy, study skills, family structure,
+ * volunteering, job hunting, sleep and psychology, technology and media. They are taught on the
+ * new card ids in NEW_DAY_WORDS (vocab-days.ts); the `topic` label is what makes a card count as
+ * on-topic for its day. A word that already sits on a day list must never be added here
+ * (scripts/check-vocab-days.mjs).
+ */
+const COMPACT_TOPICAL_P3: CompactVocab[] = [
+  // ==================== Khảo sát & Thống kê ====================
+  ["응답률", "Tỷ lệ phản hồi", "noun", "TOPIK_3", "Thống kê", "이번 설문조사의 응답률은 사십 퍼센트였다.", "Tỷ lệ phản hồi của cuộc khảo sát lần này là bốn mươi phần trăm."],
+  ["표본", "Mẫu (trong khảo sát)", "noun", "TOPIK_3", "Thống kê", "표본의 크기가 클수록 조사 결과가 더 정확해진다.", "Cỡ mẫu càng lớn thì kết quả khảo sát càng chính xác."],
+  ["설문조사", "Khảo sát bằng bảng hỏi", "noun", "TOPIK_3", "Thống kê", "대학생 천 명을 대상으로 설문조사를 실시했다.", "Đã tiến hành khảo sát bảng hỏi với một nghìn sinh viên đại học."],
+  ["연령대", "Nhóm tuổi", "noun", "TOPIK_3", "Thống kê", "이 제품은 이십 대 연령대에서 인기가 높다.", "Sản phẩm này được ưa chuộng ở nhóm tuổi hai mươi."],
+  ["직종", "Ngành nghề, loại hình công việc", "noun", "TOPIK_3", "Thống kê", "응답자의 직종은 회사원, 학생, 주부 등으로 다양했다.", "Nghề nghiệp của người trả lời rất đa dạng: nhân viên văn phòng, sinh viên, nội trợ và nhiều nghề khác."],
+  ["증가율", "Tốc độ tăng", "noun", "TOPIK_3", "Thống kê", "올해 수출 증가율은 작년보다 두 배 높았다.", "Tốc độ tăng xuất khẩu năm nay cao gấp đôi năm ngoái."],
+  ["감소율", "Tốc độ giảm", "noun", "TOPIK_3", "Thống kê", "출생아 수의 감소율이 해마다 커지고 있다.", "Tốc độ giảm số trẻ sinh ra đang lớn dần theo từng năm."],
+  ["전년도", "Năm trước (năm liền kề trước)", "noun", "TOPIK_3", "Thống kê", "전년도에 비해 매출이 십 퍼센트 늘었다.", "So với năm trước, doanh thu tăng mười phần trăm."],
+  ["소폭", "Mức nhẹ, biên độ nhỏ", "noun", "TOPIK_3", "Thống kê", "물가가 지난달보다 소폭 올랐다.", "Vật giá tăng nhẹ so với tháng trước."],
+  ["급증", "Sự tăng vọt", "noun", "TOPIK_3", "Thống kê", "여름에는 에어컨 판매량이 급증한다.", "Vào mùa hè, lượng điều hòa bán ra tăng vọt."],
+  ["급감", "Sự giảm mạnh", "noun", "TOPIK_3", "Thống kê", "경기가 나빠지자 해외여행객이 급감했다.", "Khi kinh tế xấu đi, lượng khách du lịch nước ngoài giảm mạnh."],
+  ["과반수", "Quá bán, hơn một nửa", "noun", "TOPIK_3", "Thống kê", "응답자의 과반수가 이 정책에 찬성했다.", "Hơn một nửa người trả lời tán thành chính sách này."],
+  ["대폭", "Mạnh, với biên độ lớn", "adverb", "TOPIK_3", "Thống kê", "정부는 올해 예산을 대폭 늘렸다.", "Chính phủ đã tăng mạnh ngân sách năm nay."],
+  ["평균치", "Giá trị trung bình", "noun", "TOPIK_3", "Thống kê", "이 지역의 평균 소득은 전국 평균치보다 높다.", "Thu nhập trung bình của khu vực này cao hơn mức trung bình toàn quốc."],
+  ["최고치", "Mức cao nhất", "noun", "TOPIK_3", "Thống kê", "이번 달 기온이 올해 최고치를 기록했다.", "Nhiệt độ tháng này đạt mức cao nhất trong năm nay."],
+  ["최저치", "Mức thấp nhất", "noun", "TOPIK_3", "Thống kê", "출생률이 역대 최저치를 기록했다.", "Tỷ lệ sinh ghi nhận mức thấp nhất từ trước đến nay."],
+  ["도표", "Biểu đồ, bảng biểu", "noun", "TOPIK_3", "Thống kê", "도표를 보면 연도별 변화를 한눈에 알 수 있다.", "Nhìn biểu đồ có thể thấy ngay sự thay đổi theo từng năm."],
+  ["그래프", "Đồ thị", "noun", "TOPIK_3", "Thống kê", "그래프는 매출이 꾸준히 늘고 있음을 보여 준다.", "Đồ thị cho thấy doanh thu đang tăng đều."],
+  ["항목", "Hạng mục, mục", "noun", "TOPIK_3", "Thống kê", "설문지의 항목은 모두 열 개이다.", "Bảng hỏi có tất cả mười mục."],
+  ["상반기", "Nửa đầu năm", "noun", "TOPIK_3", "Thống kê", "상반기 매출이 하반기보다 높았다.", "Doanh thu nửa đầu năm cao hơn nửa cuối năm."],
+  ["하반기", "Nửa cuối năm", "noun", "TOPIK_3", "Thống kê", "하반기에는 새로운 제품이 출시될 예정이다.", "Dự kiến nửa cuối năm sẽ ra mắt sản phẩm mới."],
+
+  // ==================== So sánh tiêu dùng Online vs Offline ====================
+  ["인플레이션", "Lạm phát", "noun", "TOPIK_3", "Kinh tế", "인플레이션이 심해지면 같은 돈으로 살 수 있는 물건이 줄어든다.", "Khi lạm phát nghiêm trọng, số hàng mua được với cùng số tiền giảm đi."],
+  ["불황", "Suy thoái, kinh tế ảm đạm", "noun", "TOPIK_3", "Kinh tế", "불황이 계속되자 많은 가게가 문을 닫았다.", "Kinh tế ảm đạm kéo dài nên nhiều cửa hàng đã đóng cửa."],
+  ["호황", "Thời kỳ hưng thịnh", "noun", "TOPIK_3", "Kinh tế", "반도체 산업이 호황을 맞아 일자리가 늘었다.", "Ngành bán dẫn gặp thời hưng thịnh nên việc làm tăng."],
+  ["적자", "Thâm hụt, lỗ", "noun", "TOPIK_3", "Kinh tế", "이 회사는 삼 년째 적자를 보고 있다.", "Công ty này đã chịu lỗ ba năm liền."],
+  ["흑자", "Thặng dư, có lãi", "noun", "TOPIK_3", "Kinh tế", "올해 처음으로 무역 수지가 흑자로 돌아섰다.", "Lần đầu tiên trong năm nay, cán cân thương mại chuyển sang thặng dư."],
+  ["이윤", "Lợi nhuận", "noun", "TOPIK_3", "Kinh tế", "기업은 이윤을 높이기 위해 비용을 줄이려고 한다.", "Doanh nghiệp tìm cách giảm chi phí để tăng lợi nhuận."],
+  ["구매력", "Sức mua", "noun", "TOPIK_3", "Kinh tế", "월급이 오르지 않으면 구매력이 떨어진다.", "Nếu lương không tăng thì sức mua giảm."],
+  ["인하", "Việc hạ (giá, lãi suất)", "noun", "TOPIK_3", "Kinh tế", "은행이 대출 금리를 인하했다.", "Ngân hàng đã hạ lãi suất cho vay."],
+  ["유통", "Lưu thông, phân phối", "noun", "TOPIK_3", "Kinh tế", "인터넷 쇼핑이 늘면서 유통 구조가 바뀌었다.", "Cùng với việc mua sắm trực tuyến tăng, cơ cấu phân phối đã thay đổi."],
+  ["온라인", "Trực tuyến", "noun", "TOPIK_2", "Kinh tế", "요즘은 온라인으로 물건을 사는 사람이 많다.", "Dạo này nhiều người mua hàng trực tuyến."],
+  ["오프라인", "Ngoại tuyến (cửa hàng thực)", "noun", "TOPIK_3", "Kinh tế", "오프라인 매장에서는 물건을 직접 만져 볼 수 있다.", "Ở cửa hàng thực có thể trực tiếp sờ thử hàng."],
+  ["배송비", "Phí vận chuyển", "noun", "TOPIK_2", "Kinh tế", "이만 원 이상 사면 배송비가 무료이다.", "Mua từ hai mươi nghìn won trở lên thì miễn phí vận chuyển."],
+  ["후기", "Bài đánh giá sau khi dùng", "noun", "TOPIK_2", "Kinh tế", "구매 후기를 읽고 나서 제품을 골랐다.", "Tôi đọc đánh giá của người đã mua rồi mới chọn sản phẩm."],
+  ["재구매", "Việc mua lại", "noun", "TOPIK_3", "Kinh tế", "품질이 좋아서 같은 제품을 재구매했다.", "Chất lượng tốt nên tôi đã mua lại cùng sản phẩm."],
+  ["충동구매", "Mua sắm bốc đồng", "noun", "TOPIK_3", "Kinh tế", "할인 문구를 보면 충동구매를 하기 쉽다.", "Thấy dòng chữ giảm giá là dễ mua sắm bốc đồng."],
+  ["절감", "Việc cắt giảm (chi phí)", "noun", "TOPIK_3", "Kinh tế", "회사는 비용 절감을 위해 사무실을 옮겼다.", "Công ty chuyển văn phòng để cắt giảm chi phí."],
+  ["할인율", "Tỷ lệ giảm giá", "noun", "TOPIK_2", "Kinh tế", "이 상품의 할인율은 삼십 퍼센트이다.", "Tỷ lệ giảm giá của sản phẩm này là ba mươi phần trăm."],
+
+  // ==================== Môi trường, Bụi mịn & Tái chế ====================
+  ["온실가스", "Khí nhà kính", "noun", "TOPIK_3", "Môi trường", "자동차와 공장에서 나오는 온실가스가 지구를 뜨겁게 만든다.", "Khí nhà kính thải ra từ xe cộ và nhà máy làm Trái Đất nóng lên."],
+  ["탄소", "Cacbon", "noun", "TOPIK_3", "Môi trường", "나무는 공기 중의 탄소를 흡수한다.", "Cây hấp thụ cacbon trong không khí."],
+  ["배출량", "Lượng khí thải", "noun", "TOPIK_3", "Môi trường", "각국은 탄소 배출량을 줄이기로 약속했다.", "Các nước đã cam kết giảm lượng khí thải cacbon."],
+  ["생태계", "Hệ sinh thái", "noun", "TOPIK_3", "Môi trường", "무분별한 개발로 숲의 생태계가 파괴되고 있다.", "Hệ sinh thái rừng đang bị phá hủy do khai thác bừa bãi."],
+
+  // ==================== Làm việc từ xa & Chế độ, chính sách ====================
+  ["법안", "Dự luật", "noun", "TOPIK_3", "Xã hội", "국회에서 새로운 법안이 통과되었다.", "Một dự luật mới đã được Quốc hội thông qua."],
+  ["지원금", "Tiền hỗ trợ", "noun", "TOPIK_3", "Xã hội", "정부는 저소득층에게 지원금을 지급한다.", "Chính phủ chi tiền hỗ trợ cho nhóm thu nhập thấp."],
+  ["보조금", "Tiền trợ cấp", "noun", "TOPIK_3", "Xã hội", "전기차를 사면 정부 보조금을 받을 수 있다.", "Mua xe điện thì có thể nhận trợ cấp của chính phủ."],
+  ["대상자", "Đối tượng (được áp dụng)", "noun", "TOPIK_3", "Xã hội", "이 제도의 대상자는 만 육십오 세 이상이다.", "Đối tượng của chế độ này là người từ 65 tuổi trở lên."],
+  ["심사", "Việc thẩm định, xét duyệt", "noun", "TOPIK_3", "Công việc", "서류 심사를 통과한 사람만 면접을 볼 수 있다.", "Chỉ người qua vòng xét duyệt hồ sơ mới được phỏng vấn."],
+  ["규제", "Sự quản lý, hạn chế bằng quy định", "noun", "TOPIK_3", "Xã hội", "정부는 일회용품에 대한 규제를 강화했다.", "Chính phủ đã siết chặt quy định đối với đồ dùng một lần."],
+  ["개정", "Sự sửa đổi (luật, quy định)", "noun", "TOPIK_3", "Xã hội", "근로 시간에 관한 법이 개정되었다.", "Luật về thời gian làm việc đã được sửa đổi."],
+  ["세제", "Chế độ thuế", "noun", "TOPIK_3", "Xã hội", "새로운 세제가 다음 해부터 시행된다.", "Chế độ thuế mới sẽ được thi hành từ năm sau."],
+  ["혜택", "Ưu đãi, lợi ích", "noun", "TOPIK_3", "Xã hội", "청년들에게 주거 혜택을 주는 정책이 늘고 있다.", "Các chính sách mang lại ưu đãi nhà ở cho thanh niên đang tăng lên."],
+  ["연금", "Lương hưu", "noun", "TOPIK_3", "Xã hội", "노후에는 국민연금으로 생활비를 마련한다.", "Khi về già, người ta lo chi phí sinh hoạt bằng lương hưu quốc dân."],
+
+  // ==================== Sách điện tử vs Sách giấy & Thói quen đọc ====================
+  ["이해력", "Khả năng hiểu", "noun", "TOPIK_3", "Học tập", "책을 많이 읽으면 이해력이 좋아진다.", "Đọc nhiều sách thì khả năng hiểu được cải thiện."],
+  ["집중력", "Khả năng tập trung", "noun", "TOPIK_3", "Học tập", "휴대폰을 끄면 공부할 때 집중력이 높아진다.", "Tắt điện thoại thì khả năng tập trung khi học tăng lên."],
+  ["독해", "Đọc hiểu", "noun", "TOPIK_3", "Học tập", "시험에서 독해 문제는 시간이 많이 걸린다.", "Trong kỳ thi, phần đọc hiểu mất nhiều thời gian."],
+  ["어휘력", "Vốn từ vựng", "noun", "TOPIK_3", "Học tập", "어휘력을 늘리려면 매일 새 단어를 외워야 한다.", "Muốn mở rộng vốn từ thì phải học thuộc từ mới mỗi ngày."],
+  ["문해력", "Năng lực đọc hiểu văn bản", "noun", "TOPIK_3", "Học tập", "글을 읽고 뜻을 파악하는 능력을 문해력이라고 한다.", "Khả năng đọc văn bản và nắm bắt ý nghĩa được gọi là năng lực đọc hiểu."],
+  ["사고력", "Năng lực tư duy", "noun", "TOPIK_3", "Giáo dục", "토론 수업은 학생들의 사고력을 키워 준다.", "Giờ thảo luận giúp phát triển năng lực tư duy của học sinh."],
+  ["논술", "Bài luận nghị luận", "noun", "TOPIK_3", "Giáo dục", "대학 입시에서 논술 시험을 보는 학교도 있다.", "Cũng có trường thi bài luận nghị luận trong kỳ thi vào đại học."],
+  ["추론", "Sự suy luận", "noun", "TOPIK_3", "Học thuật", "글의 앞뒤 내용을 보고 빈칸의 뜻을 추론할 수 있다.", "Dựa vào nội dung trước sau của bài, có thể suy luận nghĩa của chỗ trống."],
+  ["가설", "Giả thuyết", "noun", "TOPIK_3", "Học thuật", "연구자는 먼저 가설을 세우고 실험을 설계했다.", "Nhà nghiên cứu trước hết lập giả thuyết rồi thiết kế thí nghiệm."],
+  ["검증", "Sự kiểm chứng", "noun", "TOPIK_3", "Học thuật", "이 주장은 실험을 통해 검증되었다.", "Luận điểm này đã được kiểm chứng qua thí nghiệm."],
+  ["요약", "Sự tóm tắt", "noun", "TOPIK_3", "Học thuật", "긴 글을 세 문장으로 요약해 보세요.", "Hãy thử tóm tắt bài dài thành ba câu."],
+  ["논거", "Căn cứ của luận điểm", "noun", "TOPIK_3", "Học thuật", "주장을 뒷받침하는 논거가 부족하면 설득력이 떨어진다.", "Nếu thiếu căn cứ làm chỗ dựa cho luận điểm thì sức thuyết phục giảm."],
+  ["반박", "Sự phản bác", "noun", "TOPIK_3", "Học thuật", "상대의 주장을 반박하려면 근거가 필요하다.", "Muốn phản bác luận điểm của đối phương thì cần có căn cứ."],
+  ["서론", "Phần mở bài", "noun", "TOPIK_3", "Học thuật", "서론에서는 글의 주제를 간단히 소개한다.", "Ở phần mở bài, giới thiệu ngắn gọn chủ đề của bài viết."],
+  ["본론", "Phần thân bài", "noun", "TOPIK_3", "Học thuật", "본론에서는 주장과 근거를 자세히 설명한다.", "Ở phần thân bài, giải thích chi tiết luận điểm và căn cứ."],
+
+  // ==================== Gia tăng hộ gia đình 1 người ====================
+  ["핵가족", "Gia đình hạt nhân", "noun", "TOPIK_3", "Xã hội", "요즘은 핵가족이 늘어서 부모와 자녀만 사는 집이 많다.", "Dạo này gia đình hạt nhân tăng nên nhiều nhà chỉ có bố mẹ và con cái."],
+  ["대가족", "Đại gia đình", "noun", "TOPIK_3", "Xã hội", "옛날에는 할아버지와 할머니까지 함께 사는 대가족이 흔했다.", "Ngày xưa, đại gia đình sống cùng cả ông bà là chuyện phổ biến."],
+
+  // ==================== Bình cá nhân & Văn hóa tiêu dùng xanh ====================
+  ["기부", "Việc quyên góp", "noun", "TOPIK_3", "Xã hội", "그는 해마다 월급의 일부를 기부한다.", "Năm nào anh ấy cũng quyên góp một phần lương."],
+  ["봉사", "Hoạt động thiện nguyện, phục vụ", "noun", "TOPIK_2", "Xã hội", "주말마다 양로원에서 봉사를 하고 있다.", "Cuối tuần nào tôi cũng làm thiện nguyện ở viện dưỡng lão."],
+  ["자원봉사", "Hoạt động tình nguyện", "noun", "TOPIK_3", "Xã hội", "많은 대학생이 방학 동안 자원봉사에 참여한다.", "Nhiều sinh viên tham gia hoạt động tình nguyện trong kỳ nghỉ."],
+  ["나눔", "Sự chia sẻ", "noun", "TOPIK_3", "Xã hội", "이웃과 음식을 나누는 나눔 문화가 퍼지고 있다.", "Văn hóa chia sẻ đồ ăn với hàng xóm đang lan rộng."],
+  ["캠페인", "Chiến dịch", "noun", "TOPIK_3", "Xã hội", "시청에서 쓰레기 줄이기 캠페인을 시작했다.", "Tòa thị chính đã bắt đầu chiến dịch giảm rác thải."],
+  ["동참", "Việc cùng tham gia", "noun", "TOPIK_3", "Xã hội", "환경 보호에 많은 시민이 동참하고 있다.", "Nhiều người dân cùng tham gia bảo vệ môi trường."],
+  ["후원", "Việc tài trợ, hỗ trợ", "noun", "TOPIK_3", "Xã hội", "기업의 후원으로 어린이 도서관이 문을 열었다.", "Nhờ doanh nghiệp tài trợ, thư viện thiếu nhi đã mở cửa."],
+  ["공동체", "Cộng đồng", "noun", "TOPIK_3", "Xã hội", "마을 공동체가 함께 모여 행사를 열었다.", "Cộng đồng làng cùng tụ họp tổ chức sự kiện."],
+  ["연대", "Sự đoàn kết, liên đới", "noun", "TOPIK_3", "Xã hội", "어려운 이웃과의 연대가 사회를 더 따뜻하게 만든다.", "Sự đoàn kết với những người hàng xóm khó khăn làm xã hội ấm áp hơn."],
+
+  // ==================== Xin việc & Phỏng vấn công ty Hàn Quốc ====================
+  ["지원서", "Đơn đăng ký (xin việc)", "noun", "TOPIK_3", "Công việc", "회사에 지원서를 내기 전에 서류를 다시 확인했다.", "Trước khi nộp đơn xin việc cho công ty, tôi đã kiểm tra lại hồ sơ."],
+  ["자기소개서", "Thư giới thiệu bản thân (cover letter)", "noun", "TOPIK_3", "Công việc", "자기소개서에는 지원 동기를 솔직하게 쓰는 것이 좋다.", "Trong thư giới thiệu bản thân, nên viết thật lòng về động lực ứng tuyển."],
+  ["면접관", "Người phỏng vấn", "noun", "TOPIK_3", "Công việc", "면접관이 지원 동기를 물었다.", "Người phỏng vấn đã hỏi về động cơ ứng tuyển."],
+  ["불합격", "Việc không đạt, trượt", "noun", "TOPIK_3", "Công việc", "서류 심사에서 불합격했지만 포기하지 않았다.", "Tôi trượt vòng xét hồ sơ nhưng không bỏ cuộc."],
+  ["채용", "Việc tuyển dụng", "noun", "TOPIK_3", "Công việc", "이 회사는 올해 신입 사원 오십 명을 채용한다.", "Công ty này năm nay tuyển năm mươi nhân viên mới."],
+  ["공고", "Thông báo (công khai)", "noun", "TOPIK_3", "Công việc", "인터넷에서 채용 공고를 보고 지원했다.", "Tôi thấy thông báo tuyển dụng trên mạng nên đã ứng tuyển."],
+  ["경력", "Kinh nghiệm làm việc", "noun", "TOPIK_3", "Công việc", "이 일에는 삼 년 이상의 경력이 필요하다.", "Công việc này cần kinh nghiệm từ ba năm trở lên."],
+  ["신입", "Người mới vào, nhân viên mới", "noun", "TOPIK_3", "Công việc", "신입은 입사 후 한 달 동안 교육을 받는다.", "Nhân viên mới được đào tạo một tháng sau khi vào công ty."],
+  ["지원자", "Ứng viên", "noun", "TOPIK_3", "Công việc", "지원자가 많아서 경쟁이 치열했다.", "Ứng viên đông nên sự cạnh tranh rất khốc liệt."],
+  ["인턴", "Thực tập sinh", "noun", "TOPIK_3", "Công việc", "방학 동안 회사에서 인턴으로 일했다.", "Trong kỳ nghỉ tôi đã làm thực tập sinh ở công ty."],
+  ["연봉", "Lương năm", "noun", "TOPIK_3", "Công việc", "그는 연봉이 높은 회사로 옮겼다.", "Anh ấy chuyển sang công ty có lương năm cao hơn."],
+  ["복리후생", "Phúc lợi", "noun", "TOPIK_3", "Công việc", "회사를 고를 때 복리후생도 중요하게 생각한다.", "Khi chọn công ty, tôi cũng coi trọng phúc lợi."],
+  ["근무지", "Nơi làm việc", "noun", "TOPIK_3", "Công việc", "근무지가 집에서 멀어서 이사를 고민 중이다.", "Nơi làm việc xa nhà nên tôi đang cân nhắc chuyển nhà."],
+  ["야근", "Việc làm thêm giờ ban đêm", "noun", "TOPIK_2", "Công việc", "마감 때문에 이번 주에는 매일 야근을 했다.", "Vì hạn chót nên tuần này ngày nào tôi cũng làm thêm đến tối."],
+  ["퇴사", "Việc nghỉ việc (rời công ty)", "noun", "TOPIK_3", "Công việc", "그는 새로운 도전을 위해 퇴사를 결심했다.", "Anh ấy quyết định nghỉ việc để thử thách điều mới."],
+  ["이직", "Việc chuyển việc", "noun", "TOPIK_3", "Công việc", "경력을 쌓은 뒤에 이직하는 사람이 많다.", "Nhiều người chuyển việc sau khi tích lũy kinh nghiệm."],
+  ["직무", "Chức trách công việc", "noun", "TOPIK_3", "Công việc", "채용 공고에는 직무 내용이 자세히 적혀 있다.", "Thông báo tuyển dụng ghi chi tiết nội dung chức trách công việc."],
+  ["적성", "Năng khiếu, sở trường phù hợp", "noun", "TOPIK_3", "Công việc", "적성에 맞는 직업을 찾는 것은 쉽지 않다.", "Tìm được nghề hợp với năng khiếu không phải dễ."],
+  ["자격증", "Chứng chỉ", "noun", "TOPIK_3", "Công việc", "취업을 위해 컴퓨터 자격증을 땄다.", "Tôi lấy chứng chỉ máy tính để xin việc."],
+  ["포트폴리오", "Hồ sơ năng lực (portfolio)", "noun", "TOPIK_3", "Công việc", "디자이너는 면접 때 포트폴리오를 가져가야 한다.", "Nhà thiết kế phải mang theo hồ sơ năng lực khi phỏng vấn."],
+  ["역량", "Năng lực", "noun", "TOPIK_3", "Công việc", "회사는 문제를 해결하는 역량이 있는 사람을 원한다.", "Công ty muốn người có năng lực giải quyết vấn đề."],
+  ["강점", "Điểm mạnh", "noun", "TOPIK_3", "Công việc", "제 강점은 사람들과 쉽게 친해지는 것입니다.", "Điểm mạnh của tôi là dễ thân thiết với mọi người."],
+  ["약점", "Điểm yếu", "noun", "TOPIK_3", "Công việc", "약점을 알면 고치기도 쉬워진다.", "Biết điểm yếu thì sửa cũng dễ hơn."],
+  ["장단점", "Ưu nhược điểm", "noun", "TOPIK_3", "Công việc", "면접에서 자신의 장단점을 말해 보라는 질문을 받았다.", "Trong buổi phỏng vấn tôi bị hỏi hãy nói về ưu nhược điểm của bản thân."],
+  ["입사", "Việc vào công ty", "noun", "TOPIK_3", "Công việc", "올해 삼월에 입사해서 아직 모르는 것이 많다.", "Tôi vào công ty hồi tháng ba năm nay nên vẫn còn nhiều điều chưa biết."],
+  ["사원", "Nhân viên", "noun", "TOPIK_3", "Công việc", "신입 사원은 먼저 회사 규칙을 배운다.", "Nhân viên mới trước hết học nội quy công ty."],
+
+  // ==================== Giấc ngủ, Trí nhớ & Học hiệu quả ====================
+  ["기억력", "Trí nhớ", "noun", "TOPIK_3", "Tâm lý", "나이가 들수록 기억력이 떨어진다.", "Càng lớn tuổi thì trí nhớ càng kém."],
+  ["망각", "Sự lãng quên", "noun", "TOPIK_3", "Tâm lý", "배운 내용은 복습하지 않으면 망각이 빠르게 진행된다.", "Nội dung đã học nếu không ôn lại thì sự lãng quên diễn ra rất nhanh."],
+  ["반복", "Sự lặp lại", "noun", "TOPIK_3", "Học thuật", "반복해서 읽으면 내용을 오래 기억할 수 있다.", "Đọc lặp lại thì có thể nhớ nội dung lâu."],
+  ["각성", "Sự tỉnh táo", "noun", "TOPIK_3", "Sức khỏe", "커피의 카페인은 뇌를 각성시켜 졸음을 쫓아 준다.", "Caffeine trong cà phê làm não tỉnh táo và xua cơn buồn ngủ."],
+  ["호르몬", "Hormone", "noun", "TOPIK_3", "Sức khỏe", "밤이 되면 잠을 부르는 호르몬이 분비된다.", "Khi đêm xuống, hormone gây buồn ngủ được tiết ra."],
+  ["멜라토닌", "Melatonin", "noun", "TOPIK_3", "Sức khỏe", "멜라토닌은 잠들기 좋은 상태를 만들어 준다.", "Melatonin tạo trạng thái thuận lợi để đi vào giấc ngủ."],
+  ["렘수면", "Giấc ngủ REM", "noun", "TOPIK_3", "Sức khỏe", "꿈은 주로 렘수면 중에 꾼다.", "Giấc mơ chủ yếu xuất hiện trong giấc ngủ REM."],
+  ["수면주기", "Chu kỳ giấc ngủ", "noun", "TOPIK_3", "Sức khỏe", "사람의 수면주기는 약 구십 분이다.", "Chu kỳ giấc ngủ của con người khoảng chín mươi phút."],
+  ["졸리다", "Buồn ngủ", "adj", "TOPIK_2", "Sức khỏe", "점심을 먹고 나면 졸려서 집중하기 어렵다.", "Sau bữa trưa tôi buồn ngủ nên khó tập trung."],
+  ["암기법", "Phương pháp ghi nhớ", "noun", "TOPIK_3", "Học thuật", "단어를 이야기로 만들어 외우는 암기법이 효과적이다.", "Phương pháp ghi nhớ bằng cách biến từ thành câu chuyện rất hiệu quả."],
+  ["건망증", "Chứng đãng trí, hay quên", "noun", "TOPIK_3", "Tâm lý", "요즘 건망증이 심해서 열쇠를 자주 잃어버린다.", "Dạo này tôi hay quên nhiều nên thường làm mất chìa khóa."],
+  ["뇌파", "Sóng não", "noun", "TOPIK_3", "Sức khỏe", "잠이 들면 뇌파의 모양이 달라진다.", "Khi chìm vào giấc ngủ, dạng sóng não thay đổi."],
+  ["취침", "Việc đi ngủ", "noun", "TOPIK_3", "Sức khỏe", "취침 한 시간 전에는 스마트폰을 보지 않는 것이 좋다.", "Một tiếng trước khi đi ngủ thì không nên xem điện thoại."],
+  ["불안감", "Cảm giác bất an", "noun", "TOPIK_3", "Tâm lý", "시험 전날에는 불안감 때문에 잠을 이루기 어렵다.", "Đêm trước kỳ thi, vì bất an nên khó ngủ."],
+  ["자존감", "Lòng tự trọng, sự tự tin vào bản thân", "noun", "TOPIK_3", "Tâm lý", "칭찬을 자주 들은 아이는 자존감이 높다.", "Đứa trẻ thường được khen thì lòng tự trọng cao."],
+  ["우울감", "Cảm giác u uất", "noun", "TOPIK_3", "Tâm lý", "겨울에는 햇빛이 줄어 우울감을 느끼는 사람이 많다.", "Vào mùa đông ánh nắng ít đi nên nhiều người cảm thấy u uất."],
+  ["압박", "Sự áp lực, bị ép", "noun", "TOPIK_3", "Tâm lý", "성적에 대한 압박이 학생들을 힘들게 한다.", "Áp lực về điểm số làm học sinh vất vả."],
+  ["긴장감", "Cảm giác căng thẳng", "noun", "TOPIK_3", "Tâm lý", "발표를 앞두고 긴장감 때문에 손이 떨렸다.", "Trước giờ thuyết trình, vì căng thẳng nên tay tôi run."],
+  ["무기력", "Sự uể oải, mất động lực", "noun", "TOPIK_3", "Tâm lý", "오랫동안 쉬지 못하면 무기력을 느끼기 쉽다.", "Không được nghỉ ngơi lâu thì dễ cảm thấy uể oải, mất động lực."],
+  ["번아웃", "Kiệt sức (burnout)", "noun", "TOPIK_3", "Tâm lý", "일에 너무 몰두하다가 번아웃이 오는 사람이 많다.", "Nhiều người quá dồn sức vào công việc rồi bị kiệt sức."],
+  ["정서적", "Mang tính cảm xúc, tinh thần", "noun", "TOPIK_3", "Tâm lý", "아이에게는 정서적 안정이 필요하다.", "Trẻ em cần sự ổn định về mặt cảm xúc."],
+  ["초조하다", "Sốt ruột, bồn chồn", "adj", "TOPIK_3", "Tâm lý", "결과를 기다리는 동안 마음이 초조했다.", "Trong lúc chờ kết quả, lòng tôi bồn chồn."],
+
+  // ==================== Trí tuệ nhân tạo (AI) & Giáo dục số, truyền thông ====================
+  ["알고리즘", "Thuật toán", "noun", "TOPIK_3", "Công nghệ", "동영상 추천은 알고리즘이 시청 기록을 분석해서 결정한다.", "Video gợi ý do thuật toán phân tích lịch sử xem để quyết định."],
+  ["데이터", "Dữ liệu", "noun", "TOPIK_2", "Công nghệ", "회사는 고객 데이터를 모아 분석한다.", "Công ty thu thập và phân tích dữ liệu khách hàng."],
+  ["빅데이터", "Dữ liệu lớn", "noun", "TOPIK_3", "Công nghệ", "빅데이터를 활용하면 소비자의 취향을 예측할 수 있다.", "Nếu tận dụng dữ liệu lớn thì có thể dự đoán sở thích của người tiêu dùng."],
+  ["로봇", "Rô-bốt", "noun", "TOPIK_2", "Công nghệ", "공장에서는 로봇이 반복적인 작업을 대신한다.", "Trong nhà máy, rô-bốt làm thay những công việc lặp đi lặp lại."],
+  ["자율주행", "Tự lái (xe)", "noun", "TOPIK_3", "Công nghệ", "자율주행 자동차가 도로에서 시험 운행을 하고 있다.", "Ô tô tự lái đang chạy thử trên đường."],
+  ["챗봇", "Chatbot", "noun", "TOPIK_3", "Công nghệ", "은행 홈페이지에서는 챗봇이 고객의 질문에 답해 준다.", "Trên trang web của ngân hàng, chatbot trả lời câu hỏi của khách hàng."],
+  ["가상현실", "Thực tế ảo", "noun", "TOPIK_3", "Công nghệ", "가상현실 기술로 집에서 박물관을 둘러볼 수 있다.", "Nhờ công nghệ thực tế ảo, có thể tham quan bảo tàng ngay tại nhà."],
+  ["증강현실", "Thực tế tăng cường", "noun", "TOPIK_3", "Công nghệ", "증강현실 앱을 쓰면 가구를 방에 미리 놓아 볼 수 있다.", "Dùng ứng dụng thực tế tăng cường thì có thể đặt thử đồ nội thất vào phòng trước."],
+  ["스마트워치", "Đồng hồ thông minh", "noun", "TOPIK_3", "Công nghệ", "스마트워치로 심장 박동을 확인할 수 있다.", "Có thể kiểm tra nhịp tim bằng đồng hồ thông minh."],
+  ["플랫폼", "Nền tảng", "noun", "TOPIK_3", "Công nghệ", "동영상 플랫폼에는 매일 새로운 콘텐츠가 올라온다.", "Trên nền tảng video, ngày nào cũng có nội dung mới được đăng."],
+  ["앱", "Ứng dụng (app)", "noun", "TOPIK_2", "Công nghệ", "택시를 부르는 앱을 휴대폰에 설치했다.", "Tôi đã cài ứng dụng gọi taxi vào điện thoại."],
+  ["소프트웨어", "Phần mềm", "noun", "TOPIK_3", "Công nghệ", "소프트웨어를 최신 버전으로 업데이트해야 한다.", "Phải cập nhật phần mềm lên phiên bản mới nhất."],
+  ["디지털", "Kỹ thuật số", "noun", "TOPIK_3", "Công nghệ", "디지털 기기를 잘 다루지 못하는 노인들이 많다.", "Có nhiều người cao tuổi không dùng thạo thiết bị kỹ thuật số."],
+  ["해킹", "Việc tấn công mạng (hack)", "noun", "TOPIK_3", "Công nghệ", "해킹을 당해 개인 정보가 유출되었다.", "Bị hack nên thông tin cá nhân bị lộ."],
+  ["암호", "Mật mã", "noun", "TOPIK_3", "Công nghệ", "중요한 파일에는 암호를 걸어 두는 것이 안전하다.", "Đặt mật mã cho các tệp quan trọng thì an toàn."],
+  ["인증", "Sự xác thực", "noun", "TOPIK_3", "Công nghệ", "로그인할 때 문자로 인증 번호를 받는다.", "Khi đăng nhập, tôi nhận mã xác thực qua tin nhắn."],
+  ["클라우드", "Điện toán đám mây", "noun", "TOPIK_3", "Công nghệ", "사진을 클라우드에 저장하면 어느 기기에서나 볼 수 있다.", "Lưu ảnh lên đám mây thì xem được trên bất kỳ thiết bị nào."],
+  ["저작권", "Bản quyền", "noun", "TOPIK_3", "Truyền thông", "다른 사람의 사진을 허락 없이 쓰면 저작권 문제가 생긴다.", "Dùng ảnh của người khác mà không xin phép thì sẽ phát sinh vấn đề bản quyền."],
+  ["소셜미디어", "Mạng xã hội", "noun", "TOPIK_3", "Truyền thông", "소셜미디어를 통해 소식이 순식간에 퍼진다.", "Tin tức lan truyền trong nháy mắt qua mạng xã hội."],
+  ["누리꾼", "Cư dân mạng", "noun", "TOPIK_3", "Truyền thông", "그 영상에 대해 누리꾼들의 의견이 엇갈렸다.", "Ý kiến của cư dân mạng về đoạn video đó bị chia rẽ."],
+  ["악플", "Bình luận ác ý", "noun", "TOPIK_3", "Truyền thông", "악플 때문에 힘들어하는 연예인이 많다.", "Có nhiều nghệ sĩ khổ sở vì những bình luận ác ý."],
+  ["허위", "Sự giả dối, thông tin sai sự thật", "noun", "TOPIK_3", "Truyền thông", "허위 정보를 퍼뜨리면 처벌을 받을 수 있다.", "Lan truyền thông tin sai sự thật thì có thể bị xử phạt."],
+  ["가짜뉴스", "Tin giả", "noun", "TOPIK_3", "Truyền thông", "가짜뉴스를 믿지 않으려면 출처를 확인해야 한다.", "Muốn không tin vào tin giả thì phải kiểm tra nguồn."],
+  ["스마트폰", "Điện thoại thông minh", "noun", "TOPIK_2", "Công nghệ", "스마트폰 하나로 은행 업무까지 볼 수 있다.", "Chỉ với một chiếc điện thoại thông minh cũng làm được cả việc ngân hàng."],
+  ["검색", "Việc tìm kiếm (trên mạng)", "noun", "TOPIK_2", "Công nghệ", "모르는 단어는 인터넷에서 검색하면 바로 알 수 있다.", "Từ không biết thì tìm trên internet là biết ngay."],
+];
+
+export const TOPICAL_VOCAB_BANK_P3: RawVocabSeed[] = COMPACT_TOPICAL_P3.map(
+  ([korean, vietnamese, pos, level, topic, exampleKo, exampleVi]) => ({
+    korean,
+    pronunciation: toPhoneticHangul(korean),
+    vietnamese,
+    pos,
+    level,
+    topic,
+    exampleKo,
+    exampleVi,
+  })
+);

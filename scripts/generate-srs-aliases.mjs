@@ -97,7 +97,8 @@ ${entries.map(([from, to]) => `  ${JSON.stringify(from)}: ${JSON.stringify(to)},
 };
 `;
 
-const current = existsSync(target) ? readFileSync(target, "utf8") : "";
+// Compare ignoring line endings: a Windows checkout (autocrlf) stores the file with CRLF.
+const current = existsSync(target) ? readFileSync(target, "utf8").replace(/\r\n/g, "\n") : "";
 if (process.argv.includes("--check")) {
   if (current !== output) {
     console.error("src/data/srs-aliases.ts is out of date. Run: node scripts/generate-srs-aliases.mjs");

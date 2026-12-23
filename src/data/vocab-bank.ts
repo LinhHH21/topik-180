@@ -1,6 +1,9 @@
 import type { TopikLevel } from "@/types/curriculum";
 import { toPhoneticHangul } from "@/lib/korean-phonetics";
 import { EXTENDED_VOCAB_BANK } from "./vocab-bank-extended";
+import { TOPICAL_VOCAB_BANK } from "./vocab-bank-topical";
+import { TOPICAL_VOCAB_BANK_P2 } from "./vocab-bank-topical-p2";
+import { TOPICAL_VOCAB_BANK_P3 } from "./vocab-bank-topical-p3";
 import niklTopikRaw from "./vocab-nikl-topik.json";
 
 import exampleTranslations from "./example-translations-vi.json";
@@ -254,6 +257,9 @@ const seenKorean = new Set<string>();
 export const VOCAB_BANK: RawVocabSeed[] = [
   ...CORE_VOCAB_BANK,
   ...EXTENDED_VOCAB_BANK,
+  ...TOPICAL_VOCAB_BANK,
+  ...TOPICAL_VOCAB_BANK_P2,
+  ...TOPICAL_VOCAB_BANK_P3,
   ...NIKL_TOPIK_VOCAB,
 ]
   .filter((item) => {

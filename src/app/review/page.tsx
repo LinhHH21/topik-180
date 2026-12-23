@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import GrammarReview from "@/components/GrammarReview";
+import { SpeakingReview } from "@/components/SpeakingReview";
 import { RotateCcw, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
 import type { VocabItem } from "@/types/curriculum";
@@ -66,7 +67,7 @@ export default function ReviewPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-white flex items-center gap-2">
-            <RotateCcw className="w-6 h-6 text-sky-400" /> Ôn tập từ vựng và ngữ pháp
+            <RotateCcw className="w-6 h-6 text-sky-400" /> Ôn tập từ vựng, ngữ pháp và câu nói
           </h1>
           <p className="text-sm text-slate-400 mt-1">
             Ôn mẫu ngữ pháp bằng cách tự điền vào câu. Phần thẻ từ vựng bên dưới có lịch ôn riêng.
@@ -90,6 +91,7 @@ export default function ReviewPage() {
       </div>
 
       <GrammarReview />
+      {hydrated && <SpeakingReview />}
 
       {activeDueDeck ? (
         <VocabFlashcardPlayer

@@ -7,4 +7,5 @@ export const lessonModules = {
   WritingSection: () => import("@/components/WritingSection"),
   DailyQuizSection: () => import("@/components/DailyQuizSection"),
   VocabTyping: () => import("@/components/VocabTyping"),
+  Conversation: () => import("@/components/Conversation"),
 };

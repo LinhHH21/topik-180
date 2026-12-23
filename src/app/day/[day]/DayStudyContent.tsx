@@ -21,11 +21,11 @@ import { getTextbookMappingForDay } from "@/data/textbook-syllabus";
 import { useStore } from "@/lib/store";
 import type { TextbookTrack, StudyTab as TabId } from "@/types/curriculum";
 import { VocabFlashcardPlayer } from "@/components/VocabFlashcardPlayer";
-import { Conversation } from "@/components/Conversation";
 import { CompareGrammar, GrammarSkills, Translate, ContextPractice } from "@/components/ExtraPractice";
 
 
 const loading = () => <p role="status" className="p-4 text-slate-400">Đang tải bài tập…</p>;
+const Conversation = dynamic(() => lessonModules.Conversation().then(m => m.Conversation), { loading });
 const GrammarLessonSection = dynamic(() => lessonModules.GrammarLessonSection().then(m => m.GrammarLessonSection), { loading });
 const ReadingSection = dynamic(() => lessonModules.ReadingSection().then(m => m.ReadingSection), { loading });
 const ListeningSection = dynamic(() => lessonModules.ListeningSection().then(m => m.ListeningSection), { loading });
@@ -283,7 +283,7 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
 
       {activeTab === "grammar" && <><GrammarSkills key={dayNumber} lesson={lesson} /><CompareGrammar key={lesson.grammar[0].id} lesson={lesson} /></>}
       {activeTab === "writing" && <Translate lesson={lesson} />}
-      {activeTab === "speaking" && <Conversation />}
+      {activeTab === "speaking" && <Conversation key={dayNumber} topicVi={lesson.topicVi} />}
       {/* Tab Content */}
       <div>
         {activeTab === "vocab" && hydrated && (

@@ -17,6 +17,7 @@ import { conjugateGrammarPattern } from "@/lib/korean-conjugator";
 import { romanizeHangul } from "@/lib/romanize";
 import { useStore } from "@/lib/store";
 import { PatchimQuickTrainer, PatchimXRay } from "@/components/PatchimXRay";
+import { koLang } from "@/lib/lang";
 
 interface Props {
   items: GrammarItem[];
@@ -75,7 +76,7 @@ function GrammarSandbox({ item }: { item: GrammarItem }) {
                     : "bg-slate-900/90 border-slate-700 text-slate-200 hover:border-indigo-400"
                 }`}
               >
-                <span className="korean-text font-bold text-sm">{s.word}</span>
+                <span lang="ko" className="korean-text font-bold text-sm">{s.word}</span>
                 <span className="opacity-75 text-[11px]">({s.meaningVi})</span>
               </button>
             );
@@ -85,7 +86,7 @@ function GrammarSandbox({ item }: { item: GrammarItem }) {
 
       {/* Custom input */}
       <div className="flex items-center gap-2">
-        <input
+        <input lang="ko"
           value={word}
           onChange={(e) => setWord(e.target.value)}
           placeholder="Hoặc tự gõ 1 từ tiếng Hàn bất kỳ (vd: 학생, 먹다)..."
@@ -113,12 +114,13 @@ function GrammarSandbox({ item }: { item: GrammarItem }) {
           </div>
         </div>
 
+        {result.reliable ? (
         <div className="rounded-xl bg-emerald-950/35 border border-emerald-500/35 p-3.5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
               Kết quả hoàn chỉnh
             </div>
-            <div className="korean-text text-xl sm:text-2xl font-extrabold text-white mt-0.5">
+            <div lang="ko" className="korean-text text-xl sm:text-2xl font-extrabold text-white mt-0.5">
               <HighlightedKorean
                 text={result.resultKo}
                 highlight={result.endingHighlight}
@@ -131,11 +133,16 @@ function GrammarSandbox({ item }: { item: GrammarItem }) {
           <button
             type="button"
             onClick={() => playKoreanAudio(result.resultKo)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition"
           >
             <Volume2 className="w-4 h-4" /> Nghe phát âm
           </button>
         </div>
+        ) : (
+          <p role="status" className="rounded-xl bg-amber-950/35 border border-amber-500/40 p-3.5 text-xs text-amber-200">
+            {result.noteVi}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -222,7 +229,7 @@ export function GrammarLessonSection({ items, onComplete }: Props) {
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
               {g.level.replace("_", " ")}
             </span>
-            <h3 className="korean-text text-xl sm:text-2xl font-extrabold text-white mt-2">
+            <h3 lang="ko" className="korean-text text-xl sm:text-2xl font-extrabold text-white mt-2">
               {g.pattern}
             </h3>
             <p className="text-sm text-emerald-300 font-semibold mt-1">{g.meaningVi}</p>
@@ -253,13 +260,13 @@ export function GrammarLessonSection({ items, onComplete }: Props) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
                 <div className="rounded-lg bg-rose-950/35 border border-rose-500/30 p-3">
                   <div className="text-[11px] font-bold text-rose-300 mb-1">❌ Hay viết sai</div>
-                  <div className="korean-text text-rose-200 line-through">
+                  <div lang="ko" className="korean-text text-rose-200 line-through">
                     {g.commonMistake.wrongKo}
                   </div>
                 </div>
                 <div className="rounded-lg bg-emerald-950/35 border border-emerald-500/30 p-3">
                   <div className="text-[11px] font-bold text-emerald-300 mb-1">✅ Viết đúng chuẩn</div>
-                  <div className="korean-text text-emerald-200 font-semibold">
+                  <div lang="ko" className="korean-text text-emerald-200 font-semibold">
                     {g.commonMistake.rightKo}
                   </div>
                 </div>
@@ -289,10 +296,10 @@ export function GrammarLessonSection({ items, onComplete }: Props) {
                 {g.conjugationRules.map((rule, i) => (
                   <tr key={i} className="bg-slate-900/40">
                     <td className="px-4 py-2.5 text-slate-300">{rule.condition}</td>
-                    <td className="px-4 py-2.5 korean-text font-semibold text-indigo-300">
+                    <td lang="ko" className="px-4 py-2.5 korean-text font-semibold text-indigo-300">
                       {rule.form}
                     </td>
-                    <td className="px-4 py-2.5 korean-text text-sky-200">{rule.example}</td>
+                    <td lang="ko" className="px-4 py-2.5 korean-text text-sky-200">{rule.example}</td>
                   </tr>
                 ))}
               </tbody>
@@ -316,7 +323,7 @@ export function GrammarLessonSection({ items, onComplete }: Props) {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-0.5">
-                    <p className="korean-text text-sm sm:text-base font-medium text-white">
+                    <p lang="ko" className="korean-text text-sm sm:text-base font-medium text-white">
                       <HighlightedKorean text={ex.ko} highlight={ex.highlight} />
                     </p>
                     {showRomaja && (
@@ -349,7 +356,7 @@ export function GrammarLessonSection({ items, onComplete }: Props) {
                             : "bg-slate-900 border-slate-800"
                         }`}
                       >
-                        <div
+                        <div lang="ko"
                           className={`korean-text font-bold ${
                             c.isGrammar ? "text-indigo-200" : "text-slate-100"
                           }`}
@@ -384,7 +391,7 @@ export function GrammarLessonSection({ items, onComplete }: Props) {
                   key={drill.id}
                   className="rounded-xl bg-slate-950/70 border border-slate-800 p-4 space-y-3"
                 >
-                  <p className="korean-text text-sm font-medium text-white">
+                  <p lang={koLang(drill.prompt)} className="korean-text text-sm font-medium text-white">
                     {drill.prompt}
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -400,7 +407,7 @@ export function GrammarLessonSection({ items, onComplete }: Props) {
                         }
                       }
                       return (
-                        <button
+                        <button lang="ko"
                           key={opt}
                           type="button"
                           onClick={() => handleSelect(drill.id, opt)}

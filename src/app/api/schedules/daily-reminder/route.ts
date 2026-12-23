@@ -1,6 +1,11 @@
 import { handleSchedule } from "@vercel/schedules";
 import { createClient } from "@supabase/supabase-js";
 import * as webpush from "web-push";
+import { isAllowedPushEndpoint } from "@/lib/server/push-endpoint";
+
+/** The RPC secret is exposed to the anon role's RPC surface, so it must be long and random. */
+const MIN_CRON_SECRET_LENGTH = 32;
+const PUSH_TIMEOUT_MS = 5000;
 
 interface DueReminderRow {
   sub_id: string;
@@ -35,7 +40,14 @@ export const POST = handleSchedule(async (metadata) => {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const cronSecret = process.env.PUSH_CRON_SECRET;
+  const rawCronSecret = process.env.PUSH_CRON_SECRET;
+  const cronSecret =
+    rawCronSecret && rawCronSecret.length >= MIN_CRON_SECRET_LENGTH ? rawCronSecret : undefined;
+  if (rawCronSecret && !cronSecret) {
+    console.error(
+      `[daily-reminder] PUSH_CRON_SECRET is shorter than ${MIN_CRON_SECRET_LENGTH} characters; ignoring it`
+    );
+  }
 
   if (!publicKey || !privateKey || !supabaseUrl) {
     console.log(`[daily-reminder] ${metadata.executionId}: skipping (missing VAPID or SUPABASE_URL)`);
@@ -103,6 +115,9 @@ export const POST = handleSchedule(async (metadata) => {
       }));
   }
 
+  // Never POST to hosts outside the browser push services (SSRF guard for legacy rows).
+  dueRows = dueRows.filter((row) => isAllowedPushEndpoint(row.endpoint));
+
   if (dueRows.length === 0) {
     console.log(`[daily-reminder] hour=${currentHour}: 0 due reminders`);
     return;
@@ -124,7 +139,8 @@ export const POST = handleSchedule(async (metadata) => {
               : "Dành 30–45 phút ôn SRS và bài học hôm nay để tiến gần TOPIK 2–3 nhé!",
           url: `/day/${row.current_day}`,
           tag: `topik180-day-${today}`,
-        })
+        }),
+        { timeout: PUSH_TIMEOUT_MS }
       );
       sent += 1;
     } catch (err: unknown) {

@@ -74,7 +74,7 @@ test("NAVER waits for connectivity, retries and restores the same search", async
 });
 
 test("reading lookup selects compound nouns and queues without a wrong answer", async ({ page }) => {
-  for (const [day, token, word] of [[5, "점심시간에", "점심시간"], [36, "사이즈에", "사이즈"], [47, "기차표에", "기차표"]] as const) {
+  for (const [day, token, word] of [[5, "점심시간에", "점심시간"], [69, "지하철역에서", "지하철역"], [69, "이웃집에", "이웃집"]] as const) {
     await page.goto("/day/" + day + "?tab=reading");
     const tokenButton = page.getByRole("button", { name: token, exact: true }).first();
     await tokenButton.click();
@@ -86,6 +86,6 @@ test("reading lookup selects compound nouns and queues without a wrong answer", 
     await panel.getByRole("button", { name: /Thêm vào SRS/ }).click();
     await expect.poll(() => page.evaluate(() =>
       Object.values<{ reps: number }>(JSON.parse(localStorage.topik180_state_v1).srs).map(v => v.reps)
-    )).toEqual(Array([5, 36, 47].indexOf(day) + 1).fill(0));
+    )).toEqual(Array(["점심시간", "지하철역", "이웃집"].indexOf(word) + 1).fill(0));
   }
 });

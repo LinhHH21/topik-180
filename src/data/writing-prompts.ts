@@ -52,18 +52,18 @@ export const TOPIK2_WRITING_PROMPTS: WritingPrompt[] = [
   {
     id: "w-q53-01",
     questionNumber: 53,
-    title: "Câu 53 — Biểu đồ: Tỷ lệ học ngoại ngữ qua ứng dụng di động (2019–2024)",
+    title: "Câu 53 — Biểu đồ: Tỷ lệ học ngoại ngữ qua ứng dụng di động (2020–2024)",
     instructionVi:
       "Viết đoạn văn 200–300 ký tự tiếng Hàn mô tả biểu đồ khảo sát dưới đây. Bắt buộc dùng văn phong viết (-ㄴ/는다, -았다/었다) và đủ 3 phần: Mở bài (조사 결과에 따르면) + Số liệu tăng/giảm + Nguyên nhân & Triển vọng.",
     chartSummary: [
       "Cơ quan khảo sát: 한국언어교육연구소 (Viện Nghiên cứu Giáo dục Ngôn ngữ Hàn Quốc)",
       "Chủ đề: 모바일 앱을 이용한 외국어 학습자 수 변화 (Thay đổi số người học ngoại ngữ qua app di động)",
-      "Số liệu: 2019년 120만 명 → 2021년 210만 명 → 2024년 360만 명 (tăng gấp 3 lần trong 5 năm)",
+      "Số liệu: 2020년 120만 명 → 2022년 210만 명 → 2024년 360만 명 (tăng gấp 3 lần trong 4 năm)",
       "Nguyên nhân: ① 시간과 장소에 구애받지 않음 (không bị giới hạn thời gian/địa điểm), ② AI 기반 맞춤형 학습 기능 확대 (mở rộng tính năng học cá nhân hóa bằng AI)",
       "Triển vọng: 앞으로도 꾸준한 성장 예상 (dự báo tiếp tục tăng trưởng đều)",
     ],
     referenceKo:
-      "한국언어교육연구소의 조사 결과에 따르면 모바일 앱을 이용해 외국어를 학습하는 사람 수가 최근 5년간 크게 증가한 것으로 나타났다. 2019년 120만 명이었던 학습자 수는 2021년 210만 명으로 늘었으며, 2024년에는 360만 명에 달해 5년 만에 세 배로 증가하였다. 이러한 변화의 원인은 시간과 장소에 구애받지 않고 공부할 수 있을 뿐만 아니라 AI 기반 맞춤형 학습 기능이 확대되었기 때문이다. 앞으로도 모바일 언어 학습 시장은 꾸준히 성장할 것으로 전망된다.",
+      "한국언어교육연구소의 조사 결과에 따르면 모바일 앱을 이용해 외국어를 학습하는 사람 수가 최근 4년간 크게 증가한 것으로 나타났다. 2020년 120만 명이었던 학습자 수는 2022년 210만 명으로 늘었으며, 2024년에는 360만 명에 달해 4년 만에 세 배로 증가하였다. 이러한 변화의 원인은 시간과 장소에 구애받지 않고 공부할 수 있을 뿐만 아니라 AI 기반 맞춤형 학습 기능이 확대되었기 때문이다. 앞으로도 모바일 언어 학습 시장은 꾸준히 성장할 것으로 전망된다.",
     targetChars: [200, 300],
     maxScore: 30,
   },

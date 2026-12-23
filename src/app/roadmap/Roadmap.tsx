@@ -88,7 +88,7 @@ function RoadmapContent({ lessons }: Props) {
             className={cn(
               "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-semibold transition",
               viewMode === "syllabus"
-                ? "bg-sky-600 text-white"
+                ? "bg-sky-700 text-white"
                 : "text-slate-400 hover:text-white"
             )}
           >
@@ -185,7 +185,7 @@ function RoadmapContent({ lessons }: Props) {
                     <div className="flex items-center gap-1.5">
                       {lesson.isMockExamDay && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                          <FileCheck2 className="w-3 h-3" /> Mock
+                          <FileCheck2 className="w-3 h-3" aria-hidden="true" /> Thi thử
                         </span>
                       )}
                       {lesson.isReviewDay && !lesson.isMockExamDay && (
@@ -206,7 +206,7 @@ function RoadmapContent({ lessons }: Props) {
                   <h3 className="font-semibold text-sm text-white line-clamp-1">
                     {lesson.topicVi}
                   </h3>
-                  <p className="korean-text text-xs text-sky-300/80 mt-0.5 line-clamp-1">
+                  <p lang="ko" className="korean-text text-xs text-sky-300/80 mt-0.5 line-clamp-1">
                     {lesson.topicKo}
                   </p>
                 </div>
@@ -220,7 +220,7 @@ function RoadmapContent({ lessons }: Props) {
                       Quiz: {prog.quizScore}%
                     </span>
                   ) : (
-                    <span className="text-slate-500">
+                    <span className="text-slate-400">
                       {isCurrent ? "Đang học" : isLocked ? "Khóa" : "Sẵn sàng"}
                     </span>
                   )}

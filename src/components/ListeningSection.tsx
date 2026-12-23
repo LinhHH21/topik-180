@@ -438,7 +438,7 @@ export function ListeningSection({
 
                   {chosen && (
                     <div className="text-xs bg-slate-900 rounded-lg px-2.5 py-2 flex flex-wrap items-center justify-between gap-1">
-                      <span className="korean-text font-bold text-sky-200">
+                      <span lang="ko" className="korean-text font-bold text-sky-200">
                         {w.korean}{" "}
                         <span className="font-normal text-amber-300">
                           [{w.pronunciation}]
@@ -568,7 +568,7 @@ export function ListeningSection({
                     <span className="text-[11px] font-bold uppercase text-indigo-400">
                       {line.speaker === "A" ? "Nữ (A)" : "Nam (B)"}
                     </span>
-                    <p className="korean-text text-sm sm:text-base text-white font-medium">
+                    <p lang="ko" className="korean-text text-sm sm:text-base text-white font-medium">
                       <HighlightKeywords text={line.ko} keywords={keywords} />
                     </p>
                     {showScriptRomaja && (
@@ -598,7 +598,7 @@ export function ListeningSection({
                       className={`inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-semibold transition ${
                         isLoopingThis
                           ? "bg-rose-600 text-white animate-pulse"
-                          : "bg-emerald-600/20 hover:bg-emerald-600 text-emerald-200 hover:text-white border border-emerald-500/40"
+                          : "bg-emerald-600/20 hover:bg-emerald-700 text-emerald-200 hover:text-white border border-emerald-500/40"
                       }`}
                       title="Đọc chậm lặp lại 3 lần có khoảng nghỉ để đọc nhại"
                     >
@@ -646,7 +646,7 @@ export function ListeningSection({
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
                   playlistRunning
                     ? "bg-rose-600 hover:bg-rose-500 text-white"
-                    : "bg-emerald-600 hover:bg-emerald-500 text-white"
+                    : "bg-emerald-700 hover:bg-emerald-800 text-white"
                 }`}
               >
                 {playlistRunning ? <Square className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -673,13 +673,13 @@ export function ListeningSection({
                   {currentPlaylistItem.vietnamese}
                 </span>
               </div>
-              <div className="korean-text text-xl font-extrabold text-white">
+              <div lang="ko" className="korean-text text-xl font-extrabold text-white">
                 {currentPlaylistItem.korean}{" "}
                 <span className="text-xs font-normal text-sky-300/85">
                   /{romanizeVocab(currentPlaylistItem.korean, currentPlaylistItem.pronunciation)}/
                 </span>
               </div>
-              <p className="korean-text text-sm text-sky-200 mt-1.5">
+              <p lang="ko" className="korean-text text-sm text-sky-200 mt-1.5">
                 {currentPlaylistItem.exampleKo}
               </p>
               <p className="text-xs text-slate-400 mt-0.5">{currentPlaylistItem.exampleVi || (currentPlaylistItem.definitionVi && "Giải thích nghĩa · " + currentPlaylistItem.definitionVi)}</p>
@@ -822,7 +822,7 @@ export function ListeningSection({
               {showWordBank && (
                 <div className="flex flex-wrap gap-1.5">
                   {scrambled.map((word, wIdx) => (
-                    <button
+                    <button lang="ko"
                       key={`${word}-${wIdx}`}
                       type="button"
                       onClick={() => {
@@ -832,7 +832,7 @@ export function ListeningSection({
                           return { ...prev, [idx]: cur ? `${cur} ${word}` : word };
                         });
                       }}
-                      className="korean-text px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-600 text-slate-100 text-xs font-medium transition"
+                      className="korean-text px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-700 text-slate-100 text-xs font-medium transition"
                     >
                       {word}
                     </button>
@@ -852,7 +852,7 @@ export function ListeningSection({
               )}
 
               <div className="flex flex-col sm:flex-row gap-2">
-                <input
+                <input lang="ko"
                   value={val}
                   onFocus={() => setFocusedDictationIdx(idx)}
                   onChange={(e) =>
@@ -889,7 +889,7 @@ export function ListeningSection({
                     </span>
                   </div>
                   <div className="korean-text text-sky-200">
-                    Đáp án Hangul: <strong>{item.ko}</strong>
+                    Đáp án Hangul: <strong lang="ko">{item.ko}</strong>
                   </div>
                   <div className="text-slate-400 italic">
                     Romaja chuẩn: {grade.targetRomaja}

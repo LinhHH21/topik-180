@@ -131,7 +131,7 @@ const CORE_VOCAB_BANK: RawVocabSeed[] = [
   { korean: "다양하다", pronunciation: "다양하다", vietnamese: "Đa dạng", pos: "adj", level: "TOPIK_2", topic: "Xã hội", exampleKo: "이 시장에서는 다양한 음식을 맛볼 수 있어요.", exampleVi: "Ở khu chợ này có thể thưởng thức nhiều món ăn đa dạng." },
 
   // === TOPIK 3 (Phase 3: Days 121-180) ===
-  { korean: "조사하다", pronunciation: "조사하다", vietnamese: "Điều tra, khảo sát", pos: "verb", level: "TOPIK_3", topic: "Viết biểu đồ (Câu 53)", exampleKo: "성인 500명을 대상으로 설문을 조사했다.", exampleVi: "Đã tiến hành khảo sát đối với 500 người trưởng thành." },
+  { korean: "조사하다", pronunciation: "조사하다", vietnamese: "Điều tra, khảo sát", pos: "verb", level: "TOPIK_3", topic: "Viết biểu đồ (Câu 53)", exampleKo: "성인 500명을 대상으로 설문 조사를 실시했다.", exampleVi: "Đã tiến hành khảo sát đối với 500 người trưởng thành." },
   { korean: "증가하다", pronunciation: "증가하다", vietnamese: "Tăng lên", pos: "verb", level: "TOPIK_3", topic: "Viết biểu đồ (Câu 53)", exampleKo: "온라인 쇼핑 이용자가 꾸준히 증가하였다.", exampleVi: "Số người dùng mua sắm trực tuyến đã tăng đều đặn." },
   { korean: "감소하다", pronunciation: "감소하다", vietnamese: "Giảm xuống", pos: "verb", level: "TOPIK_3", topic: "Viết biểu đồ (Câu 53)", exampleKo: "종이 신문을 읽는 비율이 크게 감소했다.", exampleVi: "Tỷ lệ đọc báo giấy đã giảm mạnh." },
   { korean: "차지하다", pronunciation: "차지하다", vietnamese: "Chiếm (tỷ lệ, vị trí)", pos: "verb", level: "TOPIK_3", topic: "Viết biểu đồ (Câu 53)", exampleKo: "20대가 전체 응답자의 45%를 차지했다.", exampleVi: "Nhóm tuổi 20 chiếm 45% tổng số người trả lời." },

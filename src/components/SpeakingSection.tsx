@@ -481,7 +481,7 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
                   className="rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-sky-500/50 p-2.5 text-left transition group"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="korean-text text-base font-bold text-white">{p.ko}</span>
+                    <span lang="ko" className="korean-text text-base font-bold text-white">{p.ko}</span>
                     <Volume2 className="w-3.5 h-3.5 text-sky-400 group-hover:scale-110 transition" />
                   </div>
                   <div className="text-[11px] text-sky-300/90 font-mono">/{p.romaja}/</div>
@@ -519,7 +519,7 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
             </div>
             {interimText && (
               <div className="korean-text text-sm text-white font-bold">
-                Đang nghe được: {interimText}
+                Đang nghe được: <span lang="ko">{interimText}</span>
               </div>
             )}
           </div>
@@ -552,7 +552,7 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
             {/* Sentence Header & Main Action Buttons */}
             <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
               <div className="space-y-1.5">
-                <p className="korean-text text-xl font-bold text-white">{item.ko}</p>
+                <p lang="ko" className="korean-text text-xl font-bold text-white">{item.ko}</p>
 
                 {showPhonetics && (
                   <div className="space-y-1">
@@ -560,7 +560,7 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
                       <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                         Đọc thật (nối âm):
                       </span>
-                      <span className="korean-text text-sm font-bold text-emerald-200">
+                      <span lang="ko" className="korean-text text-sm font-bold text-emerald-200">
                         [{bd.phoneticSentence}]
                       </span>
                     </div>
@@ -665,11 +665,11 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
                           title={`Nghe cụm "${chunk.clean}"`}
                         >
                           <div className="flex items-center gap-1">
-                            <span className="korean-text text-sm font-bold text-white group-hover:text-sky-300">
+                            <span lang="ko" className="korean-text text-sm font-bold text-white group-hover:text-sky-300">
                               {chunk.clean}
                             </span>
                             {chunk.changed && (
-                              <span className="korean-text text-xs text-emerald-300">
+                              <span lang="ko" className="korean-text text-xs text-emerald-300">
                                 → [{chunk.phonetic}]
                               </span>
                             )}
@@ -726,7 +726,7 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="text-slate-400">Máy nhận diện: </span>
-                    <span className="korean-text font-semibold text-sky-200">{spoken}</span>
+                    <span lang="ko" className="korean-text font-semibold text-sky-200">{spoken}</span>
                   </div>
                   <span
                     className={`inline-flex items-center gap-1 font-bold px-2.5 py-1 rounded-full ${
@@ -763,9 +763,9 @@ export function SpeakingSection({ sentences, onComplete }: Props) {
                       ) : (
                         <XCircle className="w-3 h-3 text-rose-400" />
                       )}
-                      <span className="korean-text font-bold">{wd.target}</span>
+                      <span lang="ko" className="korean-text font-bold">{wd.target}</span>
                       {wd.status !== "correct" && wd.phonetic !== wd.target && (
-                        <span className="korean-text text-[11px] opacity-85">
+                        <span lang="ko" className="korean-text text-[11px] opacity-85">
                           [{wd.phonetic}]
                         </span>
                       )}

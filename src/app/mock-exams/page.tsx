@@ -24,14 +24,31 @@ import { useStore } from "@/lib/store";
 
 const essays = (exam: MockExam) => (exam.id === fullPaper.id ? (exam.writingPrompts ?? []) : []);
 const DRAFT_KEY = "topik180_exam_v1";
+const TIME_MODE_KEY = "topik180_exam_time_mode_v1";
+const TIME_MODES = [
+  { value: "standard", label: "Chuẩn", hint: "đúng thời gian đề" },
+  { value: "extended", label: "×1,5 thời gian", hint: "thêm 50% thời gian" },
+  { value: "untimed", label: "Không giới hạn", hint: "không bấm giờ, không tự nộp" },
+] as const;
+type TimeMode = (typeof TIME_MODES)[number]["value"];
+const timeModeSchema = z.enum(["standard", "extended", "untimed"]);
 const draftSchema = z.object({
   examId: z.string(),
-  deadline: z.number().positive(),
+  // 0 means the attempt has no time limit.
+  deadline: z.number().nonnegative(),
   answers: z.record(z.string(), z.string()),
   flagged: z.record(z.string(), z.boolean()),
+  timeMode: timeModeSchema.optional(),
+  startedAt: z.number().positive().optional(),
 });
 
+function examSeconds(exam: MockExam, mode: TimeMode) {
+  return Math.round(exam.durationMinutes * 60 * (mode === "extended" ? 1.5 : 1));
+}
+
+/** Seconds left before the deadline; Infinity when the attempt is untimed. */
 function timeLeft(deadline: number) {
+  if (!deadline) return Infinity;
   return Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
 }
 
@@ -80,24 +97,47 @@ export default function MockExamsPage() {
   const [submitted, setSubmitted] = useState(false);
 
   const [deadline, setDeadline] = useState(0);
+  const [startedAt, setStartedAt] = useState(0);
+  const [timeMode, setTimeMode] = useState<TimeMode>("standard");
+  const [attemptMode, setAttemptMode] = useState<TimeMode>("standard");
+  const [timeAlert, setTimeAlert] = useState("");
+  const announcedRef = useRef<Set<number>>(new Set());
   const submittedRef = useRef(false);
 
   useEffect(() => {
+    try {
+      const saved = timeModeSchema.safeParse(localStorage.getItem(TIME_MODE_KEY));
+      if (saved.success) setTimeMode(saved.data);
+    } catch {
+      // Storage can be disabled; the standard time is used.
+    }
     try {
       const raw = sessionStorage.getItem(DRAFT_KEY);
       if (!raw) return;
       const draft = draftSchema.parse(JSON.parse(raw));
       const exam = papers.find((item) => item.id === draft.examId);
       if (!exam) return;
+      const mode = draft.timeMode ?? (draft.deadline ? "standard" : "untimed");
       setActiveExam(exam);
       setAnswers(draft.answers);
       setFlagged(draft.flagged);
+      setAttemptMode(mode);
       setDeadline(draft.deadline);
+      setStartedAt(draft.startedAt ?? (draft.deadline ? draft.deadline - examSeconds(exam, mode) * 1000 : Date.now()));
       setSecondsLeft(timeLeft(draft.deadline));
     } catch {
       // The exam list remains available if the tab has no usable draft.
     }
   }, []);
+
+  const chooseTimeMode = (mode: TimeMode) => {
+    setTimeMode(mode);
+    try {
+      localStorage.setItem(TIME_MODE_KEY, mode);
+    } catch {
+      // Storage can be disabled; the choice still applies to this visit.
+    }
+  };
 
   useEffect(() => {
     if (!activeExam) return;
@@ -111,12 +151,14 @@ export default function MockExamsPage() {
             deadline,
             answers,
             flagged,
+            timeMode: attemptMode,
+            startedAt,
           }),
         );
     } catch {
       // Browsers with storage disabled can still run the timed exam.
     }
-  }, [activeExam, answers, deadline, flagged, submitted]);
+  }, [activeExam, answers, attemptMode, deadline, flagged, startedAt, submitted]);
 
   const handleSubmit = useCallback(() => {
     if (!activeExam || submittedRef.current) return;
@@ -139,14 +181,19 @@ export default function MockExamsPage() {
       examPoints: examPoints(activeExam, q => answers[q.id] === q.answer),
       questions: activeExam.questions,
       answers,
-      durationSec: Math.max(1, activeExam.durationMinutes * 60 - remaining),
+      durationSec: Math.max(
+        1,
+        Number.isFinite(remaining)
+          ? examSeconds(activeExam, attemptMode) - remaining
+          : Math.round((Date.now() - startedAt) / 1000),
+      ),
     });
     setSubmittedId(attempt.id);
     window.scrollTo({ top: 0 });
-  }, [activeExam, answers, deadline, submitQuizAttempt]);
+  }, [activeExam, answers, attemptMode, deadline, startedAt, submitQuizAttempt]);
 
   useEffect(() => {
-    if (!activeExam || submitted) return;
+    if (!activeExam || submitted || !deadline) return;
     const tick = () => setSecondsLeft(timeLeft(deadline));
     const timer = setInterval(tick, 1000);
     document.addEventListener("visibilitychange", tick);
@@ -159,6 +206,16 @@ export default function MockExamsPage() {
   useEffect(() => {
     if (activeExam && !submitted && secondsLeft === 0) handleSubmit();
   }, [activeExam, handleSubmit, secondsLeft, submitted]);
+
+  // Tell screen reader users once when 5 minutes and 1 minute remain.
+  useEffect(() => {
+    if (!activeExam || submitted || !Number.isFinite(secondsLeft) || secondsLeft <= 0) return;
+    const mark = secondsLeft <= 60 ? 60 : secondsLeft <= 300 ? 300 : 0;
+    if (!mark || announcedRef.current.has(mark)) return;
+    announcedRef.current.add(mark);
+    if (mark === 60) announcedRef.current.add(300);
+    setTimeAlert(mark === 60 ? "Còn 1 phút làm bài." : "Còn 5 phút làm bài.");
+  }, [activeExam, secondsLeft, submitted]);
 
   useEffect(() => {
     return () => stopKoreanAudio();
@@ -173,12 +230,18 @@ export default function MockExamsPage() {
   };
 
   const startExam = (exam: MockExam) => {
+    const now = Date.now();
+    const total = examSeconds(exam, timeMode);
     setActiveExam(exam);
     setAnswers({});
     setFlagged({});
     submittedRef.current = false;
-    setDeadline(Date.now() + exam.durationMinutes * 60_000);
-    setSecondsLeft(exam.durationMinutes * 60);
+    announcedRef.current = new Set();
+    setTimeAlert("");
+    setAttemptMode(timeMode);
+    setStartedAt(now);
+    setDeadline(timeMode === "untimed" ? 0 : now + total * 1000);
+    setSecondsLeft(timeMode === "untimed" ? Infinity : total);
     setSubmitted(false);
     prefetchKoreanAudio(exam.questions.map((q) => q.audioText).filter(Boolean));
   };
@@ -202,6 +265,36 @@ export default function MockExamsPage() {
           </a>
         </div>
 
+        <fieldset className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+          <legend className="px-1 text-sm font-semibold text-white">Thời gian làm bài</legend>
+          <p className="text-xs text-slate-400">
+            Chọn trước khi bắt đầu. Lựa chọn được ghi nhớ và lưu cùng bài đang làm.
+          </p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+            {TIME_MODES.map((m) => (
+              <label
+                key={m.value}
+                className={`flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 text-sm ${
+                  timeMode === m.value ? "border-indigo-400 bg-indigo-500/15 text-white" : "border-slate-700 text-slate-300"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="exam-time-mode"
+                  value={m.value}
+                  checked={timeMode === m.value}
+                  onChange={() => chooseTimeMode(m.value)}
+                  className="mt-1 accent-indigo-500"
+                />
+                <span>
+                  <span className="block font-semibold">{m.label}</span>
+                  <span className="block text-xs text-slate-400">{m.hint}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
         <SkippedExamReview attempts={state.attempts} />
         {lastWriting && lastAttempt && (
           <details className="rounded-xl bg-slate-900 p-4">
@@ -210,7 +303,7 @@ export default function MockExamsPage() {
             {essays(fullPaper).map((p) => (
               <div key={p.id} className="space-y-2 mt-4">
                 <h3>{p.title}</h3>
-                <p className="korean-text whitespace-pre-wrap">{lastWriting[p.id] || "Bỏ trống"}</p>
+                <p lang="ko" className="korean-text whitespace-pre-wrap">{lastWriting[p.id] || "Bỏ trống"}</p>
                 <p className="text-sm text-emerald-200 whitespace-pre-wrap">
                   Bài tham khảo · {p.referenceKo}
                 </p>
@@ -241,7 +334,11 @@ export default function MockExamsPage() {
                   </p>
                 )}
                 <div className="text-xs text-slate-400 space-y-1">
-                  <div>• Thời gian làm bài: {exam.durationMinutes} phút</div>
+                  <div>
+                    • Thời gian làm bài: {exam.durationMinutes} phút
+                    {timeMode === "extended" && ` · chọn ×1,5 = ${examSeconds(exam, "extended") / 60} phút`}
+                    {timeMode === "untimed" && " · đang chọn không giới hạn"}
+                  </div>
                   {!!essays(exam).length && <div>• Viết câu 51–54 · Chưa tự động tính điểm viết</div>}
                   <div>• Số câu trắc nghiệm Nghe + Đọc: {exam.questions.length} câu</div>
                   <div>
@@ -255,7 +352,7 @@ export default function MockExamsPage() {
 
               <button
                 onClick={() => startExam(exam)}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm transition"
               >
                 <Play className="w-4 h-4" />{" "}
                 {essays(exam).length ? "Thi đủ ba kỹ năng" : "Bắt đầu thi thử"}
@@ -289,45 +386,60 @@ export default function MockExamsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Sticky Exam Bar */}
-      <div className="sticky top-14 md:top-0 z-20 rounded-2xl bg-slate-900/95 backdrop-blur border border-slate-700 p-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="text-sm font-bold text-white">{activeExam.title}</div>
-          <div className="text-xs text-slate-400">
-            Đã trả lời {Object.values(answers).filter((v) => v.trim()).length}/
+      {/* Sticky Exam Bar: one compact line under 640px so questions keep most of the screen */}
+      <div className="sticky top-14 md:top-0 z-20 rounded-xl sm:rounded-2xl bg-slate-900/95 backdrop-blur border border-slate-700 px-2.5 py-1.5 sm:p-4 flex sm:flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div className="min-w-0">
+          <div className="hidden sm:block text-sm font-bold text-white">{activeExam.title}</div>
+          <div className="text-xs text-slate-300 sm:text-slate-400 whitespace-nowrap">
+            <span className="sr-only sm:not-sr-only">Đã trả lời </span>
+            {Object.values(answers).filter((v) => v.trim()).length}/
             {activeExam.questions.length + essays(activeExam).length} câu
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <div
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-mono text-sm font-bold border ${
+            className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 py-1 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl font-mono text-sm font-bold border ${
               secondsLeft < 180
                 ? "bg-rose-500/20 text-rose-300 border-rose-500/40"
                 : "bg-slate-950 text-sky-300 border-slate-800"
             }`}
           >
-            <Clock className="w-4 h-4" /> {formatDuration(secondsLeft)}
+            <Clock className="w-4 h-4" aria-hidden="true" />
+            <span className="sr-only">Thời gian còn lại: </span>
+            {Number.isFinite(secondsLeft) ? formatDuration(secondsLeft) : <span className="font-sans text-xs">Không giới hạn</span>}
           </div>
 
-          {!submitted && <button className="text-sm text-slate-300" onClick={cancelExam}>Hủy lượt thi</button>}
+          {!submitted && (
+            <button
+              className="px-1.5 py-1 text-xs sm:text-sm text-slate-300"
+              aria-label="Hủy lượt thi"
+              onClick={cancelExam}
+            >
+              Hủy<span className="hidden sm:inline"> lượt thi</span>
+            </button>
+          )}
           {!submitted ? (
             <button
               onClick={handleSubmit}
-              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold"
+              aria-label="Nộp bài thi"
+              className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold whitespace-nowrap"
             >
-              Nộp bài thi
+              Nộp bài<span className="hidden sm:inline"> thi</span>
             </button>
           ) : (
             <button
               onClick={() => setActiveExam(null)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium whitespace-nowrap"
             >
-              <RotateCcw className="w-4 h-4" /> Chọn đề khác
+              <RotateCcw className="w-4 h-4" aria-hidden="true" /> Chọn đề khác
             </button>
           )}
         </div>
       </div>
+      <p role="status" aria-live="polite" className="sr-only">
+        {timeAlert}
+      </p>
 
       {/* Result Banner */}
       {submitted && (
@@ -405,7 +517,7 @@ export default function MockExamsPage() {
                 {p.title} · {p.maxScore}đ · {answers[p.id]?.length ?? 0} ký tự
               </summary>
               <p className="text-sm">{p.instructionVi}</p>
-              <p className="whitespace-pre-wrap korean-text">
+              <p lang="ko" className="whitespace-pre-wrap korean-text">
                 {p.contextKo ?? p.chartSummary?.join("\n")}
               </p>
               <textarea
@@ -434,23 +546,33 @@ export default function MockExamsPage() {
           const isAns = Boolean(answers[q.id]);
           const isFlag = Boolean(flagged[q.id]);
           const isCorrect = submitted ? answers[q.id] === q.answer : undefined;
+          // Answered = solid border, blank = dashed; a corner mark shows flag / right / wrong.
           let cls = isAns
             ? "bg-indigo-600 text-white border-indigo-500"
-            : "bg-slate-900 text-slate-400 border-slate-800";
-          if (isFlag && !submitted) cls = "bg-amber-500/20 text-amber-300 border-amber-500";
+            : "bg-slate-900 text-slate-400 border-slate-600 border-dashed";
+          if (isFlag && !submitted) cls = (isAns ? "border-solid " : "border-dashed ") + "bg-amber-500/20 text-amber-300 border-amber-500";
           if (submitted && isAns) {
             cls = isCorrect
               ? "bg-emerald-500/20 text-emerald-300 border-emerald-500"
               : "bg-rose-500/20 text-rose-300 border-rose-500";
           }
+          const mark = submitted ? (isAns ? (isCorrect ? "✓" : "✗") : "") : isFlag ? "⚑" : "";
+          const state = submitted
+            ? isAns ? (isCorrect ? "đúng" : "sai") : ""
+            : [isAns ? "đã trả lời" : "chưa trả lời", isFlag ? "đã đánh dấu" : ""].filter(Boolean).join(", ");
           return (
             <a
               key={q.id}
               href={`#q-${q.id}`}
-              aria-label={submitted && !isAns ? "Câu bỏ trống " + (idx + 1) : undefined}
-              className={`w-9 h-9 rounded-lg border flex items-center justify-center text-xs font-bold ${cls}`}
+              aria-label={submitted && !isAns ? "Câu bỏ trống " + (idx + 1) : `Câu ${idx + 1}, ${state}`}
+              className={`relative w-9 h-9 rounded-lg border flex items-center justify-center text-xs font-bold ${cls}`}
             >
               {idx + 1}
+              {mark && (
+                <span aria-hidden="true" className="absolute -right-1 -top-1.5 text-[11px] leading-none">
+                  {mark}
+                </span>
+              )}
             </a>
           );
         })}
@@ -469,7 +591,7 @@ export default function MockExamsPage() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-[11px] font-bold uppercase text-indigo-400">
+                  <span className="text-[11px] font-bold uppercase text-indigo-300">
                     Câu {idx + 1} • {q.skill === "listening" ? "Nghe (듣기)" : "Đọc (읽기)"} • {q.points}
                     đ
                   </span>
@@ -479,6 +601,7 @@ export default function MockExamsPage() {
                 <div className="flex items-center gap-2 shrink-0">
                   {q.audioText && (
                     <button
+                      aria-label={"Nghe câu " + (idx + 1)}
                       onClick={() => playKoreanAudio(q.audioText!, { rate: 0.95 })}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
                     >
@@ -488,6 +611,7 @@ export default function MockExamsPage() {
                   {!submitted && (
                     <button
                       onClick={() => setFlagged((prev) => ({ ...prev, [q.id]: !prev[q.id] }))}
+                      aria-pressed={Boolean(flagged[q.id])}
                       className={`p-2 rounded-lg border text-xs ${
                         flagged[q.id]
                           ? "bg-amber-500/20 border-amber-500 text-amber-300"
@@ -495,19 +619,19 @@ export default function MockExamsPage() {
                       }`}
                       title="Đánh dấu câu phân vân"
                     >
-                      <Flag className="w-3.5 h-3.5" />
+                      <Flag className="w-3.5 h-3.5" aria-hidden="true" fill={flagged[q.id] ? "currentColor" : "none"} />
                     </button>
                   )}
                 </div>
               </div>
 
               {q.contextKo && (
-                <div className="korean-text rounded-xl bg-slate-950/80 border border-slate-800 p-4 text-sm text-slate-100 whitespace-pre-line">
+                <div lang="ko" className="korean-text rounded-xl bg-slate-950/80 border border-slate-800 p-4 text-sm text-slate-100 whitespace-pre-line">
                   {q.contextKo}
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div role="group" aria-label={"Đáp án câu " + (idx + 1)} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {(q.options ?? []).map((opt, optIdx) => {
                   let cls =
                     chosen === opt
@@ -524,6 +648,7 @@ export default function MockExamsPage() {
                     <button
                       key={opt}
                       disabled={submitted}
+                      aria-pressed={chosen === opt}
                       onClick={() => {
                         if (!timeLeft(deadline)) return handleSubmit();
                         setAnswers((prev) => ({ ...prev, [q.id]: opt }));
@@ -531,7 +656,13 @@ export default function MockExamsPage() {
                       className={`korean-text text-left px-4 py-3 rounded-xl border text-sm transition ${cls}`}
                     >
                       <span className="font-bold mr-2 opacity-60">{"①②③④"[optIdx]}</span>
-                      {opt}
+                      <span lang="ko">{opt}</span>
+                      {submitted && (opt === q.answer || chosen === opt) && (
+                        <span className="mt-1 block font-sans text-xs font-semibold">
+                          {opt === q.answer ? "✓ Đáp án đúng" : "✗ Bạn chọn"}
+                          {opt === q.answer && chosen === opt && " · Bạn chọn"}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -548,7 +679,7 @@ export default function MockExamsPage() {
                   ) : (
                     <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   ))}
-                  <span>{!chosen && "Bỏ trống · "}{q.explanationVi}</span>
+                  <span>{!chosen ? "Bỏ trống · " : isCorrect ? "Đúng · " : "Sai · "}{q.explanationVi}</span>
                 </div>
               )}
             </div>

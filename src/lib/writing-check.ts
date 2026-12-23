@@ -1,11 +1,33 @@
 import type { WritingGradeResult } from "@/types/curriculum";
 
+/** Longest answer accepted for grading (TOPIK Q54 asks for 600–700 characters). */
+export const MAX_WRITING_CHARS = 1500;
+const TOO_LONG = "Bài viết quá dài (tối đa 1.500 ký tự).";
+
+/** Prefix-function (KMP) period test: true when `s` is some unit repeated `minRepeats`+ times. O(n). */
+export function isWholeRepetition(s: string, minRepeats = 3): boolean {
+  const chars = Array.from(s);
+  const n = chars.length;
+  if (n < minRepeats) return false;
+  const pi = new Array<number>(n).fill(0);
+  for (let i = 1; i < n; i++) {
+    let k = pi[i - 1];
+    while (k > 0 && chars[i] !== chars[k]) k = pi[k - 1];
+    if (chars[i] === chars[k]) k++;
+    pi[i] = k;
+  }
+  const period = n - pi[n - 1];
+  return n % period === 0 && n / period >= minRepeats;
+}
+
 export function invalidWriting(input: string) {
+  // Cheap length check first, before any normalisation or pattern matching.
+  if (input.length > MAX_WRITING_CHARS * 2) return TOO_LONG;
   const text = input.normalize("NFC").trim();
+  if (text.length > MAX_WRITING_CHARS) return TOO_LONG;
   if (!/[가-힣]/.test(text)) return "Hãy viết câu trả lời bằng tiếng Hàn.";
   const content = text.replace(/[.!?。\s]+/gu, "");
-  if (/^(.+?)\1{2,}$/u.test(content))
-    return "Bài có nội dung lặp. Hãy sửa trước khi gửi lại.";
+  if (isWholeRepetition(content)) return "Bài có nội dung lặp. Hãy sửa trước khi gửi lại.";
   return null;
 }
 
@@ -25,7 +47,8 @@ export function localRubricGrade(body: {
     .filter(Boolean);
   if (
     (sentences.length > 1 && new Set(sentences).size < sentences.length) ||
-    /(.{5,80})\1{2}/u.test(text)
+    // Bounded backtracking regex: only scan a capped prefix so huge pastes stay fast.
+    /(.{5,80})\1{2}/u.test(text.slice(0, MAX_WRITING_CHARS * 2))
   ) {
     warn(
       "Lặp nội dung",

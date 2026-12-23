@@ -13,14 +13,21 @@ test.beforeEach(async ({ context }) => {
 
 test("180 lessons have practice variants, stable word IDs and balanced quizzes", () => {
   const days = getAllLessons();
+  // Reused passages are labelled as reviews and get their own questions instead of a generated sentence.
+  for (const d of days) {
+    const source = d.reading.reviewOfDay;
+    if (source) expect(days[source - 1].reading.passageKo).toBe(d.reading.passageKo);
+    else expect(days.filter((o) => !o.reading.reviewOfDay && o.reading.passageKo === d.reading.passageKo)).toHaveLength(1);
+  }
   for (const read of [
-    (l: (typeof days)[number]) => l.reading.passageKo,
+    (l: (typeof days)[number]) => l.reading.passageKo + JSON.stringify(l.reading.questions),
     (l: (typeof days)[number]) => JSON.stringify(l.listening.dialogue),
     (l: (typeof days)[number]) => JSON.stringify(l.speakingSentences),
   ]) {
     expect(new Set(days.map(read)).size).toBe(180);
   }
-  expect(days[17].vocab.filter((v) => v.supplemental).map((v) => v.korean)).toContain("젓가락");
+  expect(days[17].vocab.map((v) => v.korean)).not.toContain("젓가락");
+  expect(days[17].vocab.map((v) => v.korean)).not.toContain("냉장고");
   expect(days[7].vocab.find((v) => v.korean === "맑다")?.exampleVi).toContain("Nước biển");
   expect(days[10].vocab.find((v) => v.korean === "한국")?.exampleVi).toBe("Tôi sống ở Hàn Quốc.");
   expect(days.slice(0, 60).flatMap(d => d.vocab).filter(v => v.exampleVi.trim())).toHaveLength(960);
@@ -248,7 +255,7 @@ test("assessment results survive reload, repeat and a later quiz", async ({ page
 });
 
 test("the flashcard and dictionary translate the same sense of 정말", async ({ page }) => {
-  const sentence = "Thầy hỏi tôi liệu tin đồn bố mẹ tôi đã ly hôn có đúng không.";
+  const sentence = "Bộ phim này thật sự rất hay.";
   await page.goto("/day/11");
   await page.getByRole("button", { name: "Xem nghĩa của 정말" }).click();
   await expect(page.getByText(sentence, { exact: true })).toBeVisible();

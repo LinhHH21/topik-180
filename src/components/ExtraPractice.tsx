@@ -136,7 +136,7 @@ export function Translate({ lesson }: { lesson: DailyLesson }) {
       </button>
       {show && (
         <div className="space-y-2" role="status">
-          <p className="korean-text text-emerald-300">{item.ko}</p>
+          <p lang="ko" className="korean-text text-emerald-300">{item.ko}</p>
           <p className="text-sm">
             {normalize(item.ko) === normalize(draft)
               ? "Khớp mẫu khi bỏ khoảng trắng và dấu câu."
@@ -239,7 +239,7 @@ export function ContextPractice({ lesson }: { lesson: DailyLesson }) {
         </span>
         <p className="text-sm text-slate-300">{line.vi}</p>
       </div>
-      <p className="text-xl korean-text">{blankedLine}</p>
+      <p lang="ko" className="text-xl korean-text">{blankedLine}</p>
       <div className="flex flex-wrap gap-2">
         {choices.map((w) => (
           <button

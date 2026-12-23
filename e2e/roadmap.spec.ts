@@ -15,6 +15,8 @@ test.beforeEach(async ({ context }) => {
 test("skipping ahead and repeating a card cannot complete a daily deck", async ({ page }) => {
   await page.goto("/day/1");
   const grade = async () => {
+    // Space on a focused button activates that button, so grade from the page itself.
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await page.keyboard.press("Space");
     await page.keyboard.press("3");
   };
@@ -37,7 +39,7 @@ test("skipping ahead and repeating a card cannot complete a daily deck", async (
   await expect.poll(async () => (await snapshot(page)).positions?.[1]?.index).toBe(1);
   await expect(page.getByText(/Đã chấm 2\/16 thẻ/)).toBeVisible();
   await page.goto("/");
-  await page.getByRole("link", { name: /Tiếp tục bài hôm nay/ }).click();
+  await page.getByRole("link", { name: /Học tiếp/ }).click();
   await expect(page.getByText(/Thẻ 2 \/ 8/)).toBeVisible();
   await page.getByRole("button", { name: "Cả 16 từ" }).click();
   for (let i = 1; i <= 16; i++) {
@@ -48,7 +50,7 @@ test("skipping ahead and repeating a card cannot complete a daily deck", async (
   await page.getByRole("button", { name: "Đọc (읽기)" }).click();
   await expect.poll(async () => (await snapshot(page)).positions?.[1]?.tab).toBe("reading");
   await page.goto("/");
-  await expect(page.getByRole("link", { name: /Tiếp tục bài hôm nay/ })).toHaveAttribute("href", "/day/1?tab=reading");
+  await expect(page.getByRole("link", { name: /Học tiếp/ })).toHaveAttribute("href", "/day/1?tab=reading");
 });
 
 test("calendar includes start and end, and streak expires after a missed day", () => {
@@ -80,7 +82,7 @@ test("seven active days through yesterday override a two-day quiz streak", async
     localStorage.topik180_state_v1 = JSON.stringify(s);
   });
   await page.reload();
-  await expect(page.getByText(/Streak hiện tại:/)).toHaveText(["Streak hiện tại: 7 ngày"]);
+  await expect(page.getByText(/Chuỗi ngày học hiện tại:/)).toHaveText(["Chuỗi ngày học hiện tại: 7 ngày"]);
   await expect(page.getByTitle(/: 10 hoạt động học$/)).toHaveCount(7);
   await expect(page.getByTitle("2026-01-08: 0 hoạt động học")).toBeVisible();
   await page.goto("/");
@@ -96,7 +98,7 @@ test("seven active days through yesterday override a two-day quiz streak", async
     streakCount: 8, longestStreak: 8, lastStudyDate: "2026-01-08", currentDay: 1,
   });
   await page.goto("/analytics");
-  await expect(page.getByText(/Streak hiện tại:/)).toHaveText(["Streak hiện tại: 8 ngày"]);
+  await expect(page.getByText(/Chuỗi ngày học hiện tại:/)).toHaveText(["Chuỗi ngày học hiện tại: 8 ngày"]);
 });
 
 test("dashboard uses Vietnam midnight and separates remaining lessons from days", async ({ page }) => {

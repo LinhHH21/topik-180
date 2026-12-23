@@ -7,6 +7,8 @@ import type { QuestionItem, TestAttemptRecord } from "@/types/curriculum";
 import { playKoreanAudio, prefetchKoreanAudio } from "@/lib/audio";
 import { pickQuizWords } from "@/lib/quiz-words";
 import { useStore } from "@/lib/store";
+import { answersMatch } from "@/lib/srs/answer";
+import { koLang } from "@/lib/lang";
 
 interface Props {
   dayNumber: number;
@@ -88,11 +90,14 @@ export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReview
     for (const q of questions) {
       if (!q.grammarId) continue;
       const prior = ratings.get(q.grammarId);
-      const correct = answers[q.id]?.trim() === q.answer.trim();
+      const correct = answersMatch(answers[q.id], q.answer);
       const rating = !correct || prior === "again" ? "again" : hints[q.id] || prior === "hard" ? "hard" : "good";
       ratings.set(q.grammarId, rating);
     }
-    ratings.forEach((rating, id) => recordVocabReview("grammar:" + id, rating));
+    // Previewing a later day must not start schedules for grammar not yet taught.
+    ratings.forEach((rating, id) => {
+      if (!isPreview || state.srs["grammar:" + id]) recordVocabReview("grammar:" + id, rating);
+    });
     const attempt = submitQuizAttempt({
       dayNumber,
       questions,
@@ -175,7 +180,7 @@ export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReview
               {result.percentage >= 80 && !practiceOnly && dayNumber < 180 && (
                 <Link
                   href={`/day/${dayNumber + 1}`}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold"
                 >
                   Sang Ngày {dayNumber + 1} <ArrowRight className="w-4 h-4" />
                 </Link>
@@ -190,7 +195,7 @@ export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReview
         {questions.map((q, idx) => {
           const chosen = answers[q.id]?.trim();
           const recall = q.grammarId && /_{2,}|\(\s*\)/.test(q.prompt);
-          const isCorrect = result ? chosen === q.answer : undefined;
+          const isCorrect = result ? answersMatch(chosen, q.answer) : undefined;
           return (
             <div
               key={q.id}
@@ -201,8 +206,8 @@ export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReview
                   <span className="text-[11px] uppercase font-bold text-indigo-400">
                     Câu {idx + 1} • {q.skill}
                   </span>
-                  {q.contextKo && <p className="korean-text whitespace-pre-wrap rounded-xl bg-slate-950 p-3 text-sm text-sky-200">{q.contextKo}</p>}
-                  <p className="korean-text text-sm sm:text-base font-medium text-white">
+                  {q.contextKo && <p lang="ko" className="korean-text whitespace-pre-wrap rounded-xl bg-slate-950 p-3 text-sm text-sky-200">{q.contextKo}</p>}
+                  <p lang={koLang(q.prompt)} className="korean-text text-sm sm:text-base font-medium text-white">
                     {q.prompt}
                   </p>
                 </div>
@@ -247,10 +252,17 @@ export function DailyQuizSection({ dayNumber, questions: initial, quiz, isReview
                     <button
                       key={opt}
                       disabled={Boolean(result)}
+                      aria-pressed={chosen === opt}
                       onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: opt }))}
                       className={`korean-text text-left px-4 py-3 rounded-xl border text-sm transition ${cls}`}
                     >
-                      {opt}
+                      <span lang="ko">{opt}</span>
+                      {result && (opt === q.answer || chosen === opt) && (
+                        <span className="mt-1 block font-sans text-xs font-semibold">
+                          {opt === q.answer ? "✓ Đáp án đúng" : "✗ Bạn chọn"}
+                          {opt === q.answer && chosen === opt && " · Bạn chọn"}
+                        </span>
+                      )}
                     </button>
                   );
                 })}

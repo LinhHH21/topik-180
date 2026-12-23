@@ -285,9 +285,9 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
     quickSummaryVi:
       "Muốn nói chuyện ĐÃ xảy ra: chỉ cần chia giống hệt hiện tại (-아/어/해), rồi nhét thêm patchim đôi 'ㅆ' xuống dưới + '어요' là xong!",
     commonMistake: {
-      wrongKo: "어제 영화를 보았어요 (dài dòng) / 어제 학교에 가었어요.",
-      rightKo: "어제 영화를 봤어요. / 어제 학교에 갔어요.",
-      whyVi: "'가 + 았어요' rút gọn thành '갔어요', '보 + 았어요' rút gọn thành '봤어요' trong thực tế và đề TOPIK.",
+      wrongKo: "어제 학교에 가었어요. / 어제 영화를 보었어요.",
+      rightKo: "어제 학교에 갔어요. / 어제 영화를 봤어요.",
+      whyVi: "Gốc có nguyên âm ㅏ/ㅗ phải gắn '았' (không phải '었'): '가 + 았어요' → '갔어요', '보 + 았어요' → '봤어요' (dạng đầy đủ '보았어요' cũng đúng nhưng ít dùng khi nói).",
     },
     sandboxSamples: [
       { word: "가다", meaningVi: "đi → 갔어요" },
@@ -485,9 +485,9 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
     quickSummaryVi:
       "Chia phần đầu giống hệt thì tương lai '-(으)ㄹ' rồi thay '거예요' bằng '수 있어요' (có thể) hoặc '수 없어요' (không thể)!",
     commonMistake: {
-      wrongKo: "한국어를 말할 수 있습니다 (thiếu cách) → 말할수있어요.",
-      rightKo: "한국어를 말할 수 있어요.",
-      whyVi: "Chú ý dấu cách (띄어쓰기) khi viết TOPIK: '할' [cách] '수' [cách] '있어요' (vì '수' là danh từ phụ thuộc).",
+      wrongKo: "한국어를 말할수있어요. / 김치를 먹ㄹ 수 있어요.",
+      rightKo: "한국어를 말할 수 있어요. / 김치를 먹을 수 있어요.",
+      whyVi: "Viết cách (띄어쓰기) '할 수 있어요' vì '수' là danh từ phụ thuộc. Gốc có patchim như '먹다' phải gắn '을 수' → '먹을 수 있어요'.",
     },
     sandboxSamples: [
       { word: "하다", meaningVi: "làm → 할 수 있어요" },
@@ -591,10 +591,10 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
     drills: [
       {
         id: "d-t1-08-1",
-        prompt: "시험에 합격하려면 꾸준히 공부(    ).",
-        options: ["해야 해요", "하지 마세요", "할까요", "해도 돼요"],
+        prompt: "내일 시험이 있어서 오늘은 꼭 공부(    ).",
+        options: ["해야 해요", "하야 해요", "하어야 해요", "해야 하어요"],
         answer: "해야 해요",
-        explanationVi: "Muốn đỗ kỳ thi thì 'phải học đều đặn' → '공부해야 해요'.",
+        explanationVi: "'공부하다' → '공부해' + '야 해요' = '공부해야 해요'. '하다' luôn đổi thành '해', và '하다' ở cuối cũng chia thành '해요'.",
       },
     ],
   },
@@ -797,10 +797,10 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
     drills: [
       {
         id: "d-t2-04-1",
-        prompt: "길이 많이 막혀서 조금 (늦다) 것 같아요.",
-        options: ["늦을", "늦는", "늦은", "늦고"],
-        answer: "늦을",
-        explanationVi: "Phỏng đoán chuyện sắp xảy ra (sẽ muộn) dùng thì tương lai '-(으)ㄹ 것 같아요' → '늦을 것 같아요'.",
+        prompt: "내일은 회의가 많아서 조금 늦게 (끝나다) 것 같아요.",
+        options: ["끝날", "끝나는", "끝난", "끝나고"],
+        answer: "끝날",
+        explanationVi: "'내일' là chuyện tương lai nên phỏng đoán dùng '-(으)ㄹ 것 같아요' → '끝날 것 같아요'.",
       },
     ],
   },
@@ -873,7 +873,7 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
       { condition: "Có patchim (trừ ㄹ)", form: "V + 으면서", example: "먹다 → 먹으면서, 듣다 → 들으면서" },
       { condition: "Không patchim hoặc patchim ㄹ", form: "V + 면서", example: "보다 → 보면서, 살다 → 살면서" },
     ],
-    usageNotesVi: "Chủ ngữ của hai vế PHẢI giống nhau! Rất hay gặp trong câu nghe/đọc TOPIK về thói quen hằng ngày.",
+    usageNotesVi: "Chủ ngữ của hai vế PHẢI giống nhau! Rất hay gặp trong câu nghe/đọc TOPIK về thói quen hằng ngày. Thêm '도' thành '-(으)면서도' thì nghĩa chuyển sang 'dù ... nhưng vẫn': 알면서도 안 했어요 (biết mà vẫn không làm).",
     examples: [
       {
         ko: "음악을 들으면서 산책해요.",
@@ -891,9 +891,9 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
       {
         id: "d-t2-06-1",
         prompt: "출근할 때 팟캐스트를 (듣다) 가요.",
-        options: ["들으면서", "듣면서", "들어서", "듣고"],
+        options: ["들으면서", "듣면서", "듣으면서", "들면서"],
         answer: "들으면서",
-        explanationVi: "Bất quy tắc 'ㄷ': 듣다 + 으면서 → '들으면서'.",
+        explanationVi: "Bất quy tắc 'ㄷ': 듣다 + 으면서 → '들으면서'. '들면서' là của động từ khác (들다 = cầm, nhấc).",
       },
     ],
   },
@@ -1049,9 +1049,9 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
     quickSummaryVi:
       "Muốn liệt kê 2 lý do hoặc 2 ưu điểm liền nhau cho câu văn mượt mà (đặc biệt câu 53): gắn '-(으)ㄹ 뿐만 아니라' vào ý 1 + thêm '도' vào ý 2!",
     commonMistake: {
-      wrongKo: "시간이 절약될 뿐만 아니라 비용이 줄어든다 (thiếu 도).",
+      wrongKo: "시간이 절약되는 뿐만 아니라 비용도 줄어든다.",
       rightKo: "시간이 절약될 뿐만 아니라 비용도 줄어든다.",
-      whyVi: "Đi cặp với '-(으)ㄹ 뿐만 아니라' ở vế sau nên có tiểu từ '도' (cũng) để câu tự nhiên chuẩn người Hàn.",
+      whyVi: "Trước '뿐만 아니라' động/tính từ luôn ở dạng '-(으)ㄹ' (절약될, 좋을, 편리할), không dùng '-는' hay '-(으)ㄴ'. Vế sau thường thêm '도' (cũng) hoặc '까지' (thậm chí cả).",
     },
     sandboxSamples: [
       { word: "편리하다", meaningVi: "tiện lợi → 편리할 뿐만 아니라" },
@@ -1065,7 +1065,7 @@ const CORE_GRAMMAR_BANK: RawGrammarSeed[] = [
       { condition: "Động/Tính từ có patchim", form: "Gốc + 을 뿐만 아니라", example: "좋다 → 좋을 뿐만 아니라" },
       { condition: "Không patchim / Danh từ", form: "Gốc + ㄹ 뿐만 아니라 / N + 뿐만 아니라", example: "편리할 뿐만 아니라" },
     ],
-    usageNotesVi: "Rất hữu ích khi gộp 2 nguyên nhân ở phần '원인' của Câu 53 TOPIK II thành 1 câu hoàn chỉnh.",
+    usageNotesVi: "Rất hữu ích khi gộp 2 nguyên nhân ở phần '원인' của Câu 53 TOPIK II thành 1 câu hoàn chỉnh. Hai vế phải cùng chiều (cùng tốt hoặc cùng xấu); muốn nhấn mạnh mức độ cao hơn thì dùng '까지' ở vế sau: 건강에 해로울 뿐만 아니라 환경오염까지 유발한다.",
     examples: [
       {
         ko: "운동은 체력을 기를 뿐만 아니라 스트레스 해소에도 도움이 된다.",
@@ -1192,3 +1192,73 @@ export const GRAMMAR_BANK: RawGrammarSeed[] = [
   ...CORE_GRAMMAR_BANK,
   ...EXTENDED_GRAMMAR_BANK,
 ];
+
+const GRAMMAR_BY_ID = new Map(GRAMMAR_BANK.map((g) => [g.id, g]));
+
+export function getGrammarSeed(id: string): RawGrammarSeed | undefined {
+  return GRAMMAR_BY_ID.get(id);
+}
+
+/**
+ * Patterns that duplicate another pattern. They stay in GRAMMAR_BANK so existing
+ * spaced-review cards (`grammar:<id>`) keep resolving, but they are no longer
+ * scheduled as new lessons — the canonical id on the right is taught instead.
+ */
+export const GRAMMAR_DUPLICATE_OF: Readonly<Record<string, string>> = {
+  "g-t2-15": "g-t3-04", // -(으)ㄹ 뿐만 아니라
+  "g-t3-25": "g-t3-04", // -(으)ㄹ 뿐만 아니라 ... 까지
+  "g-t3-21": "g-t2-14", // -기 위해(서)는
+  "g-t3-22": "g-t2-06", // -(으)면서(도)
+};
+
+/**
+ * Teaching order per phase (days 1–60, 61–120, 121–180). Each day takes the next
+ * two ids and the list repeats once exhausted. Particles come first, noun
+ * modifiers (g-t1-38) come before every pattern built on them.
+ */
+export const GRAMMAR_SCHEDULE: Readonly<Record<1 | 2 | 3, readonly string[]>> = {
+  1: [
+    "g-t1-01", "g-t1-27", // 1  이에요/예요 · 은/는
+    "g-t1-28", "g-t1-09", // 2  이/가 · 을/를
+    "g-t1-02", "g-t1-03", // 3  -아/어요 · 에/에서
+    "g-t1-04", "g-t1-11", // 4  -았/었어요 · 안/-지 않다
+    "g-t1-10", "g-t1-12", // 5  하고/와/과 · -고 싶다
+    "g-t1-05", "g-t1-17", // 6  -(으)ㄹ 거예요 · (으)로
+    "g-t1-16", "g-t1-30", // 7  부터~까지 · 보다
+    "g-t1-14", "g-t1-35", // 8  -(으)세요 · -(으)시-
+    "g-t1-15", "g-t1-29", // 9  -지 마세요 · 에게/한테
+    "g-t1-19", "g-t1-18", // 10 -고 · -지만
+    "g-t1-13", "g-t1-38", // 11 -고 있다 · định ngữ
+    "g-t1-37", "g-t1-20", // 12 -는 중이다 · -(으)면
+    "g-t1-06", "g-t1-21", // 13 -아/어서 · -(으)ㄹ까요
+    "g-t1-22", "g-t1-36", // 14 -(으)ㄹ게요 · -(으)ㄹ래요
+    "g-t1-07", "g-t1-31", // 15 -(으)ㄹ 수 있다 · 만/밖에
+    "g-t1-08", "g-t1-33", // 16 -아/어야 되다 · -아/어 주다
+    "g-t1-23", "g-t1-34", // 17 -아/어 보다 · -(으)러 가다
+    "g-t1-24", "g-t1-25", // 18 -기 전에 · -(으)ㄴ 후에
+    "g-t1-32", "g-t1-26", // 19 -고 나서 · -(으)ㄹ 때
+  ],
+  2: [
+    "g-t2-01", "g-t2-02", // 61 -(으)ㄴ/는데 · -(으)려고/려면
+    "g-t2-03", "g-t2-04", // 62 -(으)ㄴ 적이 있다 · -(으)ㄴ/는/ㄹ 것 같다
+    "g-t2-05", "g-t2-06", // 63 -게 되다 · -(으)면서
+    "g-t2-09", "g-t2-10", // 64 -(으)면 안 되다 · -아/어도 되다
+    "g-t2-11", "g-t2-12", // 65 -기 때문에 · -(으)니까
+    "g-t2-13", "g-t2-29", // 66 -는 동안 · -다가
+    "g-t2-14", "g-t2-16", // 67 -기 위해서 · -네요
+    "g-t2-17", "g-t2-18", // 68 -거든요 · -아/어지다
+    "g-t2-19", "g-t2-30", // 69 -는 것 · -는지
+    "g-t2-20", "g-t2-21", // 70 -거나 · -기로 하다
+    "g-t2-22", "g-t2-23", // 71 -아/어 두다 · -아/어 버리다
+    "g-t2-24", "g-t2-31", // 72 -는 편이다 · -느라고
+    "g-t2-25", "g-t2-26", // 73 -는 길에 · -(으)ㄹ 뻔하다
+    "g-t2-27", "g-t2-28", // 74 -기 쉽다 · -다 보면
+    "g-t2-32",            // 75 -던
+  ],
+  3: [
+    "g-t3-01", "g-t3-02", "g-t3-03", "g-t3-04", "g-t3-05", "g-t3-06",
+    "g-t3-07", "g-t3-08", "g-t3-09", "g-t3-10", "g-t3-11", "g-t3-12",
+    "g-t3-13", "g-t3-14", "g-t3-15", "g-t3-16", "g-t3-17", "g-t3-18",
+    "g-t3-19", "g-t3-20", "g-t3-23", "g-t3-24", "g-t3-26",
+  ],
+};

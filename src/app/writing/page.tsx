@@ -61,7 +61,7 @@ export default function WritingStudioPage() {
                   <span className="font-bold text-purple-300">
                     Câu {item.questionNumber}
                   </span>
-                  <p className="korean-text text-slate-200 truncate mt-0.5">
+                  <p lang="ko" className="korean-text text-slate-200 truncate mt-0.5">
                     {item.userText}
                   </p>
                 </div>

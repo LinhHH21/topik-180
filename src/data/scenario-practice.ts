@@ -1,5 +1,6 @@
+import { READING_REVIEW_QUESTIONS } from "./reading-review-questions";
 import { weatherPractice } from "./weather-practice";
-import type { LessonScenario } from "./lesson-scenarios";
+import { LESSON_SCENARIOS, type LessonScenario, type ScenarioQuestion } from "./lesson-scenarios";
 
 // Each row follows the corresponding scenario. Five return visits introduce
 // different items to discuss, with paired Korean and Vietnamese vocabulary.
@@ -50,43 +51,6 @@ export function practiceScenario(base: LessonScenario, day: number): LessonScena
     ["금요일", "thứ sáu"],
     ["토요일", "thứ bảy"],
   ][(index + round) % 4];
-  const summary = [
-    {
-      ko: "우리 반은 " + when + "에 " + focus + "에 대해 이야기해요.",
-      vi: "Vào " + timeVi + ", lớp mình sẽ nói về " + vi + ".",
-    },
-    {
-      ko:
-        other +
-        "에 대한 발표는 다음 주로 미루고 이번 " +
-        when +
-        "에는 " +
-        focus +
-        "에 대해 발표하기로 했어요.",
-      vi:
-        "Chúng tôi hoãn bài thuyết trình về " +
-        otherVi +
-        " sang tuần sau và quyết định trình bày về " +
-        vi +
-        " vào " +
-        timeVi +
-        " này.",
-    },
-    {
-      ko:
-        "기존 연구는 " +
-        other +
-        "에 초점을 맞춘 반면, 이번 연구에서는 " +
-        focus +
-        "에 관한 자료를 분석했다.",
-      vi:
-        "Trong khi nghiên cứu trước tập trung vào " +
-        otherVi +
-        ", nghiên cứu này phân tích dữ liệu về " +
-        vi +
-        ".",
-    },
-  ][base.phase - 1];
   const originalQuestion =
     base.phase === 3
       ? {
@@ -147,22 +111,9 @@ export function practiceScenario(base: LessonScenario, day: number): LessonScena
   const [question, reply] = followUp[round - 1];
   const options = [focus, other, words[(round + 1) % 5][0], words[(round + 2) % 5][0]];
   const audioText = question.ko + " " + reply.ko;
-  const contrast = base.phase > 1 && round % 2 === 0;
-  const read = {
-    prompt: contrast
-      ? base.phase === 3
-        ? "Nghiên cứu trước tập trung vào đâu?"
-        : "Chủ đề nào được hoãn lại?"
-      : "Trong đoạn bổ sung, chủ đề lần này là gì?",
-    answer: contrast ? other : focus,
-    options,
-    explanationVi: summary.vi,
-  };
   return {
     ...base,
     summaryVi: base.summaryVi + " Ôn theo tình huống mới · " + vi + ".",
-    readingSentences: [...base.readingSentences, summary],
-    readingQuestions: [read, ...base.readingQuestions],
     dialogue: [
       ...base.dialogue,
       { ...question, speaker: "A", voice: "female" },
@@ -195,5 +146,77 @@ export function practiceScenario(base: LessonScenario, day: number): LessonScena
       base.dictationSentences[(round - 1) % base.dictationSentences.length],
     ],
     writingSentence: reply,
+  };
+}
+
+interface ReviewWord { korean: string; vietnamese: string }
+
+/**
+ * Days 11–60 of each phase reuse one of the phase's ten passages. Returns the day the passage was
+ * first taught and the tasks for this visit, or null on a first visit and on weather days, which
+ * have their own passages. Each visit gets an authored detail question, one task generated from
+ * the passage (a cloze on one of today's words, the sentence that follows, or the sentence that
+ * is not in the passage) and one of the passage's own two questions.
+ */
+export function readingReview(
+  base: LessonScenario, day: number, vocab: ReviewWord[],
+): { firstDay: number; questions: ScenarioQuestion[] } | null {
+  const round = Math.floor(((day - 1) % 60) / 10);
+  if (!round || base.id === "p1-s8") return null;
+  const sentences = base.readingSentences;
+  const n = sentences.length;
+
+  // Blank out one of today's words exactly as the passage uses it; the passage is the answer key.
+  const cloze = (): ScenarioQuestion | null => {
+    const hits = vocab.flatMap((w) => {
+      // Only words that start a token, so the blank never cuts into another word.
+      const at = sentences.flatMap((s, i) => (w.korean.length > 1 && (" " + s.ko).includes(" " + w.korean) ? [i] : []));
+      return at.length === 1 ? [{ w, i: at[0] }] : [];
+    });
+    if (!hits.length) return null;
+    const { w, i } = hits[(round - 1) % hits.length];
+    const noun = !w.korean.endsWith("다");
+    const others = vocab.filter((o) => o.korean.length > 1 && !o.korean.endsWith("다") === noun
+      && !sentences.some((s) => s.ko.includes(o.korean)));
+    if (others.length < 3) return null;
+    const start = (day * 3 + i) % others.length;
+    const wrong = [0, 1, 2].map((k) => others[(start + k) % others.length].korean);
+    return {
+      prompt: "Điền từ đúng như trong đoạn đọc: “" + sentences[i].ko.split(w.korean).join("(     )") + "”",
+      options: [w.korean, ...wrong], answer: w.korean,
+      explanationVi: "Câu " + (i + 1) + " của đoạn đọc dùng “" + w.korean + "” (" + w.vietnamese + "): " + sentences[i].vi,
+    };
+  };
+  const next = (k: number): ScenarioQuestion => {
+    const rest = sentences.map((_, i) => i).filter((i) => i !== k && i !== k + 1);
+    const wrong = [0, 1, 2].map((j) => sentences[rest[(round + j) % rest.length]].ko);
+    return {
+      prompt: "Trong đoạn đọc, câu nào đứng ngay sau câu " + (k + 1) + " “" + sentences[k].ko + "”?",
+      options: [sentences[k + 1].ko, ...wrong], answer: sentences[k + 1].ko,
+      explanationVi: "Thứ tự trong bài: câu " + (k + 1) + " rồi đến câu " + (k + 2) + " — " + sentences[k + 1].vi,
+    };
+  };
+  const absent = (): ScenarioQuestion => {
+    const pool = LESSON_SCENARIOS[base.phase].filter((s) => s.id !== base.id && s.id !== "p1-s8");
+    const other = pool[(day + round * 3) % pool.length];
+    const foreign = other.readingSentences[round % other.readingSentences.length];
+    const shown = sentences.filter((_, i) => (i + round) % n < 3).map((s) => s.ko);
+    return {
+      prompt: "Câu nào KHÔNG có trong đoạn đọc?",
+      options: [foreign.ko, ...shown], answer: foreign.ko,
+      explanationVi: "Câu này thuộc bài “" + other.topicKo + "” (" + foreign.vi + "). Ba câu còn lại đều có trong đoạn đọc hôm nay.",
+    };
+  };
+  // Rounds 1 and 4 try a cloze first; the fallbacks keep every visit's task different.
+  const generated = [
+    () => cloze() ?? absent(), () => next(1), absent, () => cloze() ?? next(3), absent,
+  ][round - 1]();
+  const [prompt, answer, ...rest] = (READING_REVIEW_QUESTIONS[base.id]?.[round - 1] ?? "").split("|");
+  const detail: ScenarioQuestion[] = prompt
+    ? [{ prompt, answer, options: [answer, ...rest.slice(0, 3)], explanationVi: rest[3] }]
+    : [];
+  return {
+    firstDay: (base.phase - 1) * 60 + ((day - 1) % 10) + 1,
+    questions: [...detail, generated, base.readingQuestions[(round - 1) % base.readingQuestions.length]],
   };
 }

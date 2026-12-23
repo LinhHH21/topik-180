@@ -84,7 +84,7 @@ export function Conversation() {
       {fallback && <p role="status">AI hiện không khả dụng. Bạn đang luyện theo mẫu.</p>}
       <div className="space-y-2">
         {turns.map((text, i) => (
-          <button
+          <button lang="ko"
             key={i}
             className={
               "block rounded-xl p-3 text-sm korean-text " +

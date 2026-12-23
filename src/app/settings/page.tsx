@@ -17,7 +17,8 @@ import {
   ShieldCheck,
   Upload,
 } from "lucide-react";
-import { backupSchema } from "@/lib/backup";
+import { setShortcutsEnabled, useShortcutsEnabled } from "@/lib/shortcuts";
+import { AudioSpeedToggle } from "@/components/AudioSpeedToggle";
 import { useStore } from "@/lib/store";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -28,6 +29,19 @@ import {
   sendTestPushToThisDevice,
 } from "@/lib/push-client";
 import type { RomanizationMode, TargetLevel, TextbookTrack } from "@/types/curriculum";
+
+// Supabase returns English messages; show the common ones in Vietnamese.
+function authErrorVi(message: string): string {
+  const m = message.toLowerCase();
+  if (m.includes("invalid login credentials")) return "Email hoặc mật khẩu không đúng.";
+  if (m.includes("email not confirmed")) return "Email chưa được xác nhận. Hãy mở thư xác nhận trong hộp thư.";
+  if (m.includes("already registered") || m.includes("already been registered")) return "Email này đã có tài khoản. Hãy đăng nhập.";
+  if (m.includes("password should be at least")) return "Mật khẩu quá ngắn (cần ít nhất 6 ký tự).";
+  if (m.includes("unable to validate email") || m.includes("invalid email")) return "Địa chỉ email không hợp lệ.";
+  if (m.includes("rate limit") || m.includes("too many")) return "Bạn thử quá nhiều lần. Hãy đợi vài phút rồi thử lại.";
+  if (m.includes("fetch") || m.includes("network")) return "Không kết nối được máy chủ. Hãy kiểm tra mạng.";
+  return "Không thể xử lý yêu cầu (" + message + ").";
+}
 
 export default function SettingsPage() {
   const {
@@ -65,6 +79,8 @@ export default function SettingsPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authMsg, setAuthMsg] = useState("");
+  const [authError, setAuthError] = useState(false);
+  const shortcutsOn = useShortcutsEnabled();
 
   useEffect(() => {
     getActivePushSubscription().then((sub) => setPushActive(Boolean(sub)));
@@ -171,9 +187,15 @@ export default function SettingsPage() {
 
   const handleImport = async (file: File) => {
     setBackupMessage("");
+    // The backup schema pulls in zod, so load it only when a file is chosen.
+    const { MAX_BACKUP_BYTES, readBackupFile } = await import("@/lib/backup");
+    if (file.size > MAX_BACKUP_BYTES) {
+      setBackupMessage("Tệp sao lưu lớn hơn 5 MB nên không được nhập. Dữ liệu hiện tại vẫn được giữ nguyên.");
+      return;
+    }
     let backup;
     try {
-      backup = backupSchema.parse(JSON.parse(await file.text()));
+      backup = await readBackupFile(file);
     } catch {
       setBackupMessage("Tệp sao lưu không hợp lệ. Dữ liệu hiện tại vẫn được giữ nguyên.");
       return;
@@ -193,6 +215,7 @@ export default function SettingsPage() {
   const handleSupabaseLogin = async (mode: "signin" | "signup") => {
     const sb = createClient();
     if (!sb) return;
+    setAuthError(false);
     setAuthMsg("Đang xử lý...");
     const res =
       mode === "signin"
@@ -205,11 +228,12 @@ export default function SettingsPage() {
             },
           });
     if (res.error) {
-      setAuthMsg(`Lỗi: ${res.error.message}`);
+      setAuthError(true);
+      setAuthMsg(authErrorVi(res.error.message));
     } else {
       setAuthMsg(
         mode === "signin"
-          ? "Đăng nhập Supabase thành công!"
+          ? "Đăng nhập thành công!"
           : "Đã tạo tài khoản! Kiểm tra email để xác nhận."
       );
     }
@@ -234,21 +258,24 @@ export default function SettingsPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">
+            <label htmlFor="settings-name" className="block text-xs font-medium text-slate-300 mb-1.5">
               Tên hiển thị
             </label>
             <input
+              id="settings-name"
               value={displayName}
+              autoComplete="nickname"
               onChange={(e) => setDisplayName(e.target.value)}
               className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">
+            <label htmlFor="settings-target" className="block text-xs font-medium text-slate-300 mb-1.5">
               Mục tiêu kỳ thi sau 6 tháng
             </label>
             <select
+              id="settings-target"
               value={targetLevel}
               onChange={(e) => setTargetLevel(e.target.value as TargetLevel)}
               className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
@@ -259,10 +286,11 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">
+            <label htmlFor="settings-start" className="block text-xs font-medium text-slate-300 mb-1.5">
               Ngày bắt đầu lộ trình
             </label>
             <input
+              id="settings-start"
               type="date"
               required
               value={startDate}
@@ -272,28 +300,30 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">
+            <label htmlFor="settings-daily" className="block text-xs font-medium text-slate-300 mb-1.5">
               Số từ vựng mục tiêu mỗi ngày ({dailyNewVocab} từ)
             </label>
             <input
+              id="settings-daily"
               type="range"
-              aria-label="Mục tiêu từ mới mỗi ngày"
+              aria-describedby="settings-daily-help"
               min={8}
               max={30}
               value={dailyNewVocab}
               onChange={(e) => setDailyNewVocab(Number(e.target.value))}
               className="w-full accent-indigo-500 mt-2"
             />
-            <p className="mt-1 text-xs text-slate-400">
+            <p id="settings-daily-help" className="mt-1 text-xs text-slate-400">
               Trang chủ đếm thẻ SRS học lần đầu trong ngày. Số từ trong mỗi bài vẫn theo giáo trình.
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">
+            <label htmlFor="settings-reminder" className="block text-xs font-medium text-slate-300 mb-1.5">
               Giờ nhắc học hằng ngày (Giờ Việt Nam)
             </label>
             <input
+              id="settings-reminder"
               type="time"
               required
               value={reminderTime}
@@ -303,10 +333,11 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">
+            <label htmlFor="settings-romaja" className="block text-xs font-medium text-slate-300 mb-1.5">
               Phiên âm Latin (Romaja) trên Flashcard
             </label>
             <select
+              id="settings-romaja"
               value={romanizationMode}
               onChange={(e) => setRomanizationMode(e.target.value as RomanizationMode)}
               className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
@@ -318,10 +349,11 @@ export default function SettingsPage() {
           </div>
 
           <div className="sm:col-span-2">
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">
+            <label htmlFor="settings-track" className="block text-xs font-medium text-slate-300 mb-1.5">
               Giáo trình đồng hành 180 ngày (ghép song song sách giấy/PDF)
             </label>
             <select
+              id="settings-track"
               value={textbookTrack}
               onChange={(e) => setTextbookTrack(e.target.value as TextbookTrack)}
               className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
@@ -347,6 +379,30 @@ export default function SettingsPage() {
           {saved ? "Đã lưu cài đặt" : "Lưu thay đổi"}
         </button>
       </form>
+
+      {/* Accessibility: single-key shortcuts and listening speed (stored on this device) */}
+      <section aria-labelledby="settings-access" className="rounded-2xl bg-slate-900/70 border border-slate-800 p-6 space-y-4">
+        <h2 id="settings-access" className="font-bold text-white text-lg">Phím tắt &amp; âm thanh</h2>
+        <label className="flex items-start gap-3 text-sm text-slate-200">
+          <input
+            type="checkbox"
+            checked={shortcutsOn}
+            onChange={(e) => setShortcutsEnabled(e.target.checked)}
+            className="mt-1 h-4 w-4 accent-indigo-500"
+          />
+          <span>
+            Bật phím tắt một phím khi học thẻ (Space lật thẻ, 1–4 chấm điểm, ←/→ đổi thẻ)
+            <span className="block text-xs text-slate-400">
+              Tắt nếu bạn dùng trình đọc màn hình, nhập bằng giọng nói hoặc hay bấm nhầm phím.
+            </span>
+          </span>
+        </label>
+        <div className="flex flex-wrap items-center gap-3 text-sm text-slate-200">
+          <span>Tốc độ đọc mặc định của các nút nghe</span>
+          <AudioSpeedToggle />
+        </div>
+        <p className="text-xs text-slate-400">Hai lựa chọn này lưu trên thiết bị đang dùng.</p>
+      </section>
 
       {/* Study Reminders Card (Web Push + 180-Day Calendar ICS) */}
       <div className="rounded-2xl bg-slate-900/70 border border-indigo-500/30 p-6 space-y-5">
@@ -418,7 +474,7 @@ export default function SettingsPage() {
               </button>
             )}
           </div>
-          {notifMsg && <p className="text-xs text-sky-300">{notifMsg}</p>}
+          {notifMsg && <p role="status" className="text-xs text-sky-300">{notifMsg}</p>}
         </div>
 
         {/* Option 2: 180-Day Native Phone Calendar (.ics) */}
@@ -436,7 +492,7 @@ export default function SettingsPage() {
             onClick={() =>
               downloadStudyCalendarIcs({ reminderTime, startDate, targetLevel })
             }
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shrink-0 transition"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shrink-0 transition"
           >
             <CalendarPlus className="w-4 h-4" /> Tải lịch nhắc 180 ngày (.ics)
           </button>
@@ -511,31 +567,55 @@ export default function SettingsPage() {
                 </div>
               </div>
               <p className="text-xs text-slate-400">
-                Mọi từ vựng SRS, tiến độ 180 ngày, Streak, điểm thi thử và Sổ lỗi sai tự động đồng bộ giữa điện thoại & máy tính mỗi khi bạn đăng nhập cùng tài khoản này.
+                Mọi từ vựng SRS, tiến độ 180 ngày, chuỗi ngày học, điểm thi thử và Sổ lỗi sai tự động đồng bộ giữa điện thoại & máy tính mỗi khi bạn đăng nhập cùng tài khoản này.
               </p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <form
+              className="space-y-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleSupabaseLogin("signin");
+              }}
+            >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input
-                  type="email"
-                  placeholder="Email của bạn"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white"
-                />
-                <input
-                  type="password"
-                  placeholder="Mật khẩu"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white"
-                />
+                <div>
+                  <label htmlFor="login-email" className="block text-xs font-medium text-slate-300 mb-1.5">Email</label>
+                  <input
+                    id="login-email"
+                    type="email"
+                    name="email"
+                    required
+                    autoComplete="email"
+                    inputMode="email"
+                    placeholder="Email của bạn"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    aria-invalid={authError || undefined}
+                    aria-describedby={authMsg ? "login-message" : undefined}
+                    className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="login-password" className="block text-xs font-medium text-slate-300 mb-1.5">Mật khẩu</label>
+                  <input
+                    id="login-password"
+                    type="password"
+                    name="password"
+                    required
+                    autoComplete="current-password"
+                    placeholder="Mật khẩu"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    aria-invalid={authError || undefined}
+                    aria-describedby={authMsg ? "login-message" : undefined}
+                    className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white"
+                  />
+                </div>
               </div>
               <div className="flex gap-2">
                 <button
-                  type="button"
-                  onClick={() => handleSupabaseLogin("signin")}
+                  type="submit"
                   className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium"
                 >
                   Đăng nhập
@@ -548,8 +628,17 @@ export default function SettingsPage() {
                   Đăng ký mới
                 </button>
               </div>
-              {authMsg && <p className="text-xs text-sky-300">{authMsg}</p>}
-            </div>
+              {authMsg && (
+                <p
+                  id="login-message"
+                  role={authError ? "alert" : "status"}
+                  className={authError ? "text-sm text-rose-300 font-medium" : "text-sm text-emerald-300"}
+                >
+                  {authError ? "⚠ " : ""}
+                  {authMsg}
+                </p>
+              )}
+            </form>
           )
         ) : (
           <p className="text-xs text-slate-400 leading-relaxed">
@@ -597,7 +686,7 @@ export default function SettingsPage() {
             }}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-medium"
           >
-            <RotateCcw className="w-3.5 h-3.5" /> Reset tiến độ
+            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" /> Đặt lại tiến độ
           </button>
         </div>
         {backupMessage && <p role="status" className="w-full text-sm text-sky-200">{backupMessage}</p>}

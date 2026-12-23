@@ -7,10 +7,11 @@ import type {
   VocabItem,
   WritingPrompt,
 } from "@/types/curriculum";
-import { practiceScenario } from "./scenario-practice";
-import { GRAMMAR_BANK } from "./grammar-bank";
+import { practiceScenario, readingReview } from "./scenario-practice";
+import { GRAMMAR_SCHEDULE, getGrammarSeed } from "./grammar-bank";
 import { LESSON_SCENARIOS, type LessonScenario } from "./lesson-scenarios";
 import { VOCAB_BANK, type RawVocabSeed } from "./vocab-bank";
+import { DAY_WORDS, VOCAB_SWAPS } from "./vocab-days";
 import { TOPIK2_WRITING_PROMPTS } from "./writing-prompts";
 
 interface TopicVocabRule {
@@ -180,19 +181,6 @@ const SCENARIO_VOCAB_RULES: Record<string, TopicVocabRule> = {
 
 const dailyWritingPrompts = TOPIK2_WRITING_PROMPTS.filter(p=>p.questionNumber!==54);
 
-const GENERAL_SAFE_TOPICS = new Set([
-  "Tổng hợp",
-  "Khái niệm",
-  "Hành động",
-  "Động từ cơ bản",
-  "Tính từ",
-  "Tính từ cơ bản",
-  "Phó từ",
-  "Liên từ",
-  "Học thuật",
-  "Đời sống",
-]);
-
 function getPhase(dayNumber: number): 1 | 2 | 3 {
   if (dayNumber <= 60) return 1;
   if (dayNumber <= 120) return 2;
@@ -209,118 +197,72 @@ function rotateOptions(options: string[], seed: number): string[] {
   return [...options.slice(shift), ...options.slice(0, shift)];
 }
 
+interface DayWord { id: string; seed: RawVocabSeed }
+
 /**
- * Pre-allocates 16 topic-matched unique vocabulary words per day across all 60 days of a phase.
- * Guarantees Days 1-10 (and every cycle) strictly match the day's scenario theme (e.g. Day 8 Weather
- * gets 100% weather/season/nature vocabulary, Day 9 Hospital gets health/body vocabulary).
+ * The 16 cards of every day, read from the frozen snapshot in vocab-days.ts so card ids never move
+ * to another word when the vocabulary bank's text is edited. Swaps then move a card to a day whose
+ * topic it fits; the card keeps its id, word and meaning.
  */
-function allocatePhaseVocab(phase: 1 | 2 | 3): RawVocabSeed[][] {
-  const levelKey = phase === 1 ? "TOPIK_1" : phase === 2 ? "TOPIK_2" : "TOPIK_3";
-  const levelPool = VOCAB_BANK.filter((v) => v.level === levelKey);
-  const allByKorean = new Map(VOCAB_BANK.map((v) => [v.korean, v]));
-  const scenarios = LESSON_SCENARIOS[phase];
-  const usedInPhase = new Set<string>();
-  const result: RawVocabSeed[][] = [];
-
-  for (let d = 0; d < 60; d++) {
-    const scenario = scenarios[d % scenarios.length];
-    const rule = SCENARIO_VOCAB_RULES[scenario.id];
-    const scenarioKoBlob = [
-      ...scenario.readingSentences.map((s) => s.ko),
-      ...scenario.dialogue.map((l) => l.ko),
-      ...scenario.speakingSentences.map((s) => s.ko),
-    ].join(" ");
-
-    const picked: RawVocabSeed[] = [];
-    const pickedKeys = new Set<string>();
-
-    const tryAdd = (item: RawVocabSeed | undefined) => {
-      if (!item || pickedKeys.has(item.korean) || picked.length >= 16) return;
-      picked.push(item);
-      pickedKeys.add(item.korean);
-      usedInPhase.add(item.korean);
-    };
-
-    // Pass 1: Explicit priority words for this scenario (unused in this phase first)
-    if (rule) {
-      for (const ko of rule.koPriority) {
-        if (picked.length >= 16) break;
-        if (usedInPhase.has(ko)) continue;
-        const found = allByKorean.get(ko);
-        if (found) tryAdd(found);
-      }
-    }
-
-    // Pass 2: Unused words from this phase's level pool that strictly match the topic / regex / text
-    if (picked.length < 16) {
-      const scored: { item: RawVocabSeed; score: number }[] = [];
-      for (const item of levelPool) {
-        if (usedInPhase.has(item.korean) || pickedKeys.has(item.korean)) continue;
-        let score = 0;
-        if (rule) {
-          if (rule.topics.includes(item.topic)) score += 60;
-          if (rule.viPattern.test(item.vietnamese)) score += 50;
-        }
-        if (item.korean.length >= 2 && scenarioKoBlob.includes(item.korean)) {
-          score += 75;
-        }
-        if (score > 0) {
-          scored.push({ item, score });
-        }
-      }
-      scored.sort((a, b) => b.score - a.score);
-      for (const entry of scored) {
-        if (picked.length >= 16) break;
-        tryAdd(entry.item);
-      }
-    }
-
-    // Pass 3: If narrow topic still needs slots in later weeks (Days 11-60), pull general/neutral unused words
-    // (NEVER pulling unrelated concrete topics like body parts into Weather!)
-    if (picked.length < 16) {
-      for (const item of levelPool) {
-        if (picked.length >= 16) break;
-        if (usedInPhase.has(item.korean) || pickedKeys.has(item.korean)) continue;
-        if (GENERAL_SAFE_TOPICS.has(item.topic)) {
-          tryAdd(item);
-        }
-      }
-    }
-
-    // Pass 4: Any remaining unused words from this phase's level pool
-    if (picked.length < 16) {
-      for (const item of levelPool) {
-        if (picked.length >= 16) break;
-        if (usedInPhase.has(item.korean) || pickedKeys.has(item.korean)) continue;
-        tryAdd(item);
-      }
-    }
-
-    // Pass 5 (Safety net near Day 60 if levelPool < 960): fill with topic-matched words not yet in today's 16
-    if (picked.length < 16 && rule) {
-      for (const ko of rule.koPriority) {
-        if (picked.length >= 16) break;
-        const found = allByKorean.get(ko);
-        if (found && !pickedKeys.has(found.korean)) {
-          picked.push(found);
-          pickedKeys.add(found.korean);
-        }
-      }
-    }
-    if (picked.length < 16) {
-      for (const item of levelPool) {
-        if (picked.length >= 16) break;
-        if (!pickedKeys.has(item.korean)) {
-          picked.push(item);
-          pickedKeys.add(item.korean);
-        }
-      }
-    }
-
-    result.push(picked);
+function dayWords(): DayWord[][] {
+  const bank = new Map(VOCAB_BANK.map((v) => [v.korean + "|" + v.level, v]));
+  const days = DAY_WORDS.map((line, d) => line.split(" ").map((entry, k) => {
+    const [korean, level = String(getPhase(d + 1))] = entry.split(":");
+    return { id: `v-d${String(d + 1).padStart(3, "0")}-${k + 1}`, korean, seed: bank.get(korean + "|TOPIK_" + level) };
+  }));
+  const slot = new Map(days.flatMap((row, d) => row.map((w, k) => [w.id, [d, k]] as const)));
+  for (const pair of VOCAB_SWAPS) {
+    const [[a, wordA], [b, wordB]] = pair.map((card) => card.split(" "));
+    const at = slot.get(a);
+    const bt = slot.get(b);
+    // Skip a swap whose cards no longer hold the expected words rather than move the wrong card.
+    if (!at || !bt || days[at[0]][at[1]].korean !== wordA || days[bt[0]][bt[1]].korean !== wordB) continue;
+    [days[at[0]][at[1]], days[bt[0]][bt[1]]] = [days[bt[0]][bt[1]], days[at[0]][at[1]]];
+    slot.set(a, bt);
+    slot.set(b, at);
   }
+  // A word missing from the bank drops out without shifting any other card's id.
+  return days.map((row) => row.flatMap(({ id, seed }) => (seed ? [{ id, seed }] : [])));
+}
 
-  return result;
+// Words a teacher would count as part of a scenario's topic that its rule does not list.
+const TOPIC_EXTRAS: Record<string, string[]> = {
+  "p1-s1": ["고맙다", "반갑다", "실례", "여보세요", "오래간만", "오랜만", "인사", "죄송하다", "질문", "물어보다", "말", "우리나라", "외국인"],
+  "p1-s2": ["나이", "아들", "딸", "엄마", "아빠", "분", "자식", "부부", "남녀", "여동생", "남동생", "어린이", "어른", "아줌마", "아저씨", "가정", "식구", "친척"],
+  "p1-s3": ["글", "학년", "방학", "졸업", "남학생", "여학생", "교과서", "칠판", "대학교", "질문"],
+  "p1-s4": ["개월", "일월", "이월", "삼월", "사월", "오월", "유월", "칠월", "팔월", "구월", "시월", "십일월", "십이월", "날", "낮", "그날", "이날", "며칠", "언제", "올해", "내년", "작년", "지난달", "지난해", "일주일", "잠", "이제", "첫째", "둘째", "셋째", "여섯", "일곱", "여덟", "아홉", "스물", "서른", "마흔", "쉰", "예순", "일흔", "여든", "달", "날짜"],
+  "p1-s5": ["젓가락", "숟가락", "포도", "식탁", "맛없다", "냉면", "김밥", "주스"],
+  "p1-s6": ["색", "색깔", "흰색", "휴대폰", "안경", "열쇠", "귀걸이"],
+  "p1-s7": ["걸어가다", "다녀오다", "도착", "빨리", "운전", "자동차", "댁", "층", "냉장고"],
+  "p1-s8": ["계절", "스키", "장미", "잎", "새", "크리스마스", "한강", "등산"],
+  "p1-s9": ["고개", "다리", "팔", "손가락", "병", "환자", "힘들다", "눈물", "목욕", "세수", "간호사"],
+  "p1-s10": ["게임", "여행", "재미", "등산", "부르다", "축구", "수영", "소풍"],
+  "p2-s1": ["변하다", "변화", "달라지다", "서두르다", "연락처", "이따가", "지난번", "데이트"],
+  "p2-s2": ["관광객", "기차표", "매표소", "신혼여행", "여행사", "입장권", "풍경", "해외여행"],
+  "p2-s3": ["낮잠", "배탈", "버릇", "치료"],
+  "p2-s4": ["주문", "교환", "귀걸이"],
+  "p2-s5": ["교통비", "교통사고", "안내문", "주차", "지나가다", "지하도"],
+  "p2-s8": ["모임", "서류", "출근", "퇴근", "출퇴근", "예습하다", "과학"],
+  "p2-s9": ["가정", "이사", "꽃병", "전화기"],
+  "p2-s10": ["거절", "고민", "덕분", "섭섭하다", "자랑", "초대장", "축하", "칭찬", "성격"],
+  "p3-s1": ["늘리다", "줄어들다", "뚜렷하다"],
+  "p3-s2": ["비하다"],
+  "p3-s3": ["자연환경", "나빠지다"],
+  "p3-s4": ["요구"],
+  "p3-s5": ["등록금", "초보자", "읽히다"],
+  "p3-s6": ["성별", "풍습"],
+  "p3-s8": ["경쟁력", "요구"],
+  "p3-s9": ["적극적"],
+  "p3-s10": ["자동", "적용", "향상"],
+};
+
+/** A word is on topic when the scenario's rule or extras list it, or the day's passage or dialogue uses it. */
+function onTopic(raw: RawVocabSeed, scenario: LessonScenario): boolean {
+  const rule = SCENARIO_VOCAB_RULES[scenario.id];
+  if (rule.koPriority.includes(raw.korean) || rule.topics.includes(raw.topic)) return true;
+  if (TOPIC_EXTRAS[scenario.id]?.includes(raw.korean)) return true;
+  const text = [...scenario.readingSentences, ...scenario.dialogue].map((s) => s.ko).join(" ");
+  return raw.korean.length > 1 && text.includes(raw.korean);
 }
 
 // Start with a related recording when the lesson topic overlaps Seoul 1A.
@@ -345,7 +287,7 @@ const SEOUL_BY_SCENARIO: Record<string, number[]> = {
 
 function buildLesson(
   dayNumber: number,
-  dailyVocabSeeds: RawVocabSeed[]
+  dailyWords: DayWord[]
 ): DailyLesson {
   const phase = getPhase(dayNumber);
   const monthNumber = getMonth(dayNumber);
@@ -368,8 +310,8 @@ function buildLesson(
       ? `${Math.ceil(dayNumber / 7)}주차 복습 • ${scenario.topicKo}`
       : scenario.topicKo;
 
-  const vocab: VocabItem[] = dailyVocabSeeds.map((raw, idx) => ({
-    id: `v-d${String(dayNumber).padStart(3, "0")}-${idx + 1}`,
+  const vocab: VocabItem[] = dailyWords.map(({ id, seed: raw }) => ({
+    id,
     dayNumber,
     korean: raw.korean,
     pronunciation: raw.pronunciation,
@@ -379,23 +321,21 @@ function buildLesson(
     exampleKo: raw.exampleKo,
     exampleVi: raw.exampleVi,
     definitionVi: raw.definitionVi,
-    supplemental: !SCENARIO_VOCAB_RULES[scenario.id].koPriority.includes(raw.korean)
-      && !SCENARIO_VOCAB_RULES[scenario.id].topics.includes(raw.topic)
-      && !scenario.readingSentences.some(s => s.ko.includes(raw.korean) && raw.korean.length > 1),
+    supplemental: !onTopic(raw, scenario),
   }));
 
   // Assign IDs before grouping so existing FSRS schedules stay with the same words.
   vocab.sort((a,b) => Number(a.supplemental) - Number(b.supplemental));
 
-  // Select 2 grammar patterns for this day from the expanded 80-pattern bank
-  const levelKey = phase === 1 ? "TOPIK_1" : phase === 2 ? "TOPIK_2" : "TOPIK_3";
-  const grammarPool = GRAMMAR_BANK.filter((g) => g.level === levelKey);
+  // Select the next 2 grammar patterns from this phase's teaching order (cycling).
+  const grammarOrder = GRAMMAR_SCHEDULE[phase];
   const phaseDayOffset = (dayNumber - 1) % 60;
-  const gIdx = (phaseDayOffset * 2) % grammarPool.length;
-  const selectedGrammarSeeds = [
-    grammarPool[gIdx],
-    grammarPool[(gIdx + 1) % grammarPool.length],
-  ];
+  const selectedGrammarSeeds = [0, 1].map((k) => {
+    const id = grammarOrder[(phaseDayOffset * 2 + k) % grammarOrder.length];
+    const seed = getGrammarSeed(id);
+    if (!seed) throw new Error(`Unknown grammar id in GRAMMAR_SCHEDULE: ${id}`);
+    return seed;
+  });
   const grammar: GrammarItem[] = selectedGrammarSeeds.map((g, idx) => ({
     ...g,
     baseId: g.id,
@@ -408,7 +348,9 @@ function buildLesson(
   const readingPassageKo = readingSentences.map((s) => s.ko).join(" ");
   const readingTranslationVi = readingSentences.map((s) => s.vi).join(" ");
 
-  const readingQuestions: QuestionItem[] = scenario.readingQuestions.map((q, idx) => ({
+  // A reused passage keeps its text and gets a new task set built from it and today's words.
+  const review = readingReview(scenarioPool[(dayNumber - 1) % scenarioPool.length], dayNumber, vocab);
+  const readingQuestions: QuestionItem[] = (review?.questions ?? scenario.readingQuestions).map((q, idx) => ({
     id: `rq-d${dayNumber}-${idx + 1}`,
     contextKo: readingPassageKo,
     dayNumber,
@@ -539,6 +481,7 @@ function buildLesson(
       translationVi: readingTranslationVi,
       sentences: readingSentences,
       questions: readingQuestions,
+      ...(review && { reviewOfDay: review.firstDay }),
     },
     listening: {
       seoulTrack: relatedTracks ? relatedTracks[cycle % relatedTracks.length] : 2 + (dayNumber - 1) % 88,
@@ -559,13 +502,8 @@ let cachedLessons: DailyLesson[] | null = null;
 
 export function getAllLessons(): DailyLesson[] {
   if (!cachedLessons) {
-    const p1Vocab = allocatePhaseVocab(1);
-    const p2Vocab = allocatePhaseVocab(2);
-    const p3Vocab = allocatePhaseVocab(3);
-    const allSeeds = [...p1Vocab, ...p2Vocab, ...p3Vocab];
-    cachedLessons = Array.from({ length: 180 }, (_, idx) =>
-      buildLesson(idx + 1, allSeeds[idx])
-    );
+    const words = dayWords();
+    cachedLessons = Array.from({ length: 180 }, (_, idx) => buildLesson(idx + 1, words[idx]));
   }
   return cachedLessons;
 }

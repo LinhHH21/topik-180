@@ -127,7 +127,7 @@ export function VirtualKoreanKeyboard({
               const colorCls =
                 k.kind === "consonant"
                   ? "bg-indigo-950/50 border-indigo-500/30 hover:bg-indigo-600 hover:border-indigo-400 text-indigo-100"
-                  : "bg-emerald-950/50 border-emerald-500/30 hover:bg-emerald-600 hover:border-emerald-400 text-emerald-100";
+                  : "bg-emerald-950/50 border-emerald-500/30 hover:bg-emerald-700 hover:border-emerald-400 text-emerald-100";
               return (
                 <button
                   key={k.qwerty}
@@ -135,7 +135,7 @@ export function VirtualKoreanKeyboard({
                   onClick={() => handlePress(k)}
                   className={`flex-1 max-w-[46px] min-w-[28px] py-1.5 px-1 rounded-lg border flex flex-col items-center justify-center transition active:scale-95 ${colorCls}`}
                 >
-                  <span className="korean-text text-sm sm:text-base font-bold leading-none">
+                  <span lang="ko" className="korean-text text-sm sm:text-base font-bold leading-none">
                     {displayChar}
                   </span>
                   <span className="text-[9px] opacity-60 mt-0.5 leading-none">

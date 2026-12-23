@@ -23,3 +23,7 @@ data/audio_cache/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Local build cache and source textbooks (not served by the app)
+*.tsbuildinfo
+/*.pdf

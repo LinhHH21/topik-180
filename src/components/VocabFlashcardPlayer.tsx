@@ -26,6 +26,8 @@ import { playKoreanAudio, prefetchKoreanAudio, stopKoreanAudio } from "@/lib/aud
 import { romanizeHangul, romanizeVocab } from "@/lib/romanize";
 import { previewIntervals, type ReviewRating } from "@/lib/srs/fsrs-engine";
 import { useStore } from "@/lib/store";
+import { isInteractiveTarget, isTextEntryTarget, useShortcutsEnabled } from "@/lib/shortcuts";
+import { AudioSpeedToggle } from "./AudioSpeedToggle";
 
 interface Props {
   items: VocabItem[];
@@ -53,6 +55,23 @@ const ROMAJA_MODES: { value: RomanizationMode; label: string }[] = [
   { value: "back", label: "Mặt sau" },
   { value: "both", label: "2 mặt" },
 ];
+
+const POS_VI: Record<string, string> = {
+  noun: "danh từ",
+  verb: "động từ",
+  adj: "tính từ",
+  adjective: "tính từ",
+  adv: "trạng từ",
+  adverb: "trạng từ",
+  phrase: "cụm từ",
+  expression: "biểu hiện",
+  particle: "tiểu từ",
+  pronoun: "đại từ",
+  number: "số từ",
+  counter: "từ chỉ đơn vị",
+  interjection: "thán từ",
+  custom: "từ tự thêm",
+};
 
 function deterministicShuffle<T>(arr: T[], seed: number): T[] {
   const copy = [...arr];
@@ -272,11 +291,15 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
     setIndex(safeIndex + 1);
   }, [activeItems.length, safeIndex]);
 
+  const shortcutsOn = useShortcutsEnabled();
   useEffect(() => {
-    if (mode !== "flashcard") return;
+    if (mode !== "flashcard" || !shortcutsOn) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (done || !current || document.querySelector("dialog[open]")) return;
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      // Typing always wins; Space on a focused button/link activates that control instead.
+      if (isTextEntryTarget(e.target)) return;
+      if (e.code === "Space" && isInteractiveTarget(e.target)) return;
       if (e.key === "ArrowLeft") {
         e.preventDefault();
         handlePrevCard();
@@ -295,7 +318,28 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [current, done, flipped, handleGrade, handleNextCard, handlePrevCard, mode]);
+  }, [current, done, flipped, handleGrade, handleNextCard, handlePrevCard, mode, shortcutsOn]);
+
+  // Swipe left/right on the card to move between cards. Mostly-vertical or short moves are ignored
+  // so the page still scrolls normally.
+  const swipeRef = useRef<{ x: number; y: number } | null>(null);
+  const swipedAtRef = useRef(0);
+  const onCardTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    swipeRef.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+  };
+  const onCardTouchEnd = (e: React.TouchEvent) => {
+    const start = swipeRef.current;
+    swipeRef.current = null;
+    const t = e.changedTouches[0];
+    if (!start || !t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    swipedAtRef.current = Date.now();
+    if (dx < 0) handleNextCard();
+    else handlePrevCard();
+  };
 
   const handleSelectQuizOption = (option: string) => {
     if (!quizCurrent || quizSelected !== null) return;
@@ -397,6 +441,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
+            aria-pressed={mode === "flashcard"}
             onClick={() => {
               stopKoreanAudio();
               setMode("flashcard");
@@ -411,6 +456,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
           </button>
           <button
             type="button"
+            aria-pressed={mode === "audio_quiz"}
             onClick={() => {
               stopKoreanAudio();
               setMode("audio_quiz");
@@ -424,7 +470,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
             }}
             className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
               mode === "audio_quiz"
-                ? "bg-sky-600 text-white"
+                ? "bg-sky-700 text-white"
                 : "bg-slate-950/70 text-slate-300 hover:text-white hover:bg-slate-800"
             }`}
           >
@@ -433,6 +479,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
           {activeItems.length >= 3 && (
             <button
               type="button"
+              aria-pressed={mode === "matching"}
               onClick={() => {
                 stopKoreanAudio();
                 setMode("matching");
@@ -440,7 +487,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
               }}
               className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
                 mode === "matching"
-                  ? "bg-emerald-600 text-white"
+                  ? "bg-emerald-700 text-white"
                   : "bg-slate-950/70 text-slate-300 hover:text-white hover:bg-slate-800"
               }`}
             >
@@ -449,6 +496,10 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
           )}
         </div>
 
+        <div className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+          <span aria-hidden="true">Tốc độ đọc:</span>
+          <AudioSpeedToggle />
+        </div>
         {mode === "flashcard" && (
           <div className="inline-flex items-center gap-1 rounded-xl bg-slate-950/80 border border-slate-800 p-1 text-[11px]">
             <span className="px-2 text-slate-400">Romaja:</span>
@@ -456,6 +507,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
               <button
                 key={m.value}
                 type="button"
+                aria-pressed={romanizationMode === m.value}
                 onClick={() => updateSettings({ romanizationMode: m.value })}
                 className={`px-2 py-1 rounded-lg font-medium transition ${
                   romanizationMode === m.value
@@ -480,6 +532,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
           <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-slate-950 border border-slate-800 p-1 text-[11px]">
             <button
               type="button"
+              aria-pressed={chunkMode === "part1"}
               onClick={() => switchChunk("part1")}
               className={`px-2.5 py-1 rounded-lg font-semibold transition inline-flex items-center gap-1 ${
                 chunkMode === "part1"
@@ -492,6 +545,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
             </button>
             <button
               type="button"
+              aria-pressed={chunkMode === "part2"}
               onClick={() => switchChunk("part2")}
               className={`px-2.5 py-1 rounded-lg font-semibold transition inline-flex items-center gap-1 ${
                 chunkMode === "part2"
@@ -504,10 +558,11 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
             </button>
             <button
               type="button"
+              aria-pressed={chunkMode === "all"}
               onClick={() => switchChunk("all")}
               className={`px-2.5 py-1 rounded-lg font-semibold transition ${
                 chunkMode === "all"
-                  ? "bg-sky-600 text-white"
+                  ? "bg-sky-700 text-white"
                   : "text-slate-400 hover:text-white"
               }`}
             >
@@ -544,7 +599,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                       switchChunk(pending < splitPoint ? "part1" : "part2");
                       setIndex(pending < splitPoint ? pending : pending - splitPoint);
                     }}
-                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm text-white font-bold"
+                    className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-sm text-white font-bold"
                   >
                     Tiếp tục Hiệp {completedChunks.part1 ? 2 : 1} ({items.length - reviewed.size} từ còn lại) →
                   </button>
@@ -569,7 +624,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                     setQuizDone(false);
                     if (activeItems[0]) playKoreanAudio(activeItems[0].korean, { rate: quizRate });
                   }}
-                  className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-sm text-white font-semibold inline-flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-sm text-white font-semibold inline-flex items-center gap-1.5"
                 >
                   <Headphones className="w-4 h-4" /> Test Phản xạ Tai ngay
                 </button>
@@ -607,19 +662,29 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                 role="button"
                 aria-label={flipped ? "Xem lại mặt trước" : "Xem nghĩa của " + current.korean}
                 tabIndex={0}
-                onClick={() => setFlipped((f) => !f)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") setFlipped((f) => !f);
+                onClick={() => {
+                  // A swipe ends with a synthetic click on some browsers; don't flip after one.
+                  if (Date.now() - swipedAtRef.current < 400) return;
+                  setFlipped((f) => !f);
                 }}
-                className="min-h-[195px] sm:min-h-[290px] rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 hover:border-indigo-500/40 p-3 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer transition shadow-xl"
+                onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget) return;
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setFlipped((f) => !f);
+                  }
+                }}
+                onTouchStart={onCardTouchStart}
+                onTouchEnd={onCardTouchEnd}
+                className="touch-pan-y min-h-[195px] sm:min-h-[290px] rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 hover:border-indigo-500/40 p-3 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer transition shadow-xl"
               >
                 <div className="flex items-center gap-2 mb-3">
                   <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-                    {current.level.replace("_", " ")} • {current.pos}{current.supplemental ? " · Từ bổ trợ" : ""}
+                    {current.level.replace("_", " ")} • {POS_VI[current.pos] ?? current.pos}{current.supplemental ? " · Từ bổ trợ" : ""}
                   </span>
                 </div>
 
-                <div className="korean-text text-4xl sm:text-5xl font-black text-white tracking-tight">
+                <div lang="ko" className="korean-text text-4xl sm:text-5xl font-black text-white tracking-tight">
                   {current.korean}
                 </div>
 
@@ -678,8 +743,8 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                           onClick={() => playKoreanAudio(syl.char, { rate: 0.8 })}
                           className="flex-1 min-w-[100px] rounded-lg bg-slate-950/90 hover:bg-slate-800 border border-slate-800 p-2 text-center transition"
                         >
-                          <div className="korean-text text-xl font-black text-white">{syl.char}</div>
-                          <div className="mt-1 flex items-center justify-center gap-1 text-xs font-bold korean-text">
+                          <div lang="ko" className="korean-text text-xl font-black text-white">{syl.char}</div>
+                          <div lang="ko" className="mt-1 flex items-center justify-center gap-1 text-xs font-bold korean-text">
                             <span className="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-200">
                               {syl.initial}
                             </span>
@@ -704,9 +769,17 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                 )}
 
                 {!flipped ? (
-                  <div className="mt-3 sm:mt-8 flex items-center gap-1.5 text-xs text-slate-500">
-                    <RotateCw className="w-3.5 h-3.5" /> Chạm thẻ hoặc nhấn{" "}
-                    <kbd className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">Space</kbd> để xem nghĩa
+                  <div className="mt-3 sm:mt-8 flex items-center gap-1.5 text-xs text-slate-400">
+                    <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
+                    {shortcutsOn ? (
+                      <span className="kbd-hint">
+                        Bấm thẻ hoặc nhấn{" "}
+                        <kbd className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">Space</kbd> để xem nghĩa
+                      </span>
+                    ) : (
+                      <span className="kbd-hint">Bấm thẻ để xem nghĩa</span>
+                    )}
+                    <span className="touch-hint">Chạm thẻ để xem nghĩa · vuốt ngang để đổi thẻ</span>
                   </div>
                 ) : (
                   <div className="mt-6 pt-6 border-t border-slate-800 w-full max-w-lg space-y-3">
@@ -714,7 +787,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                     <div className="text-xs space-y-1.5">
                       <div className={pronInfo?.hasChange ? "text-amber-300" : "text-slate-300"}>
                         Cách đọc thực tế:{" "}
-                        <span className="korean-text font-bold text-sm">
+                        <span lang="ko" className="korean-text font-bold text-sm">
                           [{pronInfo?.cleanPhonetic ?? current.pronunciation}]
                         </span>
                         {!pronInfo?.hasChange && (
@@ -745,7 +818,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                     </div>
                     <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5 text-left space-y-1">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="korean-text text-sm text-sky-200 font-medium">{current.exampleKo}</p>
+                        <p lang="ko" className="korean-text text-sm text-sky-200 font-medium">{current.exampleKo}</p>
                         <button
                           type="button"
                           onClick={(e) => {
@@ -775,13 +848,13 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                   onClick={handlePrevCard}
                   disabled={safeIndex <= 0}
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 hover:border-indigo-400/60 text-xs sm:text-sm font-semibold text-slate-200 disabled:opacity-35 disabled:cursor-not-allowed transition"
-                  aria-label="Thẻ trước (Phím mũi tên trái)"
+                  aria-label={shortcutsOn ? "Thẻ trước (Phím mũi tên trái)" : "Thẻ trước"}
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>Thẻ trước</span>
-                  <kbd className="hidden sm:inline-block ml-1 px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-400 border border-slate-700">
+                  {shortcutsOn && <kbd className="kbd-hint hidden sm:inline-block ml-1 px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-400 border border-slate-700">
                     ←
-                  </kbd>
+                  </kbd>}
                 </button>
 
                 <button
@@ -791,9 +864,9 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                 >
                   <RotateCw className="w-3.5 h-3.5 text-sky-400" />
                   <span>{flipped ? "Úp thẻ" : "Lật thẻ"}</span>
-                  <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-400 border border-slate-700">
+                  {shortcutsOn && <kbd className="kbd-hint hidden sm:inline-block px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-400 border border-slate-700">
                     Space
-                  </kbd>
+                  </kbd>}
                 </button>
 
                 <button
@@ -801,11 +874,11 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                   onClick={handleNextCard}
                   disabled={safeIndex + 1 >= activeItems.length}
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 hover:border-indigo-400/60 text-xs sm:text-sm font-semibold text-slate-200 disabled:opacity-35 disabled:cursor-not-allowed transition"
-                  aria-label="Thẻ sau (Phím mũi tên phải)"
+                  aria-label={shortcutsOn ? "Thẻ sau (Phím mũi tên phải)" : "Thẻ sau"}
                 >
-                  <kbd className="hidden sm:inline-block mr-1 px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-400 border border-slate-700">
+                  {shortcutsOn && <kbd className="kbd-hint hidden sm:inline-block mr-1 px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-400 border border-slate-700">
                     →
-                  </kbd>
+                  </kbd>}
                   <span>Thẻ sau</span>
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -822,7 +895,8 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                       className={`rounded-xl border px-3 py-3 text-center transition ${btn.cls}`}
                     >
                       <div className="text-sm font-bold">
-                        {btn.label} <span className="text-xs opacity-70">({btn.keyHint})</span>
+                        {btn.label}{" "}
+                        {shortcutsOn && <span className="kbd-hint text-xs opacity-70">({btn.keyHint})</span>}
                       </div>
                       <div className="text-[11px] opacity-80 mt-0.5">{intervals[btn.rating]}</div>
                     </button>
@@ -858,7 +932,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                     setQuizDone(false);
                     if (activeItems[0]) playKoreanAudio(activeItems[0].korean, { rate: quizRate });
                   }}
-                  className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold"
                 >
                   Chơi lại lượt này
                 </button>
@@ -869,7 +943,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                       setMode("matching");
                       resetMatching();
                     }}
-                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
+                    className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold"
                   >
                     Chuyển sang Ghép cặp 30s →
                   </button>
@@ -888,10 +962,11 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                     <button
                       key={r}
                       type="button"
+                      aria-pressed={quizRate === r}
                       onClick={() => setQuizRate(r)}
                       className={`px-2 py-0.5 rounded-md text-[11px] font-medium ${
                         quizRate === r
-                          ? "bg-sky-600 text-white"
+                          ? "bg-sky-700 text-white"
                           : "bg-slate-800 text-slate-400 hover:text-white"
                       }`}
                     >
@@ -920,7 +995,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
 
                 {quizSelected !== null && (
                   <div className="pt-2 space-y-1">
-                    <div className="korean-text text-2xl font-extrabold text-white">
+                    <div lang="ko" className="korean-text text-2xl font-extrabold text-white">
                       {quizCurrent.korean}{" "}
                       <span className="text-sm font-semibold text-emerald-300">
                         [{quizPronInfo?.cleanPhonetic ?? quizCurrent.pronunciation}]
@@ -930,7 +1005,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                       /{romanizeVocab(quizCurrent.korean, quizCurrent.pronunciation)}/
                     </div>
                     <div className="text-xs text-slate-300 pt-1">
-                      <span className="korean-text text-sky-200">{quizCurrent.exampleKo}</span> —{" "}
+                      <span lang="ko" className="korean-text text-sky-200">{quizCurrent.exampleKo}</span> —{" "}
                       {quizCurrent.exampleVi || (quizCurrent.definitionVi && "Giải thích nghĩa · " + quizCurrent.definitionVi)}
                     </div>
                   </div>
@@ -950,7 +1025,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                     } else if (chosen) {
                       cls = "bg-rose-500/15 border-rose-400 text-rose-200";
                     } else {
-                      cls = "bg-slate-950/40 border-slate-800/50 text-slate-500";
+                      cls = "bg-slate-950/40 border-slate-800/50 text-slate-400";
                     }
                   }
                   return (
@@ -958,15 +1033,20 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                       key={opt}
                       type="button"
                       disabled={quizSelected !== null}
+                      aria-pressed={chosen}
                       onClick={() => handleSelectQuizOption(opt)}
                       className={`rounded-xl border px-4 py-3.5 text-left text-sm font-medium transition flex items-center justify-between gap-2 ${cls}`}
                     >
                       <span>{opt}</span>
-                      {quizSelected !== null && isCorrect && (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                      )}
-                      {quizSelected !== null && chosen && !isCorrect && (
-                        <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                      {quizSelected !== null && (isCorrect || chosen) && (
+                        <span className="inline-flex items-center gap-1 shrink-0 text-xs font-semibold">
+                          {isCorrect ? (
+                            <><CheckCircle2 className="w-4 h-4 text-emerald-400" aria-hidden="true" /> Đáp án đúng</>
+                          ) : (
+                            <><XCircle className="w-4 h-4 text-rose-400" aria-hidden="true" /> Bạn chọn</>
+                          )}
+                          {isCorrect && chosen && " · Bạn chọn"}
+                        </span>
                       )}
                     </button>
                   );
@@ -978,7 +1058,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                   <button
                     type="button"
                     onClick={handleNextQuiz}
-                    className="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition"
+                    className="px-5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition"
                   >
                     {quizIdx + 1 >= activeItems.length ? "Xem tổng kết →" : "Từ tiếp theo →"}
                   </button>
@@ -1031,7 +1111,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
               <button
                 type="button"
                 onClick={resetMatching}
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
+                className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold"
               >
                 Chơi ván mới
               </button>
@@ -1064,7 +1144,7 @@ export function VocabFlashcardPlayer({ items, lessonDay, title }: Props) {
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="korean-text text-base font-bold">{item.korean}</span>
+                        <span lang="ko" className="korean-text text-base font-bold">{item.korean}</span>
                         <Volume2 className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                       </div>
                     </button>

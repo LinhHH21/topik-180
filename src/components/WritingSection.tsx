@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useRef } from "react";
+import { useId, useMemo, useState, useRef } from "react";
 import { CheckCircle2, Keyboard, Loader2, Sparkles, Volume2 } from "lucide-react";
 import type { WritingGradeResult, WritingPrompt } from "@/types/curriculum";
 import { playKoreanAudio } from "@/lib/audio";
@@ -17,6 +17,7 @@ interface Props {
 export function WritingSection({ prompt, onComplete }: Props) {
   const { saveWritingSubmission } = useStore();
   const [text, updateText] = useState("");
+  const answerId = useId();
   const revision = useRef(0);
   function setText(value: React.SetStateAction<string>) {
     revision.current++;
@@ -104,7 +105,7 @@ export function WritingSection({ prompt, onComplete }: Props) {
 
         {/* Context passage for Q51 / Q52 */}
         {prompt.contextKo && (
-          <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-4 korean-text text-sm sm:text-base text-slate-100 whitespace-pre-line">
+          <div lang="ko" className="rounded-xl bg-slate-950/80 border border-slate-800 p-4 korean-text text-sm sm:text-base text-slate-100 whitespace-pre-line">
             {prompt.contextKo}
           </div>
         )}
@@ -117,7 +118,7 @@ export function WritingSection({ prompt, onComplete }: Props) {
             </div>
             <ul className="space-y-1.5 text-xs sm:text-sm text-slate-200 list-disc pl-5">
               {prompt.chartSummary.map((line, i) => (
-                <li key={i} className="korean-text">
+                <li lang="ko" key={i} className="korean-text">
                   {line}
                 </li>
               ))}
@@ -133,7 +134,7 @@ export function WritingSection({ prompt, onComplete }: Props) {
             </div>
             <div className="flex flex-wrap gap-2">
               {shuffledTokens.map((tok, idx) => (
-                <button
+                <button lang="ko"
                   key={`${tok}-${idx}`}
                   type="button"
                   onClick={() =>
@@ -161,7 +162,7 @@ export function WritingSection({ prompt, onComplete }: Props) {
         {/* Writing textarea */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-400">Bài viết của bạn (Tiếng Hàn):</span>
+            <label htmlFor={answerId} className="text-slate-300">Bài viết của bạn (Tiếng Hàn):</label>
             <span
               className={`font-semibold ${
                 isEssay
@@ -175,6 +176,8 @@ export function WritingSection({ prompt, onComplete }: Props) {
             </span>
           </div>
           <textarea
+            id={answerId}
+            lang="ko"
             rows={isEssay ? 7 : 3}
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -234,7 +237,7 @@ export function WritingSection({ prompt, onComplete }: Props) {
                 <Volume2 className="w-3.5 h-3.5" /> Nghe
               </button>
             </div>
-            <p className="korean-text text-sm text-emerald-100">{prompt.referenceKo}</p>
+            <p lang="ko" className="korean-text text-sm text-emerald-100">{prompt.referenceKo}</p>
           </div>
         )}
       </div>
@@ -269,8 +272,8 @@ export function WritingSection({ prompt, onComplete }: Props) {
                   key={idx}
                   className="rounded-xl bg-slate-950/80 border border-slate-800 p-3 text-xs space-y-1"
                 >
-                  <div className="text-rose-300 line-through korean-text">{c.original}</div>
-                  <div className="text-emerald-300 font-semibold korean-text">
+                  <div lang="ko" className="text-rose-300 line-through korean-text">{c.original}</div>
+                  <div lang="ko" className="text-emerald-300 font-semibold korean-text">
                     → {c.corrected}
                   </div>
                   <div className="text-slate-400">{c.reasonVi}</div>
@@ -283,7 +286,7 @@ export function WritingSection({ prompt, onComplete }: Props) {
             <div className="text-xs font-bold text-indigo-300">
               Bài tham khảo
             </div>
-            <p className="korean-text text-sm text-white">{result.improvedVersionKo}</p>
+            <p lang="ko" className="korean-text text-sm text-white">{result.improvedVersionKo}</p>
           </div>
         </div>
       )}

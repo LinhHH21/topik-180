@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { scenes } from "@/lib/conversation";
+import { guardApiRequest, readJsonBody } from "@/lib/server/request-guard";
 
 const requestSchema = z.object({
   scene: z
@@ -15,7 +16,17 @@ const requestSchema = z.object({
 const replySchema = z.object({ ko: z.string().min(1).max(500), vi: z.string().min(1).max(500) });
 
 export async function POST(req: Request) {
-  const parsed = requestSchema.safeParse(await req.json().catch(() => null));
+  const blocked = guardApiRequest(req, {
+    name: "conversation",
+    windows: [
+      { limit: 20, windowMs: 60_000 },
+      { limit: 200, windowMs: 3_600_000 },
+    ],
+  });
+  if (blocked) return blocked;
+  const raw = await readJsonBody(req, 32 * 1024);
+  if (!raw.ok) return raw.response;
+  const parsed = requestSchema.safeParse(raw.data);
   if (!parsed.success) return Response.json({ error: "Lượt thoại không hợp lệ" }, { status: 400 });
   const { scene, turns } = parsed.data;
   const key = process.env.GEMINI_API_KEY;

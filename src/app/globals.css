@@ -16,6 +16,33 @@
   body {
     @apply bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200;
   }
+
+  /* iOS zooms into any field under 16px on focus; keep text fields at 16px on phones. */
+  @media (max-width: 639px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Keyboard hints only make sense with a fine pointer; touch hints only with a coarse one. */
+@media (pointer: coarse) {
+  .kbd-hint {
+    display: none !important;
+  }
+}
+@media not all and (pointer: coarse) {
+  .touch-hint {
+    display: none !important;
+  }
 }
 
 /* Sleek modern dark custom scrollbars (Chrome / Edge / Safari / Arc) */

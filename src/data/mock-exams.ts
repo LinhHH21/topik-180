@@ -118,9 +118,9 @@ const shortPapers: MockExam[] = [
         questionType: "mcq",
         prompt: "Chọn từ có nghĩa GẦN NHẤT với phần gạch chân: '한국 생활에 많이 [익숙해졌어요].'",
         contextKo: "처음에는 한국 생활이 낯설었지만 이제는 많이 익숙해졌어요.",
-        options: ["편해졌어요", "어려워졌어요", "복잡해졌어요", "멀어졌어요"],
-        answer: "편해졌어요",
-        explanationVi: "'익숙해지다' (trở nên quen thuộc) tương đồng với '편해지다' (trở nên thoải mái, dễ chịu).",
+        options: ["적응했어요", "어려워졌어요", "복잡해졌어요", "멀어졌어요"],
+        answer: "적응했어요",
+        explanationVi: "'한국 생활에 익숙해지다' (đã quen với cuộc sống ở Hàn) gần nghĩa nhất với '한국 생활에 적응하다' (đã thích nghi). '편해지다' chỉ là cảm giác thoải mái, không phải 'quen'.",
         points: 20,
       },
       {
@@ -184,8 +184,9 @@ const shortPapers: MockExam[] = [
     unlockDay: 1,
     totalScore: 200,
     passThresholds: [
-      { label: "TOPIK Cấp 3", minScore: 120 },
-      { label: "TOPIK Cấp 4", minScore: 150 },
+      // Listening + reading only (200 points): official 120/150 of 300 includes writing.
+      { label: "TOPIK Cấp 3", minScore: 80 },
+      { label: "TOPIK Cấp 4", minScore: 100 },
     ],
     questions: [
       // Listening (4 × 25 = 100)
@@ -647,8 +648,8 @@ const shortPapers: MockExam[] = [
     unlockDay: 1,
     totalScore: 200,
     passThresholds: [
-      { label: "TOPIK 3", minScore: 120 },
-      { label: "TOPIK 4", minScore: 150 },
+      { label: "TOPIK 3", minScore: 80 },
+      { label: "TOPIK 4", minScore: 100 },
     ],
     questions: [
       {
@@ -731,16 +732,16 @@ const shortPapers: MockExam[] = [
         examId: "topik-2-mock-2",
         skill: "reading",
         questionType: "mcq",
-        prompt: "Chọn cấu trúc CÓ NGHĨA GẦN NHẤT với phần gạch chân: '실력이 늘기 마련이다' (Dạng câu 3–4 TOPIK II).",
-        contextKo: "매일 30분씩 소리 내어 연습하면 외국어 실력이 늘기 마련이다.",
+        prompt: "Chọn cấu trúc CÓ NGHĨA GẦN NHẤT với phần gạch chân: '쏟아지는 바람에' (Dạng câu 3–4 TOPIK II).",
+        contextKo: "갑자기 비가 쏟아지는 바람에 야외 공연이 취소되었다.",
         options: [
-          "늘게 되어 있다",
-          "늘 뻔했다",
-          "늘지 않도록 한다",
-          "늘기 전에 멈춘다",
+          "쏟아지는 탓에",
+          "쏟아지는 대신에",
+          "쏟아지더라도",
+          "쏟아지는 김에",
         ],
-        answer: "늘게 되어 있다",
-        explanationVi: "'-기 마련이다' (ắt hẳn sẽ) đồng nghĩa trực tiếp với '-게 되어 있다' (tất yếu sẽ thành như vậy).",
+        answer: "쏟아지는 탓에",
+        explanationVi: "'-는 바람에' và '-는 탓에' đều nêu nguyên nhân dẫn đến kết quả không mong muốn (mưa đổ xuống nên buổi diễn ngoài trời bị hủy).",
         points: 25,
       },
       {
@@ -793,8 +794,8 @@ const shortPapers: MockExam[] = [
     unlockDay: 1,
     totalScore: 200,
     passThresholds: [
-      { label: "TOPIK 3", minScore: 120 },
-      { label: "TOPIK 4", minScore: 150 },
+      { label: "TOPIK 3", minScore: 80 },
+      { label: "TOPIK 4", minScore: 100 },
     ],
     questions: [
       {

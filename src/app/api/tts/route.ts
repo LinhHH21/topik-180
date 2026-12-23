@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { guardApiRequest } from "@/lib/server/request-guard";
 
 // Run closest to Vietnam & Korea (Singapore / Hong Kong / Seoul) instead of US East
 export const preferredRegion = ["sin1", "hkg1", "icn1"];
@@ -7,6 +8,7 @@ const MAX_TEXT_LENGTH = 650;
 const CHUNK_LIMIT = 170;
 const UPSTREAM_TIMEOUT_MS = 4500;
 const MAX_MEM_CACHE = 300;
+const ALLOWED_LANGS = new Set(["ko", "vi"]);
 
 const memCache = new Map<string, Uint8Array>();
 
@@ -134,12 +136,32 @@ function buildAudioResponse(data: Uint8Array, rangeHeader: string | null): NextR
 }
 
 export async function GET(req: Request) {
+  // <audio> and the prefetcher send Sec-Fetch-Site: same-origin; opening the URL directly sends "none".
+  const blocked = guardApiRequest(req, {
+    name: "tts",
+    allowDirect: true,
+    windows: [
+      { limit: 120, windowMs: 60_000 },
+      { limit: 1500, windowMs: 3_600_000 },
+    ],
+  });
+  if (blocked) return blocked;
+
   const { searchParams } = new URL(req.url);
   const rawText = (searchParams.get("text") ?? "").trim();
-  const lang = (searchParams.get("lang") ?? "ko").slice(0, 5);
+  const lang = searchParams.get("lang") ?? "ko";
 
   if (!rawText) {
-    return NextResponse.json({ error: "Missing text parameter" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Missing text parameter" },
+      { status: 400, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+  if (!ALLOWED_LANGS.has(lang)) {
+    return NextResponse.json(
+      { error: "Ngôn ngữ đọc không được hỗ trợ (chỉ ko hoặc vi)." },
+      { status: 400, headers: { "Cache-Control": "no-store" } }
+    );
   }
 
   const text = rawText.slice(0, MAX_TEXT_LENGTH);

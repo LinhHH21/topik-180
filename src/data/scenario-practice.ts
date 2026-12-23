@@ -1,5 +1,6 @@
 import { READING_REVIEW_QUESTIONS } from "./reading-review-questions";
 import { weatherPractice } from "./weather-practice";
+import { newReadingPassage } from "./reading-passages";
 import { LESSON_SCENARIOS, type LessonScenario, type ScenarioQuestion } from "./lesson-scenarios";
 
 // Each row follows the corresponding scenario. Five return visits introduce
@@ -152,17 +153,19 @@ export function practiceScenario(base: LessonScenario, day: number): LessonScena
 interface ReviewWord { korean: string; vietnamese: string }
 
 /**
- * Days 11–60 of each phase reuse one of the phase's ten passages. Returns the day the passage was
- * first taught and the tasks for this visit, or null on a first visit and on weather days, which
- * have their own passages. Each visit gets an authored detail question, one task generated from
- * the passage (a cloze on one of today's words, the sentence that follows, or the sentence that
- * is not in the passage) and one of the passage's own two questions.
+ * Days 11–60 of each phase come back to one of the phase's ten scenarios. Rounds 2 and 4 read a
+ * new passage (reading-passages.ts); the other rounds reuse the scenario's first passage. Returns
+ * the day that passage was first taught and the tasks for this visit, or null on a first visit,
+ * on days with a new passage and on weather days, which have their own passages. Each visit gets
+ * an authored detail question, one task generated from the passage (a cloze on one of today's
+ * words, the sentence that follows, or the sentence that is not in the passage) and one of the
+ * passage's own two questions.
  */
 export function readingReview(
   base: LessonScenario, day: number, vocab: ReviewWord[],
 ): { firstDay: number; questions: ScenarioQuestion[] } | null {
   const round = Math.floor(((day - 1) % 60) / 10);
-  if (!round || base.id === "p1-s8") return null;
+  if (!round || base.id === "p1-s8" || newReadingPassage(base.id, day)) return null;
   const sentences = base.readingSentences;
   const n = sentences.length;
 
@@ -207,9 +210,10 @@ export function readingReview(
       explanationVi: "Câu này thuộc bài “" + other.topicKo + "” (" + foreign.vi + "). Ba câu còn lại đều có trong đoạn đọc hôm nay.",
     };
   };
-  // Rounds 1 and 4 try a cloze first; the fallbacks keep every visit's task different.
+  // Return visits are rounds 1, 3 and 5 (rounds 2 and 4 read new passages): a cloze, the next
+  // sentence and the absent sentence. The other entries only apply to a scenario without new passages.
   const generated = [
-    () => cloze() ?? absent(), () => next(1), absent, () => cloze() ?? next(3), absent,
+    () => cloze() ?? absent(), () => next(1), () => next(1), () => cloze() ?? next(3), absent,
   ][round - 1]();
   const [prompt, answer, ...rest] = (READING_REVIEW_QUESTIONS[base.id]?.[round - 1] ?? "").split("|");
   const detail: ScenarioQuestion[] = prompt

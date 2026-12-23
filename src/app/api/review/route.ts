@@ -1,4 +1,4 @@
-import { getAllLessons, getLessonByDay } from "@/data/curriculum";
+import { getLessonByDay, getVocabIndex } from "@/data/curriculum";
 import type { VocabItem } from "@/types/curriculum";
 import { GRAMMAR_BANK } from "@/data/grammar-bank";
 import { z } from "zod";
@@ -22,6 +22,7 @@ export async function POST(request: Request) {
       examples: seed.examples.map(({ ko, vi, highlight }) => ({ ko, vi, highlight })), drills: seed.drills.slice(0, 1) });
   }
   if ("day" in input.data) return Response.json(getLessonByDay(input.data.day).vocab);
-  const words = index ??= new Map(getAllLessons().flatMap(l => l.vocab.map(v => [v.id, v] as const)));
+  // Includes retired cards: a learner may still hold a schedule on an id no day teaches any more.
+  const words = index ??= getVocabIndex();
   return Response.json(input.data.ids.map(id => words.get(id)).filter(Boolean));
 }

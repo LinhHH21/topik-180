@@ -8,10 +8,11 @@ import type {
   WritingPrompt,
 } from "@/types/curriculum";
 import { practiceScenario, readingReview } from "./scenario-practice";
+import { newReadingPassage } from "./reading-passages";
 import { GRAMMAR_SCHEDULE, getGrammarSeed } from "./grammar-bank";
 import { LESSON_SCENARIOS, type LessonScenario } from "./lesson-scenarios";
 import { VOCAB_BANK, type RawVocabSeed } from "./vocab-bank";
-import { DAY_WORDS, VOCAB_SWAPS } from "./vocab-days";
+import { DAY_WORDS, NEW_DAY_WORDS, VOCAB_RETIRED, VOCAB_SWAPS } from "./vocab-days";
 import { TOPIK2_WRITING_PROMPTS } from "./writing-prompts";
 
 interface TopicVocabRule {
@@ -200,15 +201,17 @@ function rotateOptions(options: string[], seed: number): string[] {
 interface DayWord { id: string; seed: RawVocabSeed }
 
 /**
- * The 16 cards of every day, read from the frozen snapshot in vocab-days.ts so card ids never move
+ * The cards of every day, read from the frozen snapshot in vocab-days.ts so card ids never move
  * to another word when the vocabulary bank's text is edited. Swaps then move a card to a day whose
- * topic it fits; the card keeps its id, word and meaning.
+ * topic it fits (the card keeps its id, word and meaning); retired cards leave the day lists and
+ * new topical words join their day under new ids (v-dDDD-17 …), so an old id is never reused.
  */
 function dayWords(): DayWord[][] {
   const bank = new Map(VOCAB_BANK.map((v) => [v.korean + "|" + v.level, v]));
+  const cardId = (day: number, k: number) => `v-d${String(day).padStart(3, "0")}-${k}`;
   const days = DAY_WORDS.map((line, d) => line.split(" ").map((entry, k) => {
     const [korean, level = String(getPhase(d + 1))] = entry.split(":");
-    return { id: `v-d${String(d + 1).padStart(3, "0")}-${k + 1}`, korean, seed: bank.get(korean + "|TOPIK_" + level) };
+    return { id: cardId(d + 1, k + 1), korean, seed: bank.get(korean + "|TOPIK_" + level) };
   }));
   const slot = new Map(days.flatMap((row, d) => row.map((w, k) => [w.id, [d, k]] as const)));
   for (const pair of VOCAB_SWAPS) {
@@ -221,39 +224,64 @@ function dayWords(): DayWord[][] {
     slot.set(a, bt);
     slot.set(b, at);
   }
+  const retired = new Set(VOCAB_RETIRED.map((card) => card.split(" ")[0]));
+  const lists = days.map((row) => row.filter(({ id }) => !retired.has(id)));
+  for (const [day, line] of Object.entries(NEW_DAY_WORDS)) {
+    line.split(" ").forEach((entry, k) => {
+      const [korean, level = String(getPhase(Number(day)))] = entry.split(":");
+      lists[Number(day) - 1].push({ id: cardId(Number(day), 17 + k), korean, seed: bank.get(korean + "|TOPIK_" + level) });
+    });
+  }
   // A word missing from the bank drops out without shifting any other card's id.
-  return days.map((row) => row.flatMap(({ id, seed }) => (seed ? [{ id, seed }] : [])));
+  return lists.map((row) => row.flatMap(({ id, seed }) => (seed ? [{ id, seed }] : [])));
+}
+
+/** The words of retired cards. They are on no day list, but a learner may still hold their schedule. */
+function retiredWords(): DayWord[] {
+  const bank = new Map(VOCAB_BANK.map((v) => [v.korean + "|" + v.level, v]));
+  const original = new Map<string, RawVocabSeed | undefined>(DAY_WORDS.flatMap((line, d) => line.split(" ").map((entry, k) => {
+    const [korean, level = String(getPhase(d + 1))] = entry.split(":");
+    return [`v-d${String(d + 1).padStart(3, "0")}-${k + 1}`, bank.get(korean + "|TOPIK_" + level)] as [string, RawVocabSeed | undefined];
+  })));
+  return VOCAB_RETIRED.flatMap((card) => {
+    const id = card.split(" ")[0];
+    const seed = original.get(id);
+    return seed ? [{ id, seed }] : [];
+  });
 }
 
 // Words a teacher would count as part of a scenario's topic that its rule does not list.
 const TOPIC_EXTRAS: Record<string, string[]> = {
-  "p1-s1": ["고맙다", "반갑다", "실례", "여보세요", "오래간만", "오랜만", "인사", "죄송하다", "질문", "물어보다", "말", "우리나라", "외국인"],
+  "p1-s1": ["고맙다", "반갑다", "실례", "여보세요", "오래간만", "오랜만", "인사", "죄송하다", "질문", "물어보다", "말", "우리나라", "외국인", "누구", "무엇", "어느", "너", "번호", "주소", "여러분", "이분", "그분", "러시아", "프랑스", "영국", "독일", "미국", "일본", "중국", "캐나다"],
   "p1-s2": ["나이", "아들", "딸", "엄마", "아빠", "분", "자식", "부부", "남녀", "여동생", "남동생", "어린이", "어른", "아줌마", "아저씨", "가정", "식구", "친척"],
-  "p1-s3": ["글", "학년", "방학", "졸업", "남학생", "여학생", "교과서", "칠판", "대학교", "질문"],
-  "p1-s4": ["개월", "일월", "이월", "삼월", "사월", "오월", "유월", "칠월", "팔월", "구월", "시월", "십일월", "십이월", "날", "낮", "그날", "이날", "며칠", "언제", "올해", "내년", "작년", "지난달", "지난해", "일주일", "잠", "이제", "첫째", "둘째", "셋째", "여섯", "일곱", "여덟", "아홉", "스물", "서른", "마흔", "쉰", "예순", "일흔", "여든", "달", "날짜"],
-  "p1-s5": ["젓가락", "숟가락", "포도", "식탁", "맛없다", "냉면", "김밥", "주스"],
+  "p1-s3": ["글", "학년", "방학", "졸업", "남학생", "여학생", "교과서", "칠판", "대학교", "질문", "외국어"],
+  "p1-s4": ["개월", "일월", "이월", "삼월", "사월", "오월", "유월", "칠월", "팔월", "구월", "시월", "십일월", "십이월", "날", "낮", "그날", "이날", "며칠", "언제", "올해", "내년", "작년", "지난달", "지난해", "일주일", "잠", "이제", "첫째", "둘째", "셋째", "여섯", "일곱", "여덟", "아홉", "스물", "서른", "마흔", "쉰", "예순", "일흔", "여든", "달", "날짜", "십", "이십", "삼십", "오십", "육십", "팔십", "아흔", "사", "삼", "칠", "육", "월", "지난주", "차례", "다섯째", "넷째"],
+  "p1-s5": ["젓가락", "숟가락", "포도", "식탁", "맛없다", "냉면", "김밥", "주스", "메뉴", "닭", "돼지", "잔"],
   "p1-s6": ["색", "색깔", "흰색", "휴대폰", "안경", "열쇠", "귀걸이"],
-  "p1-s7": ["걸어가다", "다녀오다", "도착", "빨리", "운전", "자동차", "댁", "층", "냉장고"],
+  "p1-s7": ["걸어가다", "다녀오다", "도착", "빨리", "운전", "자동차", "댁", "층", "냉장고", "동쪽", "서쪽", "남쪽", "북쪽", "위", "아래", "옆", "앞", "뒤", "밑", "쪽", "가운데", "그쪽", "이쪽", "저쪽", "곳", "이곳", "그곳", "저곳", "저기"],
   "p1-s8": ["계절", "스키", "장미", "잎", "새", "크리스마스", "한강", "등산"],
-  "p1-s9": ["고개", "다리", "팔", "손가락", "병", "환자", "힘들다", "눈물", "목욕", "세수", "간호사"],
-  "p1-s10": ["게임", "여행", "재미", "등산", "부르다", "축구", "수영", "소풍"],
-  "p2-s1": ["변하다", "변화", "달라지다", "서두르다", "연락처", "이따가", "지난번", "데이트"],
-  "p2-s2": ["관광객", "기차표", "매표소", "신혼여행", "여행사", "입장권", "풍경", "해외여행"],
-  "p2-s3": ["낮잠", "배탈", "버릇", "치료"],
-  "p2-s4": ["주문", "교환", "귀걸이"],
-  "p2-s5": ["교통비", "교통사고", "안내문", "주차", "지나가다", "지하도"],
-  "p2-s8": ["모임", "서류", "출근", "퇴근", "출퇴근", "예습하다", "과학"],
-  "p2-s9": ["가정", "이사", "꽃병", "전화기"],
-  "p2-s10": ["거절", "고민", "덕분", "섭섭하다", "자랑", "초대장", "축하", "칭찬", "성격"],
-  "p3-s1": ["늘리다", "줄어들다", "뚜렷하다"],
-  "p3-s2": ["비하다"],
-  "p3-s3": ["자연환경", "나빠지다"],
-  "p3-s4": ["요구"],
-  "p3-s5": ["등록금", "초보자", "읽히다"],
-  "p3-s6": ["성별", "풍습"],
-  "p3-s8": ["경쟁력", "요구"],
-  "p3-s9": ["적극적"],
-  "p3-s10": ["자동", "적용", "향상"],
+  "p1-s9": ["고개", "다리", "팔", "손가락", "병", "환자", "힘들다", "눈물", "목욕", "세수", "간호사", "키", "샤워", "고프다"],
+  "p1-s10": ["게임", "여행", "재미", "등산", "부르다", "축구", "수영", "소풍", "스포츠", "야구", "구경", "추다", "춤추다", "피아노", "태권도", "운동장"],
+  "p2-s1": ["변하다", "변화", "달라지다", "서두르다", "연락처", "이따가", "지난번", "데이트", "아직", "항상", "드디어", "결국", "평소", "오랫동안", "점점", "시작하다", "끝나다", "계속하다", "멈추다", "저번", "모레", "그저께", "어젯밤", "다음날", "점심때", "평일", "연말", "새해", "첫날", "매달", "매년", "해마다", "이틀", "나흘", "열흘", "새벽"],
+  "p2-s2": ["관광객", "기차표", "매표소", "신혼여행", "여행사", "입장권", "풍경", "해외여행", "여행지", "기차역", "시골", "스키장", "동물원", "해외", "짐", "출입국", "국제", "광주", "남산", "대구", "대전", "동대문", "울산", "말레이시아", "몽골", "인도네시아", "태국", "사계절", "정거장", "출입"],
+  "p2-s3": ["낮잠", "배탈", "버릇", "치료", "내과", "치과", "소화제", "정형외과", "주사", "입원", "두통", "퇴원", "감기약", "수술", "몸살", "날씬하다", "다이어트", "다치다", "상처", "낫다", "약하다", "입술", "피", "땀", "무릎", "양치질", "모기", "늙다", "궁금하다"],
+  "p2-s4": ["주문", "교환", "귀걸이", "자판기", "자동판매기", "우표", "디자인", "켤레", "벌", "유행", "노랗다", "까맣다", "갈색", "분홍색", "보라색", "회색", "파랗다", "하얗다", "빨갛다", "푸르다", "주황색", "녹색", "하늘색", "까만색", "검정", "체크무늬", "얇다", "두껍다", "굵다", "억", "백만", "십만"],
+  "p2-s5": ["교통비", "교통사고", "안내문", "주차", "지나가다", "지하도", "갈아타다", "기차역", "정거장", "위치", "킬로미터", "순서", "들르다", "돌다", "가까이", "앞쪽", "뒤쪽", "안쪽", "바깥쪽", "아래쪽", "위쪽", "출입", "국제", "찾아가다", "올라오다", "찾아오다", "기차"],
+  "p2-s8": ["모임", "서류", "출근", "퇴근", "출퇴근", "예습하다", "과학", "직장", "공무원", "학기", "후배", "기말시험", "농업", "주부", "전문가", "인정받다"],
+  "p2-s9": ["가정", "이사", "꽃병", "전화기", "레스토랑", "중국집", "일식집", "노래방", "체육관", "휴게실", "헬스클럽", "테니스장", "자동판매기", "신분증", "식구", "집안", "시설", "이웃", "청소", "정리"],
+  "p2-s10": ["거절", "고민", "덕분", "섭섭하다", "자랑", "초대장", "축하", "칭찬", "성격", "아버님", "어머님", "저희", "연세", "성함", "생신", "주무시다", "모시다", "형님", "글쎄", "글쎄요", "궁금하다", "지루하다", "심심하다", "인정받다", "수고", "따로", "기쁨", "희망", "잘못하다", "실수"],
+  "p3-s1": ["늘리다", "줄어들다", "뚜렷하다", "퍼센트", "그램", "밀리미터", "평균", "다수", "인원", "년도", "금년", "수년", "높아지다", "많아지다", "적어지다", "커지다", "넓어지다", "대다수", "양", "대표적"],
+  "p3-s2": ["비하다", "부동산", "공급", "선진국", "신용", "산업", "공업", "제품", "고급", "효과", "차이", "아울러", "더구나", "아무튼", "하여튼", "한편", "그래도", "또한", "및", "제작", "규모"],
+  "p3-s3": ["자연환경", "나빠지다", "공기", "그늘", "낙엽", "바닷물", "빗물", "나뭇잎", "나뭇가지", "개구리", "곰", "나비", "꽃잎", "소나무", "줄기", "겨울철", "여름철", "뒷산", "개나리", "오리", "원숭이", "벌레", "비닐", "플라스틱", "수돗물", "쥐"],
+  "p3-s4": ["요구", "개선", "임시", "정식", "단체", "기관", "집단", "입장", "행위", "각국", "합치다", "제한", "제약"],
+  "p3-s5": ["등록금", "초보자", "읽히다", "번역", "해석", "증거", "창조", "발견", "지식", "관점", "형식", "구성", "보고서", "기록", "아무튼", "하여튼", "한편", "아울러", "더구나", "그래도", "또한", "및"],
+  "p3-s6": ["성별", "풍습", "전통적", "한국적", "절", "스님", "부처", "목사", "씨름", "대한민국", "국기", "명절", "시부모", "시아버지", "사촌", "장남", "막내", "외할머니", "며느리", "사위", "장가", "이혼", "신혼부부", "외삼촌", "남매", "손자", "아시아", "동양", "동창"],
+  "p3-s8": ["경쟁력", "요구", "프로", "자격", "농사", "농촌", "신용", "규모", "산업", "공업", "등록", "명함", "일정", "스케줄", "보고서", "출신", "부동산", "공급"],
+  "p3-s9": ["적극적", "정신적", "증세", "암", "체중", "아픔", "병들다", "임신", "앓다", "비타민", "마사지", "몸살", "부작용", "상하다", "기대", "지혜", "감각", "추억", "시선", "기운", "수술"],
+  "p3-s10": ["자동", "적용", "향상", "파일", "홈페이지", "채널", "녹음", "버튼", "테이프", "복사", "렌즈", "번역", "보도", "기록", "시리즈", "제작", "작용"],
+  "p2-s6": ["우표", "봉투", "억", "백만", "십만", "킬로그램", "킬로미터", "국적", "성함", "신분증", "짐"],
+  "p2-s7": ["설날", "추석", "명절", "윷놀이", "태극기", "무궁화", "바이올린", "기타", "악기", "앨범", "올림픽", "서양", "드라마", "스타", "독서", "불교", "종교", "민족", "현대", "시대"],
+  "p3-s7": ["아시아", "아프리카", "유럽", "산업", "사건", "상황", "상태", "현실", "구조", "인류", "건설", "피해", "퍼센트", "한편", "아울러", "더구나", "그래도", "또한", "및", "환경", "도시", "대도시"],
 };
 
 /** A word is on topic when the scenario's rule or extras list it, or the day's passage or dialogue uses it. */
@@ -344,13 +372,15 @@ function buildLesson(
   }));
 
   // Authentic story-driven Reading passage & comprehension questions
-  const readingSentences = scenario.readingSentences;
+  // Days 21–30 and 41–50 of a phase read a second/third passage on the scenario's topic.
+  const fresh = newReadingPassage(scenario.id, dayNumber);
+  const readingSentences = fresh?.sentences ?? scenario.readingSentences;
   const readingPassageKo = readingSentences.map((s) => s.ko).join(" ");
   const readingTranslationVi = readingSentences.map((s) => s.vi).join(" ");
 
   // A reused passage keeps its text and gets a new task set built from it and today's words.
   const review = readingReview(scenarioPool[(dayNumber - 1) % scenarioPool.length], dayNumber, vocab);
-  const readingQuestions: QuestionItem[] = (review?.questions ?? scenario.readingQuestions).map((q, idx) => ({
+  const readingQuestions: QuestionItem[] = (review?.questions ?? fresh?.questions ?? scenario.readingQuestions).map((q, idx) => ({
     id: `rq-d${dayNumber}-${idx + 1}`,
     contextKo: readingPassageKo,
     dayNumber,
@@ -476,7 +506,7 @@ function buildLesson(
     vocab,
     grammar,
     reading: {
-      titleKo: scenario.topicKo,
+      titleKo: fresh?.titleKo ?? scenario.topicKo,
       passageKo: readingPassageKo,
       translationVi: readingTranslationVi,
       sentences: readingSentences,
@@ -513,6 +543,28 @@ export function getLessonByDay(dayNumber: number): DailyLesson {
   return getAllLessons()[safeDay - 1];
 }
 
+/**
+ * Retired cards as vocabulary items, for look-ups only (review queue, reading look-up, dictionary).
+ * They are on no day list, but a learner may still hold a schedule on their id.
+ */
+export function getRetiredVocab(): VocabItem[] {
+  cachedRetired ??= retiredWords().map(({ id, seed: raw }) => ({
+    id,
+    dayNumber: Number(id.slice(3, 6)),
+    korean: raw.korean,
+    pronunciation: raw.pronunciation,
+    vietnamese: raw.vietnamese,
+    pos: raw.pos,
+    level: raw.level,
+    exampleKo: raw.exampleKo,
+    exampleVi: raw.exampleVi,
+    definitionVi: raw.definitionVi,
+    supplemental: true,
+  }));
+  return cachedRetired;
+}
+let cachedRetired: VocabItem[] | undefined;
+
 export function getAllVocabLookup(): Map<string, VocabItem> {
   const map = new Map<string, VocabItem>();
   for (const lesson of getAllLessons()) {
@@ -522,7 +574,17 @@ export function getAllVocabLookup(): Map<string, VocabItem> {
       }
     }
   }
+  // Words taken off the day lists stay tappable in reading passages and findable in the dictionary.
+  for (const v of getRetiredVocab()) if (!map.has(v.korean)) map.set(v.korean, v);
   return map;
+}
+
+/** Every card id a learner can hold: the cards on the day lists plus the retired ones. */
+export function getVocabIndex(): Map<string, VocabItem> {
+  const index = new Map<string, VocabItem>();
+  for (const lesson of getAllLessons()) for (const v of lesson.vocab) index.set(v.id, v);
+  for (const v of getRetiredVocab()) index.set(v.id, v);
+  return index;
 }
 
 export function getVocabById(vocabId: string): VocabItem | undefined {
@@ -530,7 +592,7 @@ export function getVocabById(vocabId: string): VocabItem | undefined {
     const found = lesson.vocab.find((v) => v.id === vocabId);
     if (found) return found;
   }
-  return undefined;
+  return getRetiredVocab().find((v) => v.id === vocabId);
 }
 
 export function getWeeklyReviewQuestions(reviewDay: number): QuestionItem[] {

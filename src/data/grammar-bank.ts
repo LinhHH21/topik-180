@@ -1255,10 +1255,15 @@ export const GRAMMAR_SCHEDULE: Readonly<Record<1 | 2 | 3, readonly string[]>> = 
     "g-t2-27", "g-t2-28", // 74 -기 쉽다 · -다 보면
     "g-t2-32",            // 75 -던
   ],
+  // 37 patterns over 120 slots (60 days × 2): each is taught 3–4 times. Simpler patterns come first;
+  // g-t3-37…40 (formal / abstract) come last in the first cycle.
   3: [
-    "g-t3-01", "g-t3-02", "g-t3-03", "g-t3-04", "g-t3-05", "g-t3-06",
-    "g-t3-07", "g-t3-08", "g-t3-09", "g-t3-10", "g-t3-11", "g-t3-12",
-    "g-t3-13", "g-t3-14", "g-t3-15", "g-t3-16", "g-t3-17", "g-t3-18",
-    "g-t3-19", "g-t3-20", "g-t3-23", "g-t3-24", "g-t3-26",
+    "g-t3-01", "g-t3-02", "g-t3-27", "g-t3-28", "g-t3-03", "g-t3-04",
+    "g-t3-05", "g-t3-06", "g-t3-29", "g-t3-30", "g-t3-07", "g-t3-08",
+    "g-t3-09", "g-t3-10", "g-t3-31", "g-t3-32", "g-t3-11", "g-t3-12",
+    "g-t3-13", "g-t3-14", "g-t3-33", "g-t3-34", "g-t3-15", "g-t3-16",
+    "g-t3-17", "g-t3-18", "g-t3-35", "g-t3-36", "g-t3-19", "g-t3-20",
+    "g-t3-23", "g-t3-24", "g-t3-26", "g-t3-37", "g-t3-38", "g-t3-39",
+    "g-t3-40",
   ],
 };

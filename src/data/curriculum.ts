@@ -506,7 +506,7 @@ function buildLesson(
     vocab,
     grammar,
     reading: {
-      titleKo: fresh?.titleKo ?? scenario.topicKo,
+      titleKo: fresh?.titleKo ?? scenario.readingTitleKo ?? scenario.topicKo,
       passageKo: readingPassageKo,
       translationVi: readingTranslationVi,
       sentences: readingSentences,

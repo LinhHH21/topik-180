@@ -116,9 +116,7 @@ for (const d of core) {
   const r = d.reading;
   const day = d.dayNumber;
   const fresh = !byText.has(r.passageKo);
-  // Weather days (weather-practice.ts) have their own short passages; report, do not fail.
-  const weather = r.titleKo.startsWith("날씨와 계절");
-  const note = (msg) => (weather ? warnings.push(`day ${day} (weather): ${msg}`) : err(day, msg));
+  const note = (msg) => err(day, msg);
   if (!r.titleKo?.trim()) err(day, "empty title");
   if (r.sentences.map((s) => s.ko).join(" ") !== r.passageKo) err(day, "sentences do not join into passageKo");
   if (r.sentences.map((s) => s.vi).join(" ") !== r.translationVi) err(day, "translation does not match sentences");

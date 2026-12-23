@@ -14,6 +14,8 @@ export interface LessonScenario {
   topicKo: string;
   topicVi: string;
   summaryVi: string;
+  /** Title of the reading passage when it differs from the topic (weather return visits). */
+  readingTitleKo?: string;
   readingSentences: { ko: string; vi: string }[];
   readingQuestions: ScenarioQuestion[];
   dialogue: DialogueLine[];

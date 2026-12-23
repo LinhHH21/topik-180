@@ -29,6 +29,9 @@ import { VirtualKoreanKeyboard } from "@/components/VirtualKoreanKeyboard";
 import { SeoulListening } from "@/components/SeoulListening";
 
 import { useComprehension } from "./use-comprehension";
+import { checkDictation, dictationMistake } from "@/lib/dictation";
+import { answersMatch } from "@/lib/srs/answer";
+import { useStore } from "@/lib/store";
 
 interface Props {
   dayNumber: number;
@@ -108,6 +111,28 @@ function HighlightKeywords({ text, keywords }: { text: string; keywords: string[
   );
 }
 
+function DictationNotes({ ko, given }: { ko: string; given: string }) {
+  const wrong = checkDictation(ko, given).filter((word) => !word.ok);
+  return (
+    <div className="space-y-1 text-sm text-amber-100">
+      <p className="font-semibold">Từ nghe sai (đã lưu vào Sổ lỗi sai):</p>
+      <ul className="space-y-1">
+        {wrong.map((word, i) => (
+          <li key={i}>
+            <strong lang="ko" className="korean-text">{word.word}</strong>
+            {word.phonetic && (
+              <>
+                {" "}đọc là <span lang="ko" className="korean-text">[{word.phonetic}]</span> · {word.rules.join(", ")}
+                {word.wroteSound && ". Bạn đã viết theo âm nghe được, hãy viết theo chính tả."}
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function ListeningSection({
   dayNumber,
   seoulTrack,
@@ -121,6 +146,9 @@ export function ListeningSection({
   lastScore,
   onComplete,
 }: Props) {
+  const { addMistakes } = useStore();
+  // Checking the same text twice is not a second mistake.
+  const savedDictation = useRef<Record<number, string>>({});
   const [beginnerMode, setBeginnerMode] = useState(phase === 1);
   const [rate, setRate] = useState(phase === 1 ? 0.75 : 0.85);
   const [guidedStep, setGuidedStep] = useState<1 | 2 | 3 | 4>(phase === 1 ? 2 : 1);
@@ -865,7 +893,13 @@ export function ListeningSection({
                   type="button"
                   onClick={() => {
                     setCheckedDictation((prev) => ({ ...prev, [idx]: true }));
-                    if (gradeDictationInput(item.ko, val).score >= 70) onComplete?.();
+                    const { score, mode } = gradeDictationInput(item.ko, val);
+                    if (score >= 70) onComplete?.();
+                    const mistake = mode === "romaja" && score >= 70 ? null : dictationMistake(item, val);
+                    if (mistake && savedDictation.current[idx] !== val) {
+                      savedDictation.current[idx] = val;
+                      addMistakes([mistake]);
+                    }
                   }}
                   disabled={!val.trim()}
                   className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold disabled:opacity-40"
@@ -894,6 +928,9 @@ export function ListeningSection({
                   <div className="text-slate-400 italic">
                     Romaja chuẩn: {grade.targetRomaja}
                   </div>
+                  {grade.mode === "hangul" && !answersMatch(val, item.ko) && (
+                    <DictationNotes ko={item.ko} given={val} />
+                  )}
                 </div>
               )}
             </div>

@@ -41,7 +41,7 @@ pnpm test:e2e
 
 Playwright starts a local server on port 35180. Tests use isolated browser profiles and block external HTTPS requests and TTS. The offline test allows the service worker and verifies audio range requests, playback and flashcard progress after disconnecting. They cover local progress, resuming flashcards, daily quizzes, weekly reviews, Vietnam calendar boundaries, recommendations, timed exams, backups and narrow layouts.
 
-The Study E2E workflow runs on pull requests and pushes to `main`. Chromium runs the full suite. Firefox and WebKit also check for uncaught errors and horizontal overflow at 320 px. To reproduce these checks locally, install the two browsers with `pnpm exec playwright install firefox webkit`, then run `pnpm exec playwright test e2e/regression.spec.ts --grep "mobile hydration" --browser=firefox` after building. Repeat with `--browser=webkit` in place of `--browser=firefox`. Failed runs retain traces for five days. Direct pushes can trigger Vercel independently of this workflow.
+The Study E2E GitHub Actions workflow (`.github/workflows/e2e.yml`) is disabled in the repository settings, so nothing runs automatically on pull requests or pushes. Run the suite locally before merging: Chromium runs the full suite, while Firefox and WebKit also check for uncaught errors and horizontal overflow at 320 px. Install the two extra browsers with `pnpm exec playwright install firefox webkit`, then run `pnpm exec playwright test e2e/regression.spec.ts --grep "mobile hydration" --browser=firefox` after building. Repeat with `--browser=webkit` in place of `--browser=firefox`. To turn the workflow back on, run `gh workflow enable "Study E2E"`. Pushes to `main` still deploy through Vercel.
 
 ### Long practice papers
 

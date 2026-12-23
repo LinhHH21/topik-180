@@ -12,6 +12,7 @@ import { studyStreaks } from "@/lib/study-plan";
 import { migrateSrsAliases } from "@/lib/srs/aliases";
 
 export const STORAGE_KEY = "topik180_state_v1";
+export const MAX_READING_SPEEDS = 200;
 
 export function createInitialState(): LocalStoreState {
   return {
@@ -159,6 +160,8 @@ export function discardBefore(state: Partial<LocalStoreState>, cutoff: number): 
     deletedVocab: pickEntries(state.deletedVocab, (at) => after(at)),
     positions: pickEntries(state.positions, (position) => after(position.updatedAt)),
     textbookParts: pickEntries(state.textbookParts, (part) => after(part.updatedAt)),
+    speaking: pickEntries(state.speaking, (record) => after(record.updatedAt)),
+    readingSpeed: (state.readingSpeed ?? []).filter((entry) => after(entry.at)),
     seoulCorrect: [],
   };
 }
@@ -271,7 +274,19 @@ export function mergeStates(localInput: LocalStoreState, remoteInput: Partial<Lo
     if (!textbookParts[key] || value.updatedAt > textbookParts[key].updatedAt) textbookParts[key] = value;
   }
 
+  const speaking = { ...local.speaking };
+  for (const [key, value] of Object.entries(remote.speaking ?? {})) {
+    if (!speaking[key] || value.updatedAt > speaking[key].updatedAt) speaking[key] = value;
+  }
+  const readingSpeed = Array.from(
+    new Map([...(remote.readingSpeed ?? []), ...(local.readingSpeed ?? [])].map((entry) => [entry.at, entry])).values()
+  )
+    .sort((a, b) => a.at - b.at)
+    .slice(-MAX_READING_SPEEDS);
+
   return {
+    speaking,
+    readingSpeed,
     positions,
     textbookParts,
     seoulCorrect: Array.from(new Set([...(local.seoulCorrect ?? []), ...(remote.seoulCorrect ?? [])])),

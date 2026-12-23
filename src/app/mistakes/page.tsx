@@ -4,9 +4,11 @@ import { Suspense, useState } from "react";
 import { AlertTriangle, CheckCircle2, RotateCcw, Volume2, XCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useStore } from "@/lib/store";
-import type { SkillType } from "@/types/curriculum";
+import type { QuestionItem, SkillType } from "@/types/curriculum";
 import { playKoreanAudio } from "@/lib/audio";
 import { koLang } from "@/lib/lang";
+import { answersMatch } from "@/lib/srs/answer";
+import { markSyllables } from "@/lib/typed-answer";
 
 const SKILL_FILTERS: { id: "all" | SkillType; label: string }[] = [
   { id: "all", label: "Tất cả" },
@@ -14,10 +16,46 @@ const SKILL_FILTERS: { id: "all" | SkillType; label: string }[] = [
   { id: "grammar", label: "Ngữ pháp" },
   { id: "listening", label: "Nghe" },
   { id: "reading", label: "Đọc" },
+  { id: "writing", label: "Viết" },
 ];
+
+const SKILL_LABEL: Record<string, string> = Object.fromEntries(SKILL_FILTERS.map((f) => [f.id, f.label]));
 
 export default function MistakesPage() {
   return <Suspense><MistakeList /></Suspense>;
+}
+
+/** Typed answers ignore spacing and punctuation; a chosen option must be the exact one. */
+function isRight(question: QuestionItem, given: string) {
+  return question.options?.length ? given === question.answer : answersMatch(given, question.answer);
+}
+
+function TypedAnswer({ onSubmit }: { onSubmit: (text: string) => void }) {
+  const [text, setText] = useState("");
+  return (
+    <form
+      className="flex flex-col sm:flex-row gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (text.trim()) onSubmit(text.trim());
+      }}
+    >
+      <input
+        lang="ko"
+        aria-label="Gõ câu trả lời bằng tiếng Hàn"
+        placeholder="Gõ tiếng Hàn…"
+        autoComplete="off"
+        spellCheck={false}
+        maxLength={300}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        className="korean-text flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-base text-white focus:outline-none focus:border-indigo-400"
+      />
+      <button disabled={!text.trim()} className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white text-sm font-semibold">
+        Kiểm tra
+      </button>
+    </form>
+  );
 }
 
 function MistakeList() {
@@ -37,10 +75,10 @@ function MistakeList() {
   unresolved.sort((a, b) => b.wrongCount - a.wrongCount);
   const resolvedCount = Object.values(state.mistakes).filter((m) => m.resolved).length;
 
-  const handlePracticeAnswer = (qId: string, opt: string, correctAnswer: string) => {
-    if (picked[qId]) return;
-    setPicked((prev) => ({ ...prev, [qId]: opt }));
-    resolveMistakeAnswer(qId, opt === correctAnswer);
+  const handlePracticeAnswer = (q: QuestionItem, opt: string) => {
+    if (picked[q.id]) return;
+    setPicked((prev) => ({ ...prev, [q.id]: opt }));
+    resolveMistakeAnswer(q.id, isRight(q, opt));
   };
 
   const handleRetryCard = (qId: string) => {
@@ -59,7 +97,7 @@ function MistakeList() {
             <AlertTriangle className="w-6 h-6 text-rose-400" /> Sổ tay lỗi sai thông minh
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            Mọi câu sai trong bài kiểm tra cuối ngày hoặc Thi thử sẽ tự động lưu tại đây. Trả lời đúng <strong>2 lần liên tiếp</strong> để xóa lỗi!
+            Câu sai trong quiz, thi thử, chép chính tả, cặp ngữ pháp và lỗi bài viết sẽ tự động lưu tại đây. Trả lời đúng <strong>2 lần liên tiếp</strong> để xóa lỗi!
           </p>
         </div>
         <div className="text-xs px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-semibold">
@@ -105,7 +143,7 @@ function MistakeList() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs">
                     <span className="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 font-semibold uppercase">
-                      {q.skill}
+                      {SKILL_LABEL[q.skill]}
                     </span>
                     <span className="text-slate-400">
                       Sai {entry.wrongCount} lần • Chuỗi đúng hiện tại: {entry.consecutiveCorrect}/2
@@ -126,6 +164,17 @@ function MistakeList() {
                   {q.prompt}
                 </p>
 
+                {q.grammarHint && q.id.startsWith("cmp:") && <p className="text-sm text-slate-300">{q.grammarHint}</p>}
+                {!q.options?.length && !chosen && (
+                  <TypedAnswer onSubmit={(text) => handlePracticeAnswer(q, text)} />
+                )}
+                {!q.options?.length && chosen && (
+                  <p lang="ko" className="korean-text text-lg text-white">
+                    {markSyllables(q.answer, chosen).map((mark, i) => (
+                      <span key={i} className={mark.ok ? "" : "text-rose-300 underline decoration-2 underline-offset-4"}>{mark.text}</span>
+                    ))}
+                  </p>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {(q.options ?? []).map((opt) => {
                     let cls = "bg-slate-950 border-slate-800 text-slate-200 hover:border-indigo-500";
@@ -140,7 +189,7 @@ function MistakeList() {
                       <button lang="ko"
                         key={opt}
                         disabled={Boolean(chosen)}
-                        onClick={() => handlePracticeAnswer(q.id, opt, q.answer)}
+                        onClick={() => handlePracticeAnswer(q, opt)}
                         className={`korean-text text-left px-3.5 py-2.5 rounded-xl border text-sm transition ${cls}`}
                       >
                         {opt}
@@ -153,17 +202,17 @@ function MistakeList() {
                   <div className="space-y-2">
                     <div
                       className={`flex items-start gap-2 rounded-xl p-3 text-xs ${
-                        chosen === q.answer
+                        isRight(q, chosen)
                           ? "bg-emerald-500/10 text-emerald-300"
                           : "bg-rose-500/10 text-rose-300"
                       }`}
                     >
-                      {chosen === q.answer ? (
+                      {isRight(q, chosen) ? (
                         <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                       ) : (
                         <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
                       )}
-                      <span>{q.explanationVi}</span>
+                      <span className="whitespace-pre-line">{q.explanationVi}</span>
                     </div>
                     <button
                       type="button"
@@ -171,7 +220,7 @@ function MistakeList() {
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
-                      {chosen === q.answer
+                      {isRight(q, chosen)
                         ? "Làm lại lần 2 để xóa lỗi này"
                         : "Thử làm lại câu này"}
                     </button>

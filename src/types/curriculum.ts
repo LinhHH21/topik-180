@@ -86,6 +86,8 @@ export interface WritingPrompt {
   referenceKo: string;
   targetChars?: [number, number];
   sentenceTokens?: string[];
+  /** Essay plan for question 54: what each part covers and expressions that carry it. */
+  outline?: { partVi: string; ideaVi: string; phrasesKo: string[] }[];
   maxScore: number;
 }
 
@@ -184,6 +186,28 @@ export interface PracticeScore {
 
 export interface PracticeResult extends PracticeScore {
   updatedAt: number;
+}
+
+/** Latest result of saying one sentence aloud, keyed by the sentence itself. */
+export interface SpeakingRecord {
+  ko: string;
+  vi: string;
+  last?: number;
+  best?: number;
+  passed: boolean;
+  tries: number;
+  step: number;
+  /** Only sentences that were failed once come back for review. */
+  dueAt?: string;
+  updatedAt: number;
+}
+
+export interface ReadingSpeedRecord {
+  dayNumber: number;
+  chars: number;
+  seconds: number;
+  /** Epoch ms when the passage was finished. */
+  at: number;
 }
 
 export interface DayProgressRecord {
@@ -289,6 +313,8 @@ export interface LocalStoreState {
   studyDates: Record<string, number>; // YYYY-MM-DD -> minutes/actions count
   deletedVocab?: Record<string, number>;
   customVocab?: VocabItem[]; // User-added personal SRS vocabulary
+  speaking?: Record<string, SpeakingRecord>;
+  readingSpeed?: ReadingSpeedRecord[];
   /** Epoch ms of the last reset or backup restore; older synced data is discarded. */
   resetAt?: number;
 }

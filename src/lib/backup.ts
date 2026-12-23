@@ -87,6 +87,13 @@ export const backupSchema: z.ZodType<LocalStoreState> = z.object({
   })),
   studyDates: z.record(z.iso.date(), count),
   deletedVocab: z.record(id, count).optional(),
+  speaking: z.record(id, z.object({
+    ko: short, vi: medium, last: count.max(100).optional(), best: count.max(100).optional(),
+    passed: z.boolean(), tries: count, step: count, dueAt: timestamp.optional(), updatedAt: count,
+  })).optional(),
+  readingSpeed: z.array(z.object({
+    dayNumber: day, chars: z.int().positive(), seconds: z.number().positive(), at: count,
+  })).max(1000).optional(),
   customVocab: z.array(z.object({
     id, dayNumber: count.max(180), korean: short, pronunciation: short,
     vietnamese: medium, pos: short, level: z.enum(["TOPIK_1", "TOPIK_2", "TOPIK_3"]),

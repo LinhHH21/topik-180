@@ -14,6 +14,7 @@ import type {
   PracticeScore,
   LocalStoreState,
   QuestionItem,
+  ReadingSpeedRecord,
   SkillType,
   StudyPosition,
   TestAttemptRecord,
@@ -26,10 +27,12 @@ import { toPhoneticHangul } from "@/lib/korean-phonetics";
 import { isCardDue, reviewSrsCard, type ReviewRating } from "@/lib/srs/fsrs-engine";
 import { canonicalSrsId, withSrsAliasView } from "@/lib/srs/aliases";
 import { answersMatch } from "@/lib/srs/answer";
+import { nextSpeakingRecord, speakingKey, type SpeakingAttempt } from "@/lib/speaking-review";
 import { getTodayHanoi } from "@/lib/utils";
 import { activeStreak } from "@/lib/study-plan";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
+  MAX_READING_SPEEDS,
   STORAGE_KEY,
   applySettingsUpdate,
   asRestoredBackup,
@@ -81,6 +84,10 @@ interface StoreContextValue {
     durationSec: number;
   }) => TestAttemptRecord;
   resolveMistakeAnswer: (questionId: string, isCorrect: boolean) => void;
+  /** Adds typed or multiple-choice items to the mistake notebook outside a scored quiz. */
+  addMistakes: (questions: QuestionItem[]) => void;
+  recordSpeaking: (attempt: SpeakingAttempt) => void;
+  recordReadingSpeed: (entry: Omit<ReadingSpeedRecord, "at">) => void;
   saveWritingSubmission: (entry: {
     promptId: string;
     questionNumber: number;
@@ -106,6 +113,22 @@ interface StoreContextValue {
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
+
+function withMistakes(mistakes: LocalStoreState["mistakes"], questions: QuestionItem[], wrongAt: string) {
+  const next = { ...mistakes };
+  for (const question of questions) {
+    next[question.id] = {
+      questionId: question.id,
+      question,
+      wrongCount: (next[question.id]?.wrongCount ?? 0) + 1,
+      consecutiveCorrect: 0,
+      resolved: false,
+      updatedAt: Date.now(),
+      lastWrongAt: wrongAt,
+    };
+  }
+  return next;
+}
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [today, setToday] = useState(getTodayHanoi);
@@ -543,19 +566,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       };
 
       setState((prev) => {
-        const nextMistakes = { ...prev.mistakes };
-        for (const wq of wrongQuestions) {
-          const old = nextMistakes[wq.id];
-          nextMistakes[wq.id] = {
-            questionId: wq.id,
-            question: wq,
-            wrongCount: (old?.wrongCount ?? 0) + 1,
-            consecutiveCorrect: 0,
-            resolved: false,
-            updatedAt: Date.now(),
-            lastWrongAt: attempt.createdAt,
-          };
-        }
+        const nextMistakes = withMistakes(prev.mistakes, wrongQuestions, attempt.createdAt);
 
         const nextSettings = { ...prev.settings };
         const nextProgress = { ...prev.progress };
@@ -620,6 +631,32 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         },
       };
     });
+  }, [setState]);
+
+  const addMistakes = useCallback((questions: QuestionItem[]) => {
+    if (!questions.length) return;
+    void setState((prev) => ({
+      ...prev,
+      ...touchStudyActivity(prev),
+      mistakes: withMistakes(prev.mistakes, questions, new Date().toISOString()),
+    }));
+  }, [setState]);
+
+  const recordSpeaking = useCallback((attempt: SpeakingAttempt) => {
+    const key = speakingKey(attempt.ko);
+    void setState((prev) => ({
+      ...prev,
+      ...touchStudyActivity(prev),
+      speaking: { ...prev.speaking, [key]: nextSpeakingRecord(prev.speaking?.[key], attempt) },
+    }));
+  }, [setState]);
+
+  const recordReadingSpeed = useCallback((entry: Omit<ReadingSpeedRecord, "at">) => {
+    void setState((prev) => ({
+      ...prev,
+      ...touchStudyActivity(prev),
+      readingSpeed: [...(prev.readingSpeed ?? []), { ...entry, at: Date.now() }].slice(-MAX_READING_SPEEDS),
+    }));
   }, [setState]);
 
   const saveWritingSubmission = useCallback(
@@ -818,6 +855,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setWritingMark,
         submitQuizAttempt,
         resolveMistakeAnswer,
+        addMistakes,
+        recordSpeaking,
+        recordReadingSpeed,
         saveWritingSubmission,
         addCustomVocab,
         deleteCustomVocab,

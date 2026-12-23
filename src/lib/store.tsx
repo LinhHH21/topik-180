@@ -24,171 +24,31 @@ import type {
 } from "@/types/curriculum";
 import { toPhoneticHangul } from "@/lib/korean-phonetics";
 import { isCardDue, reviewSrsCard, type ReviewRating } from "@/lib/srs/fsrs-engine";
+import { canonicalSrsId, withSrsAliasView } from "@/lib/srs/aliases";
+import { answersMatch } from "@/lib/srs/answer";
 import { getTodayHanoi } from "@/lib/utils";
-import { activeStreak, studyStreaks } from "@/lib/study-plan";
+import { activeStreak } from "@/lib/study-plan";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import {
+  STORAGE_KEY,
+  applySettingsUpdate,
+  asRestoredBackup,
+  createInitialState,
+  createResetState,
+  hasSyncableChanges,
+  hydrateState,
+  mergeStates,
+  parsePersisted,
+  rescueCorruptState,
+  withStudyStreak,
+} from "@/lib/store-state";
 
-const STORAGE_KEY = "topik180_state_v1";
+/** Cloud pushes wait this long after the first unsynced change, then send one snapshot. */
+const PUSH_DELAY_MS = 20_000;
+
+export { mergeStates };
 
 export type SyncStatus = "local" | "syncing" | "synced" | "error";
-
-function createInitialState(): LocalStoreState {
-  return {
-    settings: {
-      displayName: "Học viên TOPIK",
-      targetLevel: "TOPIK_3",
-      startDate: getTodayHanoi(),
-      dailyNewVocab: 15,
-      currentDay: 1,
-      streakCount: 0,
-      longestStreak: 0,
-      reminderTime: "20:00",
-      romanizationMode: "back",
-      textbookTrack: "thth",
-    },
-    srs: {},
-    progress: {},
-    attempts: [],
-    mistakes: {},
-    writingHistory: [],
-    studyDates: {},
-    customVocab: [],
-  };
-}
-
-// Older snapshots only counted passing quizzes. Rebuild from the same days as the heatmap.
-function withStudyStreak(state: LocalStoreState): LocalStoreState {
-  const streaks = studyStreaks(state.studyDates, getTodayHanoi());
-  return {
-    ...state,
-    settings: {
-      ...state.settings,
-      ...streaks,
-      longestStreak: Math.max(state.settings.longestStreak, streaks.longestStreak),
-    },
-  };
-}
-
-export function mergeStates(local: LocalStoreState, remote: Partial<LocalStoreState>): LocalStoreState {
-  const remoteSettings = remote.settings ?? ({} as Partial<UserSettings>);
-  const mergedProgress: Record<number, DayProgressRecord> = { ...local.progress };
-  for (const [dayKey, rProg] of Object.entries(remote.progress ?? {})) {
-    const dayNum = Number(dayKey);
-    const lProg = mergedProgress[dayNum];
-    if (!lProg) {
-      mergedProgress[dayNum] = rProg;
-    } else {
-      mergedProgress[dayNum] = {
-        dayNumber: dayNum,
-        vocabDone: lProg.vocabDone || rProg.vocabDone,
-        grammarDone: lProg.grammarDone || rProg.grammarDone,
-        readingDone: lProg.readingDone || rProg.readingDone,
-        listeningDone: lProg.listeningDone || rProg.listeningDone,
-        speakingDone: lProg.speakingDone || rProg.speakingDone,
-        writingDone: lProg.writingDone || rProg.writingDone,
-        readingResult: (lProg.readingResult?.updatedAt ?? -1) >= (rProg.readingResult?.updatedAt ?? -1) ? lProg.readingResult : rProg.readingResult,
-        listeningResult: (lProg.listeningResult?.updatedAt ?? -1) >= (rProg.listeningResult?.updatedAt ?? -1) ? lProg.listeningResult : rProg.listeningResult,
-        quizScore: lProg.quizScore === undefined ? rProg.quizScore : Math.max(lProg.quizScore, rProg.quizScore ?? 0),
-        completedAt: lProg.completedAt ?? rProg.completedAt,
-      };
-    }
-  }
-
-  const mergedSrs = { ...local.srs };
-  for (const [id, rCard] of Object.entries(remote.srs ?? {})) {
-    const lCard = mergedSrs[id];
-    if (!lCard) {
-      mergedSrs[id] = rCard;
-    } else {
-      const lTime = lCard.lastReviewAt ? new Date(lCard.lastReviewAt).getTime() : 0;
-      const rTime = rCard.lastReviewAt ? new Date(rCard.lastReviewAt).getTime() : 0;
-      mergedSrs[id] = rTime >= lTime ? rCard : lCard;
-    }
-  }
-
-  const mergedMistakes = { ...local.mistakes };
-  for (const [id, rM] of Object.entries(remote.mistakes ?? {})) {
-    const lM = mergedMistakes[id];
-    if (!lM) {
-      mergedMistakes[id] = rM;
-    } else {
-      const localTime = lM.updatedAt ?? Date.parse(lM.lastWrongAt);
-      const remoteTime = rM.updatedAt ?? Date.parse(rM.lastWrongAt);
-      const newest = remoteTime === localTime
-        ? (rM.consecutiveCorrect > lM.consecutiveCorrect ? rM : lM)
-        : (remoteTime > localTime ? rM : lM);
-      mergedMistakes[id] = {
-        ...newest,
-        wrongCount: Math.max(lM.wrongCount, rM.wrongCount),
-      };
-    }
-  }
-
-  const attemptsMap = new Map<string, TestAttemptRecord>();
-  for (const a of [...(remote.attempts ?? []), ...local.attempts]) {
-    const previous=attemptsMap.get(a.id);
-    if ((previous?.writingMarkedAt ?? 0) <= (a.writingMarkedAt ?? 0)) attemptsMap.set(a.id, a);
-  }
-  const mergedAttempts = Array.from(attemptsMap.values())
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .filter((a, index) => index < 100 || a.examId);
-
-  const writingMap = new Map<string, LocalStoreState["writingHistory"][number]>();
-  for (const w of [...(remote.writingHistory ?? []), ...local.writingHistory]) {
-    writingMap.set(w.id, w);
-  }
-  const mergedWriting = Array.from(writingMap.values())
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, 50);
-
-  const mergedStudyDates: Record<string, number> = { ...local.studyDates };
-  for (const [date, count] of Object.entries(remote.studyDates ?? {})) {
-    mergedStudyDates[date] = Math.max(mergedStudyDates[date] ?? 0, count);
-  }
-
-  const customVocabMap = new Map<string, VocabItem>();
-  for (const cv of [...(remote.customVocab ?? []), ...(local.customVocab ?? [])]) {
-    customVocabMap.set(cv.id, cv);
-  }
-  const deletedVocab = { ...local.deletedVocab };
-  for (const [id, at] of Object.entries(remote.deletedVocab ?? {})) {
-    deletedVocab[id] = Math.max(at, deletedVocab[id] ?? 0);
-  }
-  for (const id of Object.keys(deletedVocab)) {
-    customVocabMap.delete(id);
-    delete mergedSrs[id];
-  }
-  const mergedCustomVocab = Array.from(customVocabMap.values());
-  const positions = { ...local.positions };
-  for (const [key, position] of Object.entries(remote.positions ?? {})) {
-    if (!positions[+key] || position.updatedAt > positions[+key].updatedAt) positions[+key] = position;
-  }
-
-  const textbookParts = { ...local.textbookParts };
-  for (const [key, value] of Object.entries(remote.textbookParts ?? {})) {
-    if (!textbookParts[key] || value.updatedAt > textbookParts[key].updatedAt) textbookParts[key] = value;
-  }
-
-  return {
-    positions,
-    textbookParts,
-    seoulCorrect: Array.from(new Set([...(local.seoulCorrect ?? []), ...(remote.seoulCorrect ?? [])])),
-    settings: {
-      ...local.settings,
-      ...remoteSettings,
-      currentDay: Math.max(local.settings.currentDay, remoteSettings.currentDay ?? 1),
-      longestStreak: Math.max(local.settings.longestStreak, remoteSettings.longestStreak ?? 0),
-    },
-    srs: mergedSrs,
-    progress: mergedProgress,
-    attempts: mergedAttempts,
-    mistakes: mergedMistakes,
-    writingHistory: mergedWriting,
-    studyDates: mergedStudyDates,
-    customVocab: mergedCustomVocab,
-    deletedVocab,
-  };
-}
 
 interface StoreContextValue {
   today: string;
@@ -267,19 +127,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const supabaseEnabled = isSupabaseConfigured();
 
   const stateRef = useRef(state);
-  const skipNextPushRef = useRef(false);
   const lastRaw = useRef<string | null>(null);
+  // Set when an unreadable snapshot could not be copied aside: never overwrite it this session.
+  const writeBlocked = useRef(false);
+  const rescuedRaw = useRef<string | null>(null);
 
   // Read the current snapshot even if the browser delayed a background tab's storage event.
   const readLatest = useCallback((raw: string | null) => {
     if (raw === lastRaw.current) return stateRef.current;
-    const parsed: Partial<LocalStoreState> = raw ? JSON.parse(raw) : {};
-    const defaults = createInitialState();
-    return withStudyStreak({
-      ...defaults,
-      ...parsed,
-      settings: { ...defaults.settings, ...parsed.settings },
-    });
+    const parsed = parsePersisted(raw);
+    if (!parsed && raw !== null && rescuedRaw.current !== raw) {
+      rescuedRaw.current = raw;
+      writeBlocked.current = !rescueCorruptState(localStorage, raw);
+    }
+    return hydrateState(parsed ?? {});
   }, []);
 
   const setState = useCallback(async (
@@ -298,6 +159,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const next = updated.studyDates === current.studyDates ? updated : withStudyStreak(updated);
       if (next === current && next === stateRef.current && lastRaw.current !== null) return current;
       try {
+        if (writeBlocked.current) throw new Error("Unreadable saved progress could not be backed up");
         const raw = JSON.stringify(next);
         localStorage.setItem(STORAGE_KEY, raw);
         lastRaw.current = raw;
@@ -339,6 +201,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
   }, [readLatest, setState]);
 
+  // Last snapshot known to match the cloud row; only differences from it are pushed.
+  const syncedRef = useRef<LocalStoreState | null>(null);
+  const pushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const userIdRef = useRef<string | null>(null);
+  // The user whose cloud copy was pulled (started) and merged (ready) in this session.
+  const pulledUserRef = useRef<string | null>(null);
+  const readyUserRef = useRef<string | null>(null);
+  const pullingRef = useRef<Promise<void> | null>(null);
+
   // Push full state + profile summary to Supabase Cloud
   const pushToCloud = useCallback(async (uid: string, snapshot: LocalStoreState) => {
     const sb = createClient();
@@ -355,6 +226,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         { onConflict: "user_id" }
       );
       if (syncErr) throw syncErr;
+      if (userIdRef.current === uid) syncedRef.current = snapshot;
 
       await sb.from("profiles").upsert(
         {
@@ -379,67 +251,83 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Pull & smart-merge from Supabase Cloud on login
+  // Pull & smart-merge from Supabase Cloud; concurrent callers share one request.
   const pullAndMergeFromCloud = useCallback(
-    async (uid: string) => {
-      const sb = createClient();
-      if (!sb) return;
-      setSyncStatus("syncing");
-      try {
-        const { data, error } = await sb
-          .from("user_sync_state")
-          .select("state_json, updated_at")
-          .eq("user_id", uid)
-          .maybeSingle();
+    (uid: string) => {
+      if (pullingRef.current) return pullingRef.current;
+      const run = (async () => {
+        const sb = createClient();
+        if (!sb) return;
+        setSyncStatus("syncing");
+        try {
+          const { data, error } = await sb
+            .from("user_sync_state")
+            .select("state_json, updated_at")
+            .eq("user_id", uid)
+            .maybeSingle();
 
-        if (error) throw error;
+          if (error) throw error;
 
-        if (data?.state_json && Object.keys(data.state_json as object).length > 0) {
-          skipNextPushRef.current = true;
-          const merged = await setState((current) =>
-            mergeStates(current, data.state_json as Partial<LocalStoreState>)
-          );
-          await pushToCloud(uid, merged);
-        } else {
-          await pushToCloud(uid, stateRef.current);
+          const remote = data?.state_json as Partial<LocalStoreState> | null | undefined;
+          const snapshot = remote && Object.keys(remote).length > 0
+            ? await setState((current) => mergeStates(current, remote))
+            : stateRef.current;
+          if (userIdRef.current !== uid) return;
+          readyUserRef.current = uid;
+          await pushToCloud(uid, snapshot);
+        } catch {
+          setSyncStatus("error");
         }
-      } catch {
-        setSyncStatus("error");
-      }
+      })();
+      pullingRef.current = run;
+      return run.finally(() => {
+        pullingRef.current = null;
+      });
     },
     [pushToCloud, setState]
   );
 
-  // Watch Supabase Auth session
+  const flushPush = useCallback(() => {
+    if (pushTimerRef.current) clearTimeout(pushTimerRef.current);
+    pushTimerRef.current = null;
+    const uid = userIdRef.current;
+    if (!uid) return;
+    // Never overwrite the cloud copy before it has been merged in (e.g. the first pull failed).
+    if (readyUserRef.current !== uid) {
+      void pullAndMergeFromCloud(uid);
+      return;
+    }
+    if (pullingRef.current || !hasSyncableChanges(stateRef.current, syncedRef.current)) return;
+    void pushToCloud(uid, stateRef.current);
+  }, [pullAndMergeFromCloud, pushToCloud]);
+
+  // Watch Supabase Auth session. INITIAL_SESSION covers startup, so the cloud copy is pulled once.
   useEffect(() => {
     if (!supabaseEnabled || !hydrated) return;
     const sb = createClient();
     if (!sb) return;
 
-    sb.auth.getUser().then(({ data }) => {
-      const user = data.user;
-      if (user) {
-        setUserId(user.id);
-        setUserEmail(user.email ?? null);
-        pullAndMergeFromCloud(user.id);
-      } else {
-        setUserId(null);
-        setUserEmail(null);
-        setSyncStatus("local");
-      }
-    });
-
     const { data: sub } = sb.auth.onAuthStateChange((_event, session) => {
       const user = session?.user ?? null;
-      if (user) {
-        setUserId(user.id);
-        setUserEmail(user.email ?? null);
-        pullAndMergeFromCloud(user.id);
-      } else {
-        setUserId(null);
-        setUserEmail(null);
+      userIdRef.current = user?.id ?? null;
+      setUserId(user?.id ?? null);
+      setUserEmail(user?.email ?? null);
+      if (!user) {
+        pulledUserRef.current = null;
+        readyUserRef.current = null;
+        syncedRef.current = null;
         setSyncStatus("local");
+        return;
       }
+      if (pulledUserRef.current === user.id) return;
+      if (pulledUserRef.current !== null) {
+        // Another account signed in: compare against its cloud copy, not the previous one.
+        readyUserRef.current = null;
+        syncedRef.current = null;
+      }
+      pulledUserRef.current = user.id;
+      // Supabase holds its auth lock while this callback runs; query after it returns.
+      setTimeout(() => void pullAndMergeFromCloud(user.id), 0);
     });
 
     return () => {
@@ -447,18 +335,34 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
   }, [supabaseEnabled, hydrated, pullAndMergeFromCloud]);
 
-  // Debounced auto-push to Supabase Cloud whenever state changes while signed in
+  // Batch changes into one push PUSH_DELAY_MS after the first unsynced change.
+  // Rechecked after every successful push (lastSyncedAt) to pick up edits made meanwhile.
   useEffect(() => {
-    if (!hydrated || !userId || !supabaseEnabled) return;
-    if (skipNextPushRef.current) {
-      skipNextPushRef.current = false;
-      return;
-    }
-    const timer = setTimeout(() => {
-      pushToCloud(userId, state);
-    }, 900);
-    return () => clearTimeout(timer);
-  }, [state, hydrated, userId, supabaseEnabled, pushToCloud]);
+    if (!hydrated || !userId || !supabaseEnabled || pushTimerRef.current) return;
+    if (!hasSyncableChanges(state, syncedRef.current)) return;
+    pushTimerRef.current = setTimeout(flushPush, PUSH_DELAY_MS);
+  }, [state, lastSyncedAt, hydrated, userId, supabaseEnabled, flushPush]);
+
+  // Send pending changes before the page may be frozen or closed.
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden" && pushTimerRef.current) flushPush();
+    };
+    const onPageHide = () => {
+      if (pushTimerRef.current) flushPush();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onPageHide);
+    };
+  }, [flushPush]);
+
+  useEffect(() => () => {
+    if (pushTimerRef.current) clearTimeout(pushTimerRef.current);
+    pushTimerRef.current = null;
+  }, [userId]);
 
   const syncNow = useCallback(async () => {
     if (!userId) return;
@@ -476,10 +380,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateSettings = useCallback((partial: Partial<UserSettings>) => {
-    setState((prev) => ({
-      ...prev,
-      settings: { ...prev.settings, ...partial },
-    }));
+    setState((prev) => {
+      const settings = applySettingsUpdate(prev.settings, partial);
+      return settings === prev.settings ? prev : { ...prev, settings };
+    });
   }, [setState]);
 
   const rememberPosition = useCallback((day: number, position: Omit<StudyPosition, "updatedAt">) => {
@@ -505,7 +409,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     });
   }, [setState]);
 
-  const recordVocabReview = useCallback((vocabId: string, rating: ReviewRating, example?: number) => {
+  const recordVocabReview = useCallback((reviewedId: string, rating: ReviewRating, example?: number) => {
+    // A word repeated on a later day shares the earlier card's schedule.
+    const vocabId = canonicalSrsId(reviewedId);
     setState((prev) => {
       const previous = prev.srs[vocabId];
       const updatedCard = reviewSrsCard(vocabId, previous, rating);
@@ -603,7 +509,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           skippedQuestionIds.push(q.id);
           continue;
         }
-        const isCorrect = userAns === q.answer.trim();
+        const isCorrect = answersMatch(userAns, q.answer);
         const currentSkill = skillAccuracy[q.skill] ?? { correct: 0, total: 0 };
         currentSkill.total += 1;
         if (isCorrect) {
@@ -806,7 +712,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     });
   }, [setState]);
 
-  const queueVocabForSrs = useCallback((vocabId: string) => {
+  const queueVocabForSrs = useCallback((queuedId: string) => {
+    const vocabId = canonicalSrsId(queuedId);
     const nowIso = new Date().toISOString();
     setState((prev) => {
       if (prev.srs[vocabId]) {
@@ -839,11 +746,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [setState]);
 
   const resetProgress = useCallback(() => {
-    void setState(createInitialState);
+    void setState(() => createResetState());
   }, [setState]);
 
   const restoreBackup = useCallback(async (backup: LocalStoreState) => {
-    await setState(() => backup, true);
+    await setState(() => asRestoredBackup(backup), true);
   }, [setState]);
 
   const [dueTime, refreshDue] = useState(Date.now);
@@ -880,6 +787,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [state.mistakes]
   );
 
+  // Components look cards up by lesson vocab id; later duplicates resolve to the shared card.
+  const srsView = useMemo(() => withSrsAliasView(state.srs), [state.srs]);
+  const publicState = useMemo(() => ({ ...state, srs: srsView }), [state, srsView]);
+
   const completedDaysCount = useMemo(
     () => Object.values(state.progress).filter((p) => Boolean(p.completedAt)).length,
     [state.progress]
@@ -890,7 +801,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       value={{
         today,
         currentStreak: activeStreak(state.settings.lastStudyDate, state.settings.streakCount, today),
-        state,
+        state: publicState,
         hydrated,
         supabaseEnabled,
         userId,

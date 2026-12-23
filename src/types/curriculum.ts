@@ -132,6 +132,8 @@ export interface DailyLesson {
     translationVi: string;
     sentences: { ko: string; vi: string }[];
     questions: QuestionItem[];
+    /** Set when the passage was first taught on an earlier day and is read again with new tasks. */
+    reviewOfDay?: number;
   };
   listening: {
     seoulTrack: number;
@@ -242,6 +244,8 @@ export interface UserSettings {
   reminderTime: string;
   romanizationMode?: RomanizationMode;
   textbookTrack?: TextbookTrack;
+  /** Epoch ms of the last preference edit; cloud merges keep the newer settings. */
+  updatedAt?: number;
 }
 
 export interface MistakeEntry {
@@ -285,4 +289,6 @@ export interface LocalStoreState {
   studyDates: Record<string, number>; // YYYY-MM-DD -> minutes/actions count
   deletedVocab?: Record<string, number>;
   customVocab?: VocabItem[]; // User-added personal SRS vocabulary
+  /** Epoch ms of the last reset or backup restore; older synced data is discarded. */
+  resetAt?: number;
 }

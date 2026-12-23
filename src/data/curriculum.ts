@@ -8,6 +8,7 @@ import type {
   WritingPrompt,
 } from "@/types/curriculum";
 import { practiceScenario, readingReview } from "./scenario-practice";
+import { newReadingPassage } from "./reading-passages";
 import { GRAMMAR_SCHEDULE, getGrammarSeed } from "./grammar-bank";
 import { LESSON_SCENARIOS, type LessonScenario } from "./lesson-scenarios";
 import { VOCAB_BANK, type RawVocabSeed } from "./vocab-bank";
@@ -371,13 +372,15 @@ function buildLesson(
   }));
 
   // Authentic story-driven Reading passage & comprehension questions
-  const readingSentences = scenario.readingSentences;
+  // Days 21–30 and 41–50 of a phase read a second/third passage on the scenario's topic.
+  const fresh = newReadingPassage(scenario.id, dayNumber);
+  const readingSentences = fresh?.sentences ?? scenario.readingSentences;
   const readingPassageKo = readingSentences.map((s) => s.ko).join(" ");
   const readingTranslationVi = readingSentences.map((s) => s.vi).join(" ");
 
   // A reused passage keeps its text and gets a new task set built from it and today's words.
   const review = readingReview(scenarioPool[(dayNumber - 1) % scenarioPool.length], dayNumber, vocab);
-  const readingQuestions: QuestionItem[] = (review?.questions ?? scenario.readingQuestions).map((q, idx) => ({
+  const readingQuestions: QuestionItem[] = (review?.questions ?? fresh?.questions ?? scenario.readingQuestions).map((q, idx) => ({
     id: `rq-d${dayNumber}-${idx + 1}`,
     contextKo: readingPassageKo,
     dayNumber,
@@ -503,7 +506,7 @@ function buildLesson(
     vocab,
     grammar,
     reading: {
-      titleKo: scenario.topicKo,
+      titleKo: fresh?.titleKo ?? scenario.topicKo,
       passageKo: readingPassageKo,
       translationVi: readingTranslationVi,
       sentences: readingSentences,

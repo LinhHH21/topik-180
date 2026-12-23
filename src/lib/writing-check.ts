@@ -63,7 +63,8 @@ export function localRubricGrade(body: {
     const [min, max] = q === 53 ? [200, 300] : [600, 700];
     if (text.length < min || text.length > max)
       warn(text.length + " ký tự", min + "–" + max + " ký tự", "Kiểm tra độ dài theo đề.");
-    if (/(요|니다)[.?!]?(\s|$)/.test(text))
+    // -요 and -ㅂ니다 only: words such as 아니다 also end in 니다 but are plain style.
+    if (sentences.some((s) => s.endsWith("요") || /\u11b8\u1102\u1175\u1103\u1161$/.test(s.normalize("NFD"))))
       warn("Đuôi lịch sự", "Dùng văn viết dạng -다", "Kiểm tra tính nhất quán của văn phong.");
     if (q === 53 && !/\d/.test(text))
       warn(

@@ -1,4 +1,5 @@
 import type { WritingPrompt } from "@/types/curriculum";
+import { DIGITAL_LEARNING_OUTLINE, ESSAY_PROMPTS } from "./essay-prompts";
 
 export const TOPIK2_WRITING_PROMPTS: WritingPrompt[] = [
   {
@@ -176,6 +177,9 @@ export const TOPIK2_WRITING_PROMPTS: WritingPrompt[] = [
     contextKo: "디지털 기술의 발달로 혼자 공부하는 사람이 늘고 있다. 다음 내용을 중심으로 자신의 생각을 쓰십시오.\n① 디지털 기기를 활용한 학습의 장점은 무엇인가?\n② 어떤 문제가 발생할 수 있는가?\n③ 이러한 문제를 해결하려면 어떤 노력이 필요한가?",
     referenceKo: "최근에는 학원에 가지 않아도 휴대 전화와 컴퓨터만 있으면 다양한 지식을 얻을 수 있다. 특히 외국어를 배우는 사람들은 출퇴근 시간에 짧은 강의를 듣거나 자신의 발음을 녹음해 원어민의 발음과 비교하기도 한다. 이처럼 디지털 기기를 이용하면 시간과 장소의 제약을 덜 받으며 자신의 수준에 맞추어 학습 속도를 조절할 수 있다. 이해가 되지 않는 부분을 여러 번 반복해서 들을 수 있다는 점도 큰 장점이다.\n그러나 편리한 도구가 반드시 좋은 학습 결과를 보장하는 것은 아니다. 공부를 하다가 메시지가 오면 집중력이 쉽게 떨어진다. 또한 인터넷에 올라온 자료 중에는 내용이 정확하지 않은 것도 있다. 예를 들어 잘못된 문법 설명을 그대로 외우면 나중에 그 습관을 고치는 데 더 많은 시간이 걸릴 수 있다.\n이러한 문제를 줄이려면 우선 공부를 시작하기 전에 구체적인 목표를 정하고 불필요한 알림을 꺼 두는 것이 좋다. 자료를 선택할 때에는 누가 어떤 근거로 작성했는지 확인하고 다른 자료와 비교해 보아야 한다. 배운 내용을 직접 글로 쓰거나 친구에게 설명하면서 이해가 부족한 부분을 찾는 과정도 필요하다. 학교와 도서관 역시 신뢰할 만한 자료를 쉽게 찾을 수 있도록 안내해야 한다. 결국 디지털 기술을 효과적으로 활용하기 위해서는 정보를 비판적으로 받아들이고 스스로 학습을 관리하는 태도가 중요하다.",
     targetChars: [600, 700],
+    outline: DIGITAL_LEARNING_OUTLINE,
     maxScore: 50,
   },
+  // Appended last: mock exams pick earlier prompts by position.
+  ...ESSAY_PROMPTS,
 ];

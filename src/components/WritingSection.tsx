@@ -136,6 +136,21 @@ export function WritingSection({ prompt, initialText = "", onComplete }: Props) 
           </div>
         )}
 
+        {prompt.outline && (
+          <details className="rounded-xl bg-slate-950/70 border border-slate-800 p-4 text-sm">
+            <summary className="cursor-pointer font-semibold text-purple-300">Khung dàn ý</summary>
+            <ol className="mt-3 space-y-3">
+              {prompt.outline.map((part) => (
+                <li key={part.partVi}>
+                  <p className="font-semibold text-white">{part.partVi}</p>
+                  <p className="text-slate-300">{part.ideaVi}</p>
+                  <p lang="ko" className="korean-text text-sky-200">{part.phrasesKo.join(" · ")}</p>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )}
+
         {/* Clickable token chips for Beginner Sentence Ordering */}
         {shuffledTokens.length > 0 && (
           <div className="space-y-2">

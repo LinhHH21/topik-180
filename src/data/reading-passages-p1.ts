@@ -189,13 +189,13 @@ export const READING_PASSAGES_P1: Record<string, PassageRow> = {
     titleKo: "길을 물어봤어요",
     sentences: [
       ["어제 처음 가는 식당을 찾아가고 있었어요.", "Hôm qua tôi đang tìm đến một quán ăn lần đầu đi."],
-      ["길을 몰라서 지나가는 아주머니께 물어봤어요.", "Không biết đường nên tôi hỏi một bà đi ngang qua."],
-      ["아주머니는 이 길로 쭉 가다가 편의점에서 왼쪽으로 가라고 하셨어요.", "Bà bảo tôi đi thẳng đường này rồi rẽ trái ở cửa hàng tiện lợi."],
+      ["길을 몰라서 지나가는 아주머니께 물어봤어요.", "Không biết đường nên tôi hỏi một cô đi ngang qua."],
+      ["아주머니는 이 길로 쭉 가다가 편의점에서 왼쪽으로 가라고 하셨어요.", "Cô bảo tôi đi thẳng đường này rồi rẽ trái ở cửa hàng tiện lợi."],
       ["저는 감사하다고 인사하고 걸어갔어요.", "Tôi cảm ơn rồi đi tiếp."],
       ["편의점에서 왼쪽으로 돌자 식당이 바로 보였어요.", "Vừa rẽ trái ở cửa hàng tiện lợi tôi đã thấy ngay quán ăn."],
     ],
     questions: [
-      ["Người viết đã hỏi đường ai?", "Một bà đi ngang qua (지나가는 아주머니)", "Một nhân viên cửa hàng tiện lợi", "Một cảnh sát", "Một người bạn", "Câu 2: '지나가는 아주머니께 물어봤어요.'"],
+      ["Người viết đã hỏi đường ai?", "Một cô đi ngang qua (지나가는 아주머니)", "Một nhân viên cửa hàng tiện lợi", "Một cảnh sát", "Một người bạn", "Câu 2: '지나가는 아주머니께 물어봤어요.'"],
       ["Ở cửa hàng tiện lợi phải rẽ về hướng nào?", "Rẽ trái (왼쪽)", "Rẽ phải", "Đi thẳng", "Quay lại", "Câu 3: '편의점에서 왼쪽으로 가라고 하셨어요.'"],
     ],
   },
@@ -219,7 +219,7 @@ export const READING_PASSAGES_P1: Record<string, PassageRow> = {
       ["지난주에 친구가 다리를 다쳐서 병원에 입원했어요.", "Tuần trước bạn tôi bị thương ở chân và nhập viện."],
       ["저는 일요일 오후에 꽃을 사서 병원에 갔어요.", "Chiều Chủ nhật tôi mua hoa rồi đến bệnh viện."],
       ["친구는 침대에 누워서 책을 읽고 있었어요.", "Bạn đang nằm trên giường đọc sách."],
-      ["간호사 선생님이 하루에 두 번 친구의 다리를 봐 줘요.", "Cô y tá khám chân cho bạn mỗi ngày hai lần."],
+      ["간호사 선생님이 하루에 두 번 친구의 다리를 확인해 줘요.", "Cô y tá kiểm tra chân cho bạn mỗi ngày hai lần."],
       ["친구는 다음 주 금요일에 집에 갈 수 있대요.", "Nghe nói thứ Sáu tuần sau bạn có thể về nhà."],
     ],
     questions: [
@@ -244,7 +244,7 @@ export const READING_PASSAGES_P1: Record<string, PassageRow> = {
   "p1-s10:4": {
     titleKo: "수영을 배워요",
     sentences: [
-      ["저는 한 달 전부터 수영을 배우고 있어요.", "Từ một tháng trước tôi đang học bơi."],
+      ["저는 한 달 전부터 수영을 배우고 있어요.", "Tôi đã học bơi được một tháng rồi."],
       ["일주일에 두 번, 수요일과 토요일에 수영장에 가요.", "Mỗi tuần hai lần, thứ Tư và thứ Bảy, tôi đến bể bơi."],
       ["처음에는 물이 무서워서 얼굴을 물에 넣지 못했어요.", "Lúc đầu tôi sợ nước nên không dám cho mặt xuống nước."],
       ["지금은 이십 미터를 헤엄칠 수 있어요.", "Bây giờ tôi có thể bơi được 20 mét."],

@@ -246,7 +246,7 @@ export const READING_PASSAGES_P3: Record<string, PassageRow> = {
     titleKo: "운동과 수면의 관계",
     sentences: [
       ["규칙적으로 운동하는 사람은 그렇지 않은 사람보다 잠을 더 깊게 잔다는 연구 결과가 있다.", "Có kết quả nghiên cứu cho thấy người tập thể dục đều đặn ngủ sâu hơn người không tập."],
-      ["운동을 하면 몸의 체온이 올랐다가 서서히 내려가는데 이 과정이 잠드는 데 도움이 되기 때문이다.", "Lý do là khi tập thể dục, thân nhiệt tăng lên rồi từ từ hạ xuống, và quá trình này giúp dễ đi vào giấc ngủ."],
+      ["운동을 하면 체온이 올랐다가 서서히 내려가는데 이 과정이 잠드는 데 도움이 되기 때문이다.", "Lý do là khi tập thể dục, thân nhiệt tăng lên rồi từ từ hạ xuống, và quá trình này giúp dễ đi vào giấc ngủ."],
       ["그러나 잠자기 직전에 격렬한 운동을 하면 몸이 흥분 상태가 되어 오히려 잠들기 어려워진다.", "Tuy nhiên, nếu tập luyện cường độ cao ngay trước khi ngủ thì cơ thể sẽ bị kích thích nên ngược lại khó ngủ hơn."],
       ["그래서 전문가들은 저녁 운동은 잠들기 최소 세 시간 전에 끝내라고 권한다.", "Vì vậy các chuyên gia khuyên nên kết thúc việc tập buổi tối ít nhất ba tiếng trước khi ngủ."],
       ["잠이 오지 않는 날에는 가벼운 스트레칭이 도움이 될 수 있다.", "Vào những ngày không ngủ được, giãn cơ nhẹ nhàng có thể có ích."],

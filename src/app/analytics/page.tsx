@@ -5,7 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { BarChart3, Flame, Sparkles, Target, TrendingUp } from "lucide-react";
 import { historicalPoints } from "@/lib/exam-score";
 import { useStore } from "@/lib/store";
-import type { MockExam, SkillType } from "@/types/curriculum";
+import { weeklySpeeds } from "@/lib/reading-speed";
+import type { LocalStoreState, MockExam, SkillType } from "@/types/curriculum";
 
 const SKILL_META: { key: SkillType; label: string; color: string }[] = [
   { key: "vocab", label: "Từ vựng (어휘)", color: "bg-indigo-500" },
@@ -14,6 +15,63 @@ const SKILL_META: { key: SkillType; label: string; color: string }[] = [
   { key: "reading", label: "Đọc (읽기)", color: "bg-amber-500" },
   { key: "writing", label: "Viết (쓰기)", color: "bg-purple-500" },
 ];
+
+function SpeakingAndReading({ state }: { state: LocalStoreState }) {
+  const spoken = Object.values(state.speaking ?? {});
+  const scored = spoken.filter((s) => s.best !== undefined);
+  const weak = spoken.filter((s) => s.dueAt).sort((a, b) => (a.last ?? 0) - (b.last ?? 0));
+  const weeks = weeklySpeeds(state.readingSpeed ?? []);
+  const fastest = Math.max(1, ...weeks.map((w) => w.speed));
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <section className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-3">
+        <h2 className="font-bold text-white text-sm">Nói (말하기)</h2>
+        {spoken.length ? (
+          <>
+            <p className="text-sm text-slate-200">
+              Đã đạt <strong className="text-emerald-300">{spoken.filter((s) => s.passed).length}/{spoken.length} câu</strong>
+              {scored.length > 0 && <> · điểm cao nhất trung bình <strong>{Math.round(scored.reduce((sum, s) => sum + s.best!, 0) / scored.length)}%</strong></>}
+            </p>
+            {weak.length > 0 && (
+              <>
+                <p className="text-xs text-slate-400">Câu còn yếu, đang trong lịch ôn:</p>
+                <ul className="space-y-1 text-sm">
+                  {weak.slice(0, 3).map((s) => (
+                    <li key={s.ko}>
+                      <span lang="ko" className="korean-text text-white">{s.ko}</span>
+                      {s.last !== undefined && <span className="text-amber-200"> · {s.last}%</span>}
+                    </li>
+                  ))}
+                </ul>
+                <Link className="text-sm text-sky-300" href="/review#speaking">Mở trang Ôn tập →</Link>
+              </>
+            )}
+          </>
+        ) : (
+          <p className="text-sm text-slate-400">Chưa có câu nói nào được chấm.</p>
+        )}
+      </section>
+      <section className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-3">
+        <h2 className="font-bold text-white text-sm">Tốc độ đọc theo tuần (chữ/phút)</h2>
+        {weeks.length ? (
+          <ul className="space-y-2">
+            {weeks.map((w) => (
+              <li key={w.week} className="grid grid-cols-[4.5rem_1fr_3rem] items-center gap-2 text-xs text-slate-300">
+                <span>Từ {w.week}</span>
+                <span className="h-2.5 rounded-full bg-slate-800 overflow-hidden" aria-hidden="true">
+                  <span className="block h-full bg-amber-500" style={{ width: Math.round((w.speed * 100) / fastest) + "%" }} />
+                </span>
+                <strong className="text-right text-white">{w.speed}</strong>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-slate-400">Chưa có lần đọc bấm giờ nào. Mở phần Đọc của bài hôm nay để đo.</p>
+        )}
+      </section>
+    </div>
+  );
+}
 
 export default function AnalyticsPage() {
   const { state, completedDaysCount, dueSrsIds, currentStreak, today, hydrated } = useStore();
@@ -247,6 +305,8 @@ export default function AnalyticsPage() {
           })}
         </div>
       </div>
+
+      {hydrated && <SpeakingAndReading state={state} />}
 
       {/* SRS Stats & 7-Day Forecast */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

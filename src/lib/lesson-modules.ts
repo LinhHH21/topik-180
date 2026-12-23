@@ -9,4 +9,5 @@ export const lessonModules = {
   VocabTyping: () => import("@/components/VocabTyping"),
   Conversation: () => import("@/components/Conversation"),
   CompareGrammar: () => import("@/components/CompareGrammar"),
+  TimedReading: () => import("@/components/TimedReading"),
 };

@@ -24,7 +24,7 @@ const extras = [
   {
     titleKo: "일교차가 큰 가을",
     lines: [
-      "집을 나올 때는 가방에 가디건도 하나 넣어요.|Khi ra khỏi nhà tôi còn bỏ thêm một chiếc áo cardigan vào túi.",
+      "집을 나올 때는 가방에 카디건도 하나 넣어요.|Khi ra khỏi nhà tôi còn bỏ thêm một chiếc áo cardigan vào túi.",
       "낮에 더우면 벗고 저녁에 추우면 다시 입어요.|Nếu ban ngày nóng thì cởi ra, buổi tối lạnh thì mặc lại.",
     ],
     question: "Người kể làm gì khi buổi tối trời lạnh?|Mặc lại áo cardigan|Bật máy sưởi|Về nhà ngay|Đội mũ len",

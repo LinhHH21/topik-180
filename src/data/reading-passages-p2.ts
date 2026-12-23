@@ -65,7 +65,7 @@ export const READING_PASSAGES_P2: Record<string, PassageRow> = {
       ["하루 종일 컴퓨터 앞에 앉아 있다 보니 어깨와 목이 자주 아팠어요.", "Ngồi trước máy tính cả ngày nên vai và cổ tôi hay bị đau."],
       ["그래서 한 시간마다 일어나서 오 분씩 스트레칭을 하기로 했어요.", "Vì vậy tôi quyết định cứ mỗi tiếng lại đứng dậy giãn cơ năm phút."],
       ["처음에는 일하다가 잊어버릴 때가 많아서 휴대폰에 알람을 맞춰 놓았어요.", "Lúc đầu đang làm việc tôi hay quên nên đã cài báo thức trên điện thoại."],
-      ["이 습관을 두 주일쯤 계속했더니 어깨 통증이 많이 줄었어요.", "Duy trì thói quen này khoảng hai tuần thì cơn đau vai giảm nhiều."],
+      ["이 습관을 2주쯤 계속했더니 어깨 통증이 많이 줄었어요.", "Duy trì thói quen này khoảng hai tuần thì cơn đau vai giảm nhiều."],
       ["요즘은 동료들도 저를 따라서 같이 스트레칭을 해요.", "Gần đây các đồng nghiệp cũng làm theo tôi và cùng giãn cơ."],
     ],
     questions: [

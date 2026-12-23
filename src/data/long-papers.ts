@@ -1,11 +1,10 @@
 import type { MockExam, QuestionItem } from "@/types/curriculum";
-import { LESSON_SCENARIOS, type ScenarioQuestion } from "./lesson-scenarios";
+import type { ScenarioQuestion } from "./lesson-scenarios";
+import {
+  type Exercise, topik1Listening, topik1Reading, topik2Listening, topik2Reading,
+} from "./long-paper-items";
 
 type Section = "listening" | "reading";
-type Exercise = [
-  material: string, prompt: string, answer: string, wrong1: string,
-  wrong2: string, wrong3: string, explanation: string,
-];
 
 const elementaryListening: Exercise[] = [
   ["내일 몇 시에 만날까요? 아홉 시는 너무 일러요. 그럼 한 시간 후인 열 시에 봐요.", "두 사람은 내일 몇 시에 만납니까?", "열 시", "여덟 시", "아홉 시", "열한 시", "Chốt lịch muộn hơn 9 giờ một tiếng, tức 10 giờ."],
@@ -52,14 +51,6 @@ function authored(rows: Exercise[], skill: Section): ScenarioQuestion[] {
   }));
 }
 
-function fromLessons(phase: 1 | 2 | 3, skill: Section): ScenarioQuestion[] {
-  return LESSON_SCENARIOS[phase].flatMap((lesson) =>
-    skill === "listening" ? lesson.listeningQuestions : lesson.readingQuestions.map((q) => ({
-      ...q, contextKo: lesson.readingSentences.map((s) => s.ko).join(" "),
-    }))
-  );
-}
-
 export function longPaper(short: MockExam[], type: MockExam["examType"]): MockExam {
   const advanced = type === "TOPIK_II";
   const papers = short.filter((exam) => exam.examType === type);
@@ -69,15 +60,18 @@ export function longPaper(short: MockExam[], type: MockExam["examType"]): MockEx
     const extra = advanced
       ? (listening ? intermediateListening : intermediateReading)
       : (listening ? elementaryListening : elementaryReading);
+    // Long-paper items first, then the shared authored rows and the short papers' questions.
+    const own = advanced
+      ? (listening ? topik2Listening : topik2Reading)
+      : (listening ? topik1Listening : topik1Reading);
     const pool = [
-      ...fromLessons(advanced ? 3 : 1, skill).slice(0, advanced || !listening ? 20 : 14),
+      ...authored(own, skill),
       ...authored(extra, skill),
       ...papers.flatMap((paper) => paper.questions.filter((q) => q.skill === skill)),
     ];
     const count = advanced ? 50 : listening ? 30 : 40;
-    if (pool.length < count) pool.push(...fromLessons(2, skill).slice(0, count - pool.length));
     return pool.slice(0, count).map((q, i) => {
-      // Stable option order across reloads. Lesson seeds often put the answer first.
+      // Stable option order across reloads. Authored rows put the answer first.
       const opts = q.options ?? [];
       const offset = (i * 7 + Math.floor(i / 3) + (listening ? 1 : 2)) % opts.length;
       return {

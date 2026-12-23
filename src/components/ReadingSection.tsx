@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { NaverLookup } from "./NaverDictionary";
 
 import { useEffect, useMemo, useState } from "react";
@@ -10,6 +11,7 @@ import { romanizeHangul, romanizeVocab } from "@/lib/romanize";
 import { useStore } from "@/lib/store";
 
 import { useComprehension } from "./use-comprehension";
+import { koLang } from "@/lib/lang";
 
 interface Props {
   matches: Record<string, VocabItem>;
@@ -19,6 +21,8 @@ interface Props {
   sentences?: { ko: string; vi: string }[];
   vocab?: VocabItem[];
   phase?: 1 | 2 | 3;
+  /** Day the passage was first taught, when today reads it again with new tasks. */
+  reviewOfDay?: number;
   questions: QuestionItem[];
   lastScore?: PracticeScore;
   onComplete?: (score?: PracticeScore) => void;
@@ -39,6 +43,7 @@ export function ReadingSection({
   sentences,
   vocab = [],
   phase = 1,
+  reviewOfDay,
   questions,
   lastScore,
   onComplete,
@@ -155,7 +160,7 @@ export function ReadingSection({
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="korean-text text-base font-extrabold text-white">
+                    <span lang="ko" className="korean-text text-base font-extrabold text-white">
                       {v.korean}
                     </span>
                     <span className="text-[11px] text-sky-300/85 italic">
@@ -211,8 +216,17 @@ export function ReadingSection({
         </div>
 
         <div className="korean-text text-sm font-bold text-indigo-300">
-          Chủ đề: {titleKo}
+          Chủ đề: <span lang="ko">{titleKo}</span>
         </div>
+        {reviewOfDay && (
+          <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">
+            <strong>Ôn lại đoạn đọc ngày {reviewOfDay}</strong> — đoạn văn giữ nguyên, nhưng câu hỏi ở Bước 3 là
+            nhiệm vụ mới. Hãy đọc lại từng câu trước khi trả lời.{" "}
+            <Link href={`/day/${reviewOfDay}?tab=reading`} className="underline text-amber-200 hover:text-white">
+              Mở bài ngày {reviewOfDay}
+            </Link>
+          </p>
+        )}
 
         {/* Individual Sentence Cards */}
         <div className="space-y-3">
@@ -231,10 +245,10 @@ export function ReadingSection({
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1 flex-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                       Câu {sIdx + 1}
                     </span>
-                    <p className="korean-text text-lg sm:text-xl text-white font-medium leading-relaxed">
+                    <p lang="ko" className="korean-text text-lg sm:text-xl text-white font-medium leading-relaxed">
                       {tokens.map((tok, i) => {
                         const matched = matchVocab(tok);
                         if (!matched) {
@@ -304,7 +318,7 @@ export function ReadingSection({
                   <div role="region" aria-label="Từ đang tra" className="rounded-xl bg-sky-950/40 border border-sky-500/40 p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 [overflow-wrap:anywhere]">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="korean-text text-lg font-bold text-white">
+                        <span lang="ko" className="korean-text text-lg font-bold text-white">
                           {selectedVocab.korean}
                         </span>
                         <NaverLookup word={selectedVocab.korean} />
@@ -319,7 +333,7 @@ export function ReadingSection({
                         {selectedVocab.vietnamese}
                       </div>
                       <div className="text-xs text-slate-400">
-                        Ví dụ: <span className="korean-text text-slate-200">{selectedVocab.exampleKo}</span> —{" "}
+                        Ví dụ: <span lang="ko" className="korean-text text-slate-200">{selectedVocab.exampleKo}</span> —{" "}
                         {selectedVocab.exampleVi || (selectedVocab.definitionVi && "Giải thích nghĩa · " + selectedVocab.definitionVi)}
                       </div>
                     </div>
@@ -330,7 +344,7 @@ export function ReadingSection({
                           queueVocabForSrs(selectedVocab.id);
                           setAddedMsg("Đã thêm vào hàng đợi SRS!");
                         }}
-                        className="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold"
+                        className="px-3 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold"
                       >
                         + Thêm vào SRS
                       </button>
@@ -370,7 +384,7 @@ export function ReadingSection({
               className="rounded-xl bg-slate-950/70 border border-slate-800 p-4 space-y-3"
             >
               <p className="korean-text text-sm font-medium text-white">
-                Câu {idx + 1}: {q.prompt}
+                Câu {idx + 1}: <span lang={koLang(q.prompt)}>{q.prompt}</span>
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {(q.options ?? []).map((opt) => {

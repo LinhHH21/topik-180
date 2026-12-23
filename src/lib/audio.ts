@@ -35,6 +35,42 @@ export function subscribeAudioState(listener: (state: AudioPlaybackState) => voi
   };
 }
 
+// Preferred speed for listen buttons that do not pass their own rate. Remembered per device.
+export type AudioSpeed = 0.8 | 1;
+const SPEED_KEY = "topik180_audio_speed_v1";
+const speedListeners = new Set<() => void>();
+
+export function getAudioSpeed(): AudioSpeed {
+  if (typeof window === "undefined") return 1;
+  try {
+    return localStorage.getItem(SPEED_KEY) === "0.8" ? 0.8 : 1;
+  } catch {
+    return 1;
+  }
+}
+
+export function setAudioSpeed(speed: AudioSpeed) {
+  try {
+    if (speed === 1) localStorage.removeItem(SPEED_KEY);
+    else localStorage.setItem(SPEED_KEY, String(speed));
+  } catch {
+    // Storage may be disabled; the choice then lasts until reload.
+  }
+  speedListeners.forEach((fn) => fn());
+}
+
+export function subscribeAudioSpeed(listener: () => void): () => void {
+  speedListeners.add(listener);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === SPEED_KEY) listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    speedListeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
 function getSharedAudio(): HTMLAudioElement | null {
   if (typeof window === "undefined") return null;
   if (!sharedAudio) {
@@ -218,7 +254,7 @@ export function playKoreanAudio(
 
   stopKoreanAudio();
   const seq = playSeq;
-  const rate = options?.rate ?? 1.0;
+  const rate = options?.rate ?? getAudioSpeed();
   const audio = getSharedAudio();
 
   const fallbackSpeak = () => {
@@ -363,7 +399,7 @@ export function playDialogueSequence(
   }
 ): () => void {
   let cancelled = false;
-  const rate = options?.rate ?? 1.0;
+  const rate = options?.rate ?? getAudioSpeed();
   const repeatCount = options?.repeatCount ?? 1;
 
   // Immediately pre-warm the first 2 dialogue lines

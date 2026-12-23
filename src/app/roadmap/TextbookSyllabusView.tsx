@@ -119,11 +119,11 @@ export default function TextbookSyllabusView({ phaseFilter, unlockPreview }: { p
                         <tr key={`ss-${u.id}`}>
                           <td className="py-2.5 pr-3 whitespace-nowrap">
                             <div className="font-bold text-white">{u.unitLabel}</div>
-                            <div className="korean-text text-sky-300">{u.titleKo}</div>
+                            <div lang="ko" className="korean-text text-sky-300">{u.titleKo}</div>
                             <div className="text-slate-400">Ngày {u.startDay}–{u.endDay}</div>
                           </td>
                           <td className="py-2.5 pr-3">
-                            <ul className="space-y-0.5 korean-text">
+                            <ul lang="ko" className="space-y-0.5 korean-text">
                               {u.scope?.subUnits.map((s) => (
                                 <li key={s}>• {s}</li>
                               ))}
@@ -133,17 +133,17 @@ export default function TextbookSyllabusView({ phaseFilter, unlockPreview }: { p
                           <td className="py-2.5 pr-3 space-y-1">
                             <div>
                               <strong className="text-amber-300">NP:</strong>{" "}
-                              <span className="korean-text">{u.grammarFocus}</span>
+                              <span lang="ko" className="korean-text">{u.grammarFocus}</span>
                             </div>
                             <div>
                               <strong className="text-sky-300">TV:</strong>{" "}
-                              <span className="korean-text">{u.scope?.vocabFocus}</span>
+                              <span lang="ko" className="korean-text">{u.scope?.vocabFocus}</span>
                             </div>
                           </td>
                           <td className="py-2.5 space-y-1">
                             <div>
                               <strong className="text-amber-200">Phát âm:</strong>{" "}
-                              <span className="korean-text">{u.scope?.pronunciationNote}</span>
+                              <span lang="ko" className="korean-text">{u.scope?.pronunciationNote}</span>
                             </div>
                             <div>
                               <strong className="text-purple-300">Văn hóa:</strong>{" "}
@@ -193,7 +193,7 @@ export default function TextbookSyllabusView({ phaseFilter, unlockPreview }: { p
                         </span>
                       </div>
                       <div className="font-bold text-sm text-white">{u.titleVi}</div>
-                      <div className="korean-text text-xs text-slate-400">{u.titleKo}</div>
+                      <div lang="ko" className="korean-text text-xs text-slate-400">{u.titleKo}</div>
                       <div className="text-[11px] text-amber-300/90 pt-1">
                         Trọng tâm: {u.grammarFocus}
                       </div>
@@ -204,7 +204,7 @@ export default function TextbookSyllabusView({ phaseFilter, unlockPreview }: { p
                               <div className="font-semibold text-slate-200">Nội dung bài học:</div>
                               <ul className="list-disc pl-4 space-y-0.5 text-slate-300 mt-0.5">
                                 {u.scope.subUnits.map((s) => (
-                                  <li key={s} className="korean-text">{s}</li>
+                                  <li lang="ko" key={s} className="korean-text">{s}</li>
                                 ))}
                               </ul>
                             </div>
@@ -214,11 +214,11 @@ export default function TextbookSyllabusView({ phaseFilter, unlockPreview }: { p
                             </div>
                             <div>
                               <span className="font-semibold text-sky-300">Từ vựng:</span>{" "}
-                              <span className="korean-text">{u.scope.vocabFocus}</span>
+                              <span lang="ko" className="korean-text">{u.scope.vocabFocus}</span>
                             </div>
                             <div>
                               <span className="font-semibold text-amber-300">Phát âm:</span>{" "}
-                              <span className="korean-text">{u.scope.pronunciationNote}</span>
+                              <span lang="ko" className="korean-text">{u.scope.pronunciationNote}</span>
                             </div>
                             <div>
                               <span className="font-semibold text-purple-300">Văn hóa (문화):</span>{" "}
@@ -233,7 +233,7 @@ export default function TextbookSyllabusView({ phaseFilter, unlockPreview }: { p
                       {unitDays.map((d) => {
                         const done = Boolean(state.progress[d]?.completedAt);
                         const isToday = d === state.settings.currentDay;
-                        if (!unlockPreview && d > state.settings.currentDay) return <span key={d} className="px-2.5 py-1 text-xs text-slate-500">N{d} · Khóa</span>;
+                        if (!unlockPreview && d > state.settings.currentDay) return <span key={d} className="px-2.5 py-1 text-xs text-slate-400">N{d} · Khóa</span>;
                         return (
                           <Link
                             key={d}

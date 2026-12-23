@@ -15,7 +15,7 @@ import {
   Volume2,
 } from "lucide-react";
 import type { RawVocabSeed } from "@/data/vocab-bank";
-import { GRAMMAR_BANK } from "@/data/grammar-bank";
+import { GRAMMAR_BANK as ALL_GRAMMAR, GRAMMAR_DUPLICATE_OF } from "@/data/grammar-bank";
 
 import { playKoreanAudio } from "@/lib/audio";
 import { analyzeKoreanWordPhonetics, toPhoneticHangul } from "@/lib/korean-phonetics";
@@ -25,6 +25,9 @@ import type { TopikLevel } from "@/types/curriculum";
 
 type Entry = RawVocabSeed & { id?: string; search: string; romaja: string; keywords: string };
 const pageSize = 8;
+// Retired duplicates stay in the bank for old review cards but are not listed twice.
+const GRAMMAR_BANK = ALL_GRAMMAR.filter((g) => !GRAMMAR_DUPLICATE_OF[g.id]);
+
 type TabFilter = "vocab" | "grammar" | "custom";
 
 function DictionarySearch({ onSearch }: { onSearch: (value: string) => void }) {
@@ -55,7 +58,7 @@ function DictionarySearch({ onSearch }: { onSearch: (value: string) => void }) {
               timer.current = setTimeout(() => startTransition(() => onSearch(value)), 80);
             }}
             placeholder="Nhập tiếng Hàn hoặc tiếng Việt…"
-            className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-500 focus:outline-none text-sm text-white placeholder:text-slate-500"
+            className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-500 focus:outline-none text-sm text-white placeholder:text-slate-400"
           />
         </div>
         <button type="submit" aria-haspopup="dialog" className="rounded-xl bg-emerald-400 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-300">
@@ -286,11 +289,11 @@ export default function DictionaryPage() {
                 <Sparkles className="w-3.5 h-3.5" /> Phân tích cách đọc nối âm trực tiếp:
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="korean-text text-base font-bold text-white">
+                <span lang="ko" className="korean-text text-base font-bold text-white">
                   {livePhonetic.original}
                 </span>
                 <span className="text-slate-400">→</span>
-                <span className="korean-text text-base font-bold text-emerald-300">
+                <span lang="ko" className="korean-text text-base font-bold text-emerald-300">
                   [{livePhonetic.phonetic}]
                 </span>
                 <span className="text-xs font-mono text-sky-300">/{livePhonetic.romaja}/</span>
@@ -356,7 +359,7 @@ export default function DictionaryPage() {
                 onClick={() => { setLevelFilter(lv); setPage(0); }}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${
                   levelFilter === lv
-                    ? "bg-sky-600 text-white"
+                    ? "bg-sky-700 text-white"
                     : "bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-200"
                 }`}
               >
@@ -389,7 +392,7 @@ export default function DictionaryPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs text-slate-300 mb-1">Từ tiếng Hàn *</label>
-              <input
+              <input lang="ko"
                 type="text"
                 required
                 value={newKo}
@@ -431,7 +434,7 @@ export default function DictionaryPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs text-slate-300 mb-1">Câu ví dụ tiếng Hàn (tùy chọn)</label>
-              <input
+              <input lang="ko"
                 type="text"
                 value={newExKo}
                 onChange={(e) => setNewExKo(e.target.value)}
@@ -487,10 +490,10 @@ export default function DictionaryPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="korean-text text-lg font-extrabold text-white">
+                        <span lang="ko" className="korean-text text-lg font-extrabold text-white">
                           {v.korean}
                         </span>
-                        <span className="korean-text text-xs text-emerald-300 font-semibold">
+                        <span lang="ko" className="korean-text text-xs text-emerald-300 font-semibold">
                           [{phonetic}]
                         </span>
                         <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-semibold">
@@ -525,7 +528,7 @@ export default function DictionaryPage() {
                         className={`px-2.5 py-2 rounded-lg text-[11px] font-semibold transition ${
                           isQueued
                             ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                            : "bg-slate-800 hover:bg-sky-600 text-sky-300 hover:text-white"
+                            : "bg-slate-800 hover:bg-sky-700 text-sky-300 hover:text-white"
                         }`}
                       >
                         {isQueued ? "Đã thêm SRS" : "+ Ôn SRS"}
@@ -535,7 +538,7 @@ export default function DictionaryPage() {
 
                   <div className="rounded-xl bg-slate-950/70 border border-slate-800/80 px-3 py-2 text-xs flex items-center justify-between gap-2">
                     <div>
-                      <div className="korean-text text-sky-200">{v.exampleKo}</div>
+                      <div lang="ko" className="korean-text text-sky-200">{v.exampleKo}</div>
                       <div className="text-slate-400 mt-0.5">{v.exampleVi || (v.definitionVi && "Giải thích nghĩa · " + v.definitionVi)}</div>
                     </div>
                     <button
@@ -568,7 +571,7 @@ export default function DictionaryPage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-indigo-400" />
-                  <span className="korean-text text-base font-extrabold text-white">
+                  <span lang="ko" className="korean-text text-base font-extrabold text-white">
                     {g.pattern}
                   </span>
                 </div>
@@ -582,7 +585,7 @@ export default function DictionaryPage() {
               {g.examples[0] && (
                 <div className="rounded-xl bg-slate-950/80 border border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
                   <div>
-                    <div className="korean-text text-sky-200 font-medium">{g.examples[0].ko}</div>
+                    <div lang="ko" className="korean-text text-sky-200 font-medium">{g.examples[0].ko}</div>
                     <div className="text-slate-400 mt-0.5">{g.examples[0].vi}</div>
                   </div>
                   <button
@@ -629,10 +632,10 @@ export default function DictionaryPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="korean-text text-lg font-extrabold text-white">
+                        <span lang="ko" className="korean-text text-lg font-extrabold text-white">
                           {v.korean}
                         </span>
-                        <span className="korean-text text-xs text-emerald-300 font-semibold">
+                        <span lang="ko" className="korean-text text-xs text-emerald-300 font-semibold">
                           [{v.pronunciation}]
                         </span>
                       </div>
@@ -665,7 +668,7 @@ export default function DictionaryPage() {
 
                   {v.exampleKo && v.exampleKo !== `${v.korean}.` && (
                     <div className="text-xs text-slate-300 bg-slate-950/70 rounded-lg px-3 py-2">
-                      <div className="korean-text text-sky-200">{v.exampleKo}</div>
+                      <div lang="ko" className="korean-text text-sky-200">{v.exampleKo}</div>
                       <div className="text-slate-400">{v.exampleVi || (v.definitionVi && "Giải thích nghĩa · " + v.definitionVi)}</div>
                     </div>
                   )}

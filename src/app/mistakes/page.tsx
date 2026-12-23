@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useStore } from "@/lib/store";
 import type { SkillType } from "@/types/curriculum";
 import { playKoreanAudio } from "@/lib/audio";
+import { koLang } from "@/lib/lang";
 
 const SKILL_FILTERS: { id: "all" | SkillType; label: string }[] = [
   { id: "all", label: "Tất cả" },
@@ -58,7 +59,7 @@ function MistakeList() {
             <AlertTriangle className="w-6 h-6 text-rose-400" /> Sổ tay lỗi sai thông minh
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            Mọi câu sai trong Daily Quiz hoặc Thi thử sẽ tự động lưu tại đây. Trả lời đúng <strong>2 lần liên tiếp</strong> để xóa lỗi!
+            Mọi câu sai trong bài kiểm tra cuối ngày hoặc Thi thử sẽ tự động lưu tại đây. Trả lời đúng <strong>2 lần liên tiếp</strong> để xóa lỗi!
           </p>
         </div>
         <div className="text-xs px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-semibold">
@@ -120,8 +121,8 @@ function MistakeList() {
                   )}
                 </div>
 
-                {q.contextKo && <p className="korean-text whitespace-pre-line text-sm text-slate-300">{q.contextKo}</p>}
-                <p className="korean-text text-sm sm:text-base font-semibold text-white">
+                {q.contextKo && <p lang="ko" className="korean-text whitespace-pre-line text-sm text-slate-300">{q.contextKo}</p>}
+                <p lang={koLang(q.prompt)} className="korean-text text-sm sm:text-base font-semibold text-white">
                   {q.prompt}
                 </p>
 
@@ -136,7 +137,7 @@ function MistakeList() {
                       }
                     }
                     return (
-                      <button
+                      <button lang="ko"
                         key={opt}
                         disabled={Boolean(chosen)}
                         onClick={() => handlePracticeAnswer(q.id, opt, q.answer)}

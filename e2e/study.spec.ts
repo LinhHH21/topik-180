@@ -232,7 +232,7 @@ test("backup rejects invalid data and restores an exported snapshot after confir
   await expect(page.getByText(/Tệp sao lưu không hợp lệ/)).toBeVisible();
   expect(await snapshot(page)).toEqual(before);
   page.once("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "Reset tiến độ" }).click();
+  await page.getByRole("button", { name: "Đặt lại tiến độ" }).click();
   await expect.poll(async () => (await snapshot(page)).settings.currentDay).toBe(1);
   // File.text() resolves after setInputFiles, so wait for dismissal before importing again.
   const dismissed = page.waitForEvent("dialog").then((dialog) => dialog.dismiss());
@@ -244,7 +244,10 @@ test("backup rejects invalid data and restores an exported snapshot after confir
   await accepted;
   await expect(page.getByText(/Đã khôi phục tiến độ/)).toBeVisible();
   await page.reload();
-  expect(await snapshot(page)).toEqual(before);
+  // A restore is a reset point for cloud sync, so it records when it happened.
+  const { resetAt, ...restored } = await snapshot(page);
+  expect(resetAt).toEqual(expect.any(Number));
+  expect(restored).toEqual(before);
 });
 
 test("header controls fit narrow mobile screens", async ({ page }) => {

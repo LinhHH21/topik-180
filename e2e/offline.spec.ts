@@ -28,6 +28,8 @@ test("downloaded day and Seoul recording survive offline navigation", async ({ p
   await page.goto("/day/1?tab=grammar");
   await expect(page.getByPlaceholder(/Hoặc tự gõ/).first()).toBeVisible();
   await page.getByRole("button", { name: "Từ vựng SRS" }).click();
+  // Space on the focused tab button would activate it; flip from the page instead.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press("Space");
   await page.keyboard.press("3");
   await expect

@@ -195,7 +195,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                     onClick={() => setNumberInput(String(preset))}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${
                       parsedNumber === preset
-                        ? "bg-sky-600 border-sky-400 text-white"
+                        ? "bg-sky-700 border-sky-400 text-white"
                         : "bg-slate-900 border-slate-800 text-slate-300 hover:border-sky-400"
                     }`}
                   >
@@ -216,12 +216,12 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                     <button
                       type="button"
                       onClick={() => playKoreanAudio(liveSino, { rate: 0.8 })}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-[11px] font-bold text-white"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-700 hover:bg-sky-800 text-[11px] font-bold text-white"
                     >
                       <Volume2 className="w-3.5 h-3.5" /> Nghe
                     </button>
                   </div>
-                  <div className="korean-text text-xl font-black text-white">{liveSino}</div>
+                  <div lang="ko" className="korean-text text-xl font-black text-white">{liveSino}</div>
                   <div className="text-xs text-sky-300/85 italic">
                     /{romanizeHangul(liveSino, { hyphenate: true })}/
                   </div>
@@ -233,7 +233,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                     >
                       <span>
                         Đọc tiền ({parsedNumber.toLocaleString("vi-VN")}₩):{" "}
-                        <strong className="korean-text text-amber-300">{liveSino} 원</strong>
+                        <strong lang="ko" className="korean-text text-amber-300">{liveSino} 원</strong>
                       </span>
                       <Volume2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                     </button>
@@ -250,7 +250,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                       <button
                         type="button"
                         onClick={() => playKoreanAudio(liveNative.standalone, { rate: 0.8 })}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-[11px] font-bold text-white"
                       >
                         <Volume2 className="w-3.5 h-3.5" /> Nghe
                       </button>
@@ -258,7 +258,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                   </div>
                   {liveNative ? (
                     <>
-                      <div className="korean-text text-xl font-black text-white">
+                      <div lang="ko" className="korean-text text-xl font-black text-white">
                         {liveNative.standalone}
                       </div>
                       <div className="text-xs text-emerald-300/85 italic">
@@ -272,7 +272,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                         >
                           <span>
                             Ghép đơn vị:{" "}
-                            <strong className="korean-text text-amber-300">
+                            <strong lang="ko" className="korean-text text-amber-300">
                               {liveNative.withCounter} 개
                             </strong>
                           </span>
@@ -286,7 +286,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                           >
                             <span>
                               Giờ:{" "}
-                              <strong className="korean-text text-sky-300">
+                              <strong lang="ko" className="korean-text text-sky-300">
                                 {liveNative.withCounter} 시
                               </strong>
                             </span>
@@ -321,7 +321,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                   className="rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-sky-400/60 p-2.5 text-center transition"
                 >
                   <div className="text-[11px] font-bold text-slate-400">{n.value}</div>
-                  <div className="korean-text text-xl font-black text-white mt-0.5">{n.korean}</div>
+                  <div lang="ko" className="korean-text text-xl font-black text-white mt-0.5">{n.korean}</div>
                   <div className="text-[11px] text-sky-300 font-medium">{n.romaja}</div>
                   {n.hanVietCue && (
                     <div className="text-[10px] text-slate-400 mt-0.5">({n.hanVietCue})</div>
@@ -340,7 +340,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                 >
                   <div>
                     <div className="text-[11px] font-bold text-amber-300">{u.value}</div>
-                    <div className="korean-text text-base font-black text-white">{u.korean}</div>
+                    <div lang="ko" className="korean-text text-base font-black text-white">{u.korean}</div>
                     <div className="text-[10px] text-sky-300/85">
                       {u.romaja} • {u.hanVietCue}
                     </div>
@@ -360,12 +360,12 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
             {/* 5 Shortening Trap Alert */}
             <div className="rounded-xl bg-amber-500/10 border border-amber-500/35 p-3 text-xs text-amber-100">
               <strong>⚠️ 5 số bắt buộc rút gọn khi đứng trước đơn vị (개, 명, 시, 살...):</strong>{" "}
-              <span className="korean-text font-bold text-amber-300">
+              <span lang="ko" className="korean-text font-bold text-amber-300">
                 하나→한 • 둘→두 • 셋→세 • 넷→네 • 스물→스무
               </span>{" "}
-              (vd: 1 giờ = <span className="korean-text font-bold">한 시</span>, 2 người ={" "}
-              <span className="korean-text font-bold">두 명</span>, 20 tuổi ={" "}
-              <span className="korean-text font-bold">스무 살</span>).
+              (vd: 1 giờ = <span lang="ko" className="korean-text font-bold">한 시</span>, 2 người ={" "}
+              <span lang="ko" className="korean-text font-bold">두 명</span>, 20 tuổi ={" "}
+              <span lang="ko" className="korean-text font-bold">스무 살</span>).
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
@@ -379,12 +379,12 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                   <div className="flex items-center justify-center gap-1.5 text-[11px] font-bold text-slate-400">
                     <span>{n.value}</span>
                     {n.shortForm && (
-                      <span className="korean-text px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px]">
+                      <span lang="ko" className="korean-text px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px]">
                         → {n.shortForm}
                       </span>
                     )}
                   </div>
-                  <div className="korean-text text-xl font-black text-white mt-0.5">{n.korean}</div>
+                  <div lang="ko" className="korean-text text-xl font-black text-white mt-0.5">{n.korean}</div>
                   <div className="text-[11px] text-emerald-300 font-medium">{n.romaja}</div>
                 </button>
               ))}
@@ -402,12 +402,12 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-bold text-emerald-300">{t.value}</span>
                       {t.shortForm && (
-                        <span className="korean-text text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">
+                        <span lang="ko" className="korean-text text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">
                           → {t.shortForm}
                         </span>
                       )}
                     </div>
-                    <div className="korean-text text-base font-black text-white">{t.korean}</div>
+                    <div lang="ko" className="korean-text text-base font-black text-white">{t.korean}</div>
                     <div className="text-[10px] text-slate-400">{t.romaja}</div>
                   </div>
                   <Volume2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -445,7 +445,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <span className="text-[11px] font-bold text-amber-300">{it.label}</span>
-                            <span className="korean-text text-sm font-bold text-white">{it.ko}</span>
+                            <span lang="ko" className="korean-text text-sm font-bold text-white">{it.ko}</span>
                           </div>
                           <div className="text-[11px] text-sky-300/80 italic">/{it.romaja}/</div>
                           <div className="text-[11px] text-slate-400 truncate">{it.vi}</div>
@@ -474,7 +474,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="korean-text text-sm font-black text-white">{c.counter}</span>
+                      <span lang="ko" className="korean-text text-sm font-black text-white">{c.counter}</span>
                       <span
                         className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
                           c.system === "native"
@@ -487,7 +487,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                       <span className="text-xs text-slate-300">{c.meaningVi}</span>
                     </div>
                     <div className="text-[11px] text-slate-400 mt-0.5">
-                      VD: <strong className="korean-text text-sky-200">{c.exampleKo}</strong> (
+                      VD: <strong lang="ko" className="korean-text text-sky-200">{c.exampleKo}</strong> (
                       {c.exampleVi})
                     </div>
                   </div>
@@ -519,7 +519,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                     </span>
                     <h3 className="text-sm sm:text-base font-bold text-white">
                       {rule.nameVi}{" "}
-                      <span className="korean-text text-sky-300 font-semibold text-xs">
+                      <span lang="ko" className="korean-text text-sky-300 font-semibold text-xs">
                         ({rule.nameKo})
                       </span>
                     </h3>
@@ -543,11 +543,11 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="korean-text text-sm font-bold text-white">
+                          <span lang="ko" className="korean-text text-sm font-bold text-white">
                             {ex.written}
                           </span>
-                          <span className="text-slate-500 text-xs">→</span>
-                          <span className="korean-text text-sm font-bold text-amber-300">
+                          <span className="text-slate-400 text-xs" aria-hidden="true">→</span>
+                          <span lang="ko" className="korean-text text-sm font-bold text-amber-300">
                             [{ex.spoken}]
                           </span>
                         </div>
@@ -583,7 +583,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
             {/* Live Result Display */}
             <div className="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-4">
-                <button
+                <button lang="ko"
                   type="button"
                   onClick={() => playKoreanAudio(composedChar, { rate: 0.8 })}
                   className="w-20 h-20 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600/35 border-2 border-indigo-400/50 flex items-center justify-center korean-text text-5xl font-black text-white transition shadow-lg"
@@ -593,17 +593,17 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                 </button>
                 <div className="space-y-1">
                   <div className="flex items-center gap-1.5 text-sm font-bold">
-                    <span className="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 korean-text">
+                    <span lang="ko" className="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 korean-text">
                       {BUILDER_INITIALS[choIdx]}
                     </span>
                     <span className="text-slate-500">+</span>
-                    <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 korean-text">
+                    <span lang="ko" className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 korean-text">
                       {BUILDER_VOWELS[jungIdx]}
                     </span>
                     {activePatchim && (
                       <>
                         <span className="text-slate-500">+</span>
-                        <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 korean-text">
+                        <span lang="ko" className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 korean-text">
                           {activePatchim}
                         </span>
                       </>
@@ -637,7 +637,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {BUILDER_INITIALS.map((c, idx) => (
-                    <button
+                    <button lang="ko"
                       key={c}
                       type="button"
                       onClick={() => {
@@ -662,7 +662,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {BUILDER_VOWELS.map((v, idx) => (
-                    <button
+                    <button lang="ko"
                       key={v}
                       type="button"
                       onClick={() => {
@@ -671,7 +671,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                       }}
                       className={`korean-text w-9 h-9 rounded-lg text-base font-bold border transition ${
                         jungIdx === idx
-                          ? "bg-emerald-600 border-emerald-400 text-white"
+                          ? "bg-emerald-700 border-emerald-400 text-white"
                           : "bg-slate-950 border-slate-800 text-slate-200 hover:border-emerald-400"
                       }`}
                     >
@@ -700,7 +700,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                           : "bg-slate-950 border-slate-800 text-slate-300 hover:border-amber-400"
                       }`}
                     >
-                      <span className="korean-text">{f.label}</span>{" "}
+                      <span lang="ko" className="korean-text">{f.label}</span>{" "}
                       <span className="text-[10px] opacity-75">({f.soundVi})</span>
                     </button>
                   ))}
@@ -728,14 +728,14 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/50 korean-text text-2xl font-black text-amber-200 flex items-center justify-center">
+                      <span lang="ko" className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/50 korean-text text-2xl font-black text-amber-200 flex items-center justify-center">
                         {group.sound}
                       </span>
                       <div>
                         <div className="text-xs font-bold text-white">{group.viClosing}</div>
                         <div className="text-[11px] text-slate-400">
                           Gồm chữ đáy:{" "}
-                          <span className="korean-text text-sky-300 font-bold">
+                          <span lang="ko" className="korean-text text-sky-300 font-bold">
                             {group.members.join(", ")}
                           </span>
                         </div>
@@ -751,7 +751,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                         onClick={() => playKoreanAudio(ex.ko, { rate: 0.8 })}
                         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs transition"
                       >
-                        <span className="korean-text font-bold text-white">{ex.ko}</span>
+                        <span lang="ko" className="korean-text font-bold text-white">{ex.ko}</span>
                         <span className="text-amber-300 text-[11px]">{ex.pron}</span>
                         <span className="text-slate-400 text-[11px]">({ex.vi})</span>
                         <Volume2 className="w-3 h-3 text-sky-400" />
@@ -772,12 +772,12 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
           {selectedTip && (
             <div className="rounded-2xl bg-indigo-950/50 border border-indigo-500/40 p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-14 h-14 rounded-xl bg-indigo-600/25 border border-indigo-400/50 flex items-center justify-center korean-text text-3xl font-black text-white">
+                <div lang="ko" className="w-14 h-14 rounded-xl bg-indigo-600/25 border border-indigo-400/50 flex items-center justify-center korean-text text-3xl font-black text-white">
                   {selectedTip.char}
                 </div>
                 <div>
                   <div className="text-sm font-bold text-white">
-                    <span className="korean-text text-sky-300">{selectedTip.nameKo}</span> • Romaja:{" "}
+                    <span lang="ko" className="korean-text text-sky-300">{selectedTip.nameKo}</span> • Romaja:{" "}
                     <span className="text-amber-300">{selectedTip.romaja}</span> • Gần tiếng Việt:{" "}
                     <span className="text-emerald-300">{selectedTip.viCue}</span>
                   </div>
@@ -814,7 +814,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                       : "bg-slate-900/80 border-slate-800 hover:border-indigo-400/60"
                   }`}
                 >
-                  <div className="korean-text text-2xl font-black text-white">{c.char}</div>
+                  <div lang="ko" className="korean-text text-2xl font-black text-white">{c.char}</div>
                   <div className="text-[11px] font-semibold text-sky-300">{c.romaja}</div>
                   <div className="text-[10px] text-slate-400 truncate">{c.viCue}</div>
                 </button>
@@ -842,7 +842,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                       : "bg-slate-900/80 border-slate-800 hover:border-rose-400/60"
                   }`}
                 >
-                  <div className="korean-text text-2xl font-black text-white">{c.char}</div>
+                  <div lang="ko" className="korean-text text-2xl font-black text-white">{c.char}</div>
                   <div className="text-[11px] font-semibold text-rose-300">{c.romaja}</div>
                   <div className="text-[10px] text-slate-400 truncate">{c.viCue}</div>
                 </button>
@@ -870,7 +870,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                       : "bg-slate-900/80 border-slate-800 hover:border-emerald-400/60"
                   }`}
                 >
-                  <div className="korean-text text-2xl font-black text-white">{v.char}</div>
+                  <div lang="ko" className="korean-text text-2xl font-black text-white">{v.char}</div>
                   <div className="text-[11px] font-semibold text-emerald-300">{v.romaja}</div>
                   <div className="text-[10px] text-slate-400 truncate">{v.viCue}</div>
                 </button>
@@ -898,7 +898,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                       : "bg-slate-900/80 border-slate-800 hover:border-amber-400/60"
                   }`}
                 >
-                  <div className="korean-text text-2xl font-black text-white">{v.char}</div>
+                  <div lang="ko" className="korean-text text-2xl font-black text-white">{v.char}</div>
                   <div className="text-[11px] font-semibold text-amber-300">{v.romaja}</div>
                   <div className="text-[10px] text-slate-400">{v.components}</div>
                 </button>
@@ -927,7 +927,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                         onClick={() => playKoreanAudio(it.ko, { rate: 0.75 })}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs transition"
                       >
-                        <span className="korean-text font-bold text-white">{it.ko}</span>
+                        <span lang="ko" className="korean-text font-bold text-white">{it.ko}</span>
                         <span className="text-sky-300 text-[11px]">/{it.romaja}/</span>
                         <span className="text-slate-400 text-[11px]">• {it.viCue}</span>
                         <Volume2 className="w-3.5 h-3.5 text-sky-400" />
@@ -974,7 +974,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                 </div>
 
                 <div className="rounded-xl bg-slate-950/90 border border-slate-800 p-5 text-center space-y-2">
-                  <div className="korean-text text-4xl font-black text-white">
+                  <div lang="ko" className="korean-text text-4xl font-black text-white">
                     {currentQuiz.word}
                   </div>
                   <div className="text-xs text-slate-400">
@@ -1001,7 +1001,7 @@ export function HangulGuidePanel({ compact = false }: { compact?: boolean }) {
                       else if (isPicked) cls = "bg-rose-500/20 border-rose-500 text-rose-200";
                     }
                     return (
-                      <button
+                      <button lang="ko"
                         key={opt}
                         type="button"
                         disabled={pickedOption !== null}

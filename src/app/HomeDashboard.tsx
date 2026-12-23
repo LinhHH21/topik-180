@@ -60,6 +60,24 @@ export default function HomeDashboard({ lessons }: { lessons: LessonSummary[] })
   ] as const;
   const resume =
     sections.find(([tab, done]) => tab === position?.tab && !done) ?? sections.find(([, done]) => !done);
+  const resumeTabLabel: Record<string, string> = {
+    vocab: "Từ vựng",
+    grammar: "Ngữ pháp",
+    listening: "Nghe",
+    reading: "Đọc",
+    speaking: "Nói",
+    writing: "Viết",
+    quiz: "Kiểm tra cuối ngày",
+  };
+  // The flashcard deck remembers its chunk and card; show which card "Học tiếp" reopens.
+  const vocabCount = lesson.vocabIds.length;
+  const resumeCard =
+    resume?.[0] === "vocab" && position?.tab === "vocab" && typeof position.index === "number"
+      ? position.index + (position.chunk === "part2" && vocabCount > 8 ? Math.ceil(vocabCount / 2) : 0) + 1
+      : null;
+  const resumeDetail = resume
+    ? resumeTabLabel[resume[0]] + (resumeCard ? ` · thẻ ${Math.min(resumeCard, vocabCount)}/${vocabCount}` : "")
+    : "";
   const cards = Object.values(state.srs).filter(card => !card.vocabId.startsWith("grammar:"));
   const learnedVocabCount = cards.filter((card) => card.reps > 0).length;
   const newWordsToday = cards.filter((card) => card.firstReviewedOn === today).length;
@@ -166,7 +184,7 @@ export default function HomeDashboard({ lessons }: { lessons: LessonSummary[] })
               Ngày {lesson.dayNumber} / 180: <span className="text-indigo-300">{lesson.topicVi}</span>
             </h1>
             <Link href="/roadmap?view=syllabus" className="text-sm text-sky-300">Giáo trình đồng hành · {{ thth: "Tổng Hợp 1–3", yonsei: "Yonsei 1–3", seoul: "Seoul 1A–3B" }[state.settings.textbookTrack ?? "thth"]}</Link>
-            <p className="korean-text text-base text-sky-300/90 font-medium">{lesson.topicKo}</p>
+            <p lang="ko" className="korean-text text-base text-sky-300/90 font-medium">{lesson.topicKo}</p>
             <p className="text-sm text-slate-300">{lesson.summaryVi}</p>
             <div className="flex justify-between text-xs text-slate-300 pt-1">
               <span>Đã qua {completedDaysCount}/180 bài</span>
@@ -195,7 +213,7 @@ export default function HomeDashboard({ lessons }: { lessons: LessonSummary[] })
               {!resume
                 ? "Xem kết quả học tập"
                 : position || studied || completedStepsCount
-                  ? "Tiếp tục bài hôm nay"
+                  ? "Học tiếp: " + resumeDetail
                   : "Bắt đầu học Ngày " + currentDay}
               <ArrowRight className="w-4 h-4" />
             </Link>
@@ -342,7 +360,7 @@ export default function HomeDashboard({ lessons }: { lessons: LessonSummary[] })
           <div className="mt-2 text-2xl font-bold text-white">
             {currentStreak} <span className="text-sm font-normal text-slate-400">ngày</span>
           </div>
-          <div className="text-xs text-slate-500 mt-1">Kỷ lục: {state.settings.longestStreak} ngày</div>
+          <div className="text-xs text-slate-400 mt-1">Kỷ lục: {state.settings.longestStreak} ngày</div>
         </div>
 
         <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-4">
@@ -372,7 +390,7 @@ export default function HomeDashboard({ lessons }: { lessons: LessonSummary[] })
               ngày · {180 - completedDaysCount} bài còn lại
             </span>
           </div>
-          <div className="text-xs text-slate-500 mt-1">
+          <div className="text-xs text-slate-400 mt-1">
             {plan
               ? `Đích ${plan.deadline} · ${state.settings.targetLevel.replace("_", " ")}`
               : hydrated

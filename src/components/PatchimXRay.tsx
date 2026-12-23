@@ -21,11 +21,11 @@ export function PatchimXRay({ word }: { word: string }) {
         </div>
         <div className="flex items-center gap-1.5 text-xs">
           {prefix && (
-            <span className="korean-text text-slate-500 line-through decoration-slate-600">
+            <span lang="ko" className="korean-text text-slate-400 line-through decoration-slate-500">
               {prefix}
             </span>
           )}
-          <span className="korean-text px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-200 font-black text-base">
+          <span lang="ko" className="korean-text px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-200 font-black text-base">
             {info.char}
           </span>
           <span className="text-[11px] text-slate-400">← Chỉ nhìn chữ này!</span>
@@ -38,7 +38,7 @@ export function PatchimXRay({ word }: { word: string }) {
           <div className="text-[10px] font-semibold uppercase text-indigo-300">
             1. Phụ âm đầu
           </div>
-          <div className="korean-text text-2xl font-black text-white mt-0.5">
+          <div lang="ko" className="korean-text text-2xl font-black text-white mt-0.5">
             {info.initialChar}
           </div>
           <div className="text-[10px] text-slate-400">Ở trên / trái</div>
@@ -48,7 +48,7 @@ export function PatchimXRay({ word }: { word: string }) {
           <div className="text-[10px] font-semibold uppercase text-emerald-300">
             2. Nguyên âm
           </div>
-          <div className="korean-text text-2xl font-black text-white mt-0.5">
+          <div lang="ko" className="korean-text text-2xl font-black text-white mt-0.5">
             {info.vowelChar}
           </div>
           <div className="text-[10px] text-slate-400">
@@ -70,7 +70,7 @@ export function PatchimXRay({ word }: { word: string }) {
           >
             3. Tầng đáy (Patchim)
           </div>
-          <div
+          <div lang="ko"
             className={`korean-text text-2xl font-black mt-0.5 ${
               info.hasPatchim ? "text-amber-200" : "text-slate-600"
             }`}
@@ -90,7 +90,7 @@ export function PatchimXRay({ word }: { word: string }) {
       {/* Trap alert when horizontal vowel with no patchim (구, 교, 고, 모, 크...) */}
       {info.isHorizontalVowel && !info.hasPatchim && (
         <div className="rounded-lg bg-sky-950/50 border border-sky-500/30 px-3 py-2 text-[11px] text-sky-200">
-          <strong>Mẹo tránh bẫy:</strong> Nét <span className="korean-text font-bold">{info.vowelChar}</span> nằm bên dưới <span className="korean-text font-bold">{info.initialChar}</span> trong chữ <span className="korean-text font-bold">{info.char}</span> là <strong>nguyên âm nằm ngang</strong>, KHÔNG phải patchim! Muốn có patchim thì phải có thêm tầng thứ 3 nằm dưới cả {info.vowelChar} (như chữ <span className="korean-text font-bold">국</span>).
+          <strong>Mẹo tránh bẫy:</strong> Nét <span lang="ko" className="korean-text font-bold">{info.vowelChar}</span> nằm bên dưới <span lang="ko" className="korean-text font-bold">{info.initialChar}</span> trong chữ <span lang="ko" className="korean-text font-bold">{info.char}</span> là <strong>nguyên âm nằm ngang</strong>, KHÔNG phải patchim! Muốn có patchim thì phải có thêm tầng thứ 3 nằm dưới cả {info.vowelChar} (như chữ <span lang="ko" className="korean-text font-bold">국</span>).
         </div>
       )}
     </div>
@@ -183,8 +183,8 @@ export function PatchimQuickTrainer() {
       </div>
 
       <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-6 text-center space-y-2">
-        <div className="korean-text text-5xl font-black tracking-wide">
-          <span className="text-slate-500">{prefix}</span>
+        <div lang="ko" className="korean-text text-5xl font-black tracking-wide">
+          <span className="text-slate-400">{prefix}</span>
           <span className="text-amber-300 underline decoration-amber-400/60 underline-offset-8">
             {lastChar}
           </span>

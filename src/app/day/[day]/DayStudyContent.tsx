@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -62,6 +62,29 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
   ];
 
   const activeTab = tabs.find((tab) => tab.id === searchParams.get("tab"))?.id ?? "vocab";
+  const doneTabs = tabs.filter((t) => t.done).length;
+
+  // Show a fade on the right edge while more skill tabs are hidden off-screen.
+  const tabStripRef = useRef<HTMLDivElement>(null);
+  const [moreTabsRight, setMoreTabsRight] = useState(false);
+  useEffect(() => {
+    const strip = tabStripRef.current;
+    if (!strip) return;
+    const update = () => setMoreTabsRight(strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 4);
+    update();
+    strip.addEventListener("scroll", update, { passive: true });
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    observer?.observe(strip);
+    return () => {
+      strip.removeEventListener("scroll", update);
+      observer?.disconnect();
+    };
+  }, []);
+  useEffect(() => {
+    tabStripRef.current
+      ?.querySelector<HTMLElement>('[aria-pressed="true"]')
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [activeTab]);
 
   useEffect(() => {
     if (hydrated && activeTab !== "vocab") rememberPosition(dayNumber, { tab: activeTab });
@@ -82,7 +105,7 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
           <h1 className="text-lg sm:text-2xl font-extrabold text-white mt-1">
             Ngày {lesson.dayNumber}: {lesson.topicVi}
           </h1>
-          <p className="hidden sm:block korean-text text-sm text-sky-300">{lesson.topicKo}</p>
+          <p lang="ko" className="hidden sm:block korean-text text-sm text-sky-300">{lesson.topicKo}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -123,7 +146,7 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
             <span className="text-xs font-bold text-white">
               {textbookPlan.unit.bookTitle} • {textbookPlan.unit.unitLabel}: {textbookPlan.unit.titleVi}
             </span>
-            <span className="korean-text text-xs text-sky-300/90">
+            <span lang="ko" className="korean-text text-xs text-sky-300/90">
               ({textbookPlan.unit.titleKo})
             </span>
             <span className="text-[11px] px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 font-semibold">
@@ -136,10 +159,11 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
               <button
                 key={tr}
                 type="button"
+                aria-pressed={activeTrack === tr}
                 onClick={() => updateSettings({ textbookTrack: tr })}
                 className={`px-2.5 py-1 rounded-md font-semibold transition ${
                   activeTrack === tr
-                    ? "bg-sky-600 text-white"
+                    ? "bg-sky-700 text-white"
                     : "text-slate-400 hover:text-slate-200"
                 }`}
               >
@@ -197,14 +221,14 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
                   <label><input type="checkbox" className="mr-2"
                     checked={Boolean(state.textbookParts?.[`${textbookPlan.unit.id}-${index}`]?.done)}
                     onChange={event => setTextbookPart(`${textbookPlan.unit.id}-${index}`, event.target.checked)}
-                  />{s}{textbookPlan.todaySubUnits.includes(s) ? " ← Hôm nay" : ""}</label>
+                  /><span lang="ko">{s}</span>{textbookPlan.todaySubUnits.includes(s) ? " ← Hôm nay" : ""}</label>
                 </li>
               ))}
             </ul>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5 pt-1 border-t border-slate-800/80">
               <div><strong className="text-emerald-300">Chức năng:</strong> {textbookPlan.unit.scope.functionsVi}</div>
-              <div><strong className="text-sky-300">Từ vựng:</strong> <span className="korean-text">{textbookPlan.unit.scope.vocabFocus}</span></div>
-              <div><strong className="text-amber-300">Phát âm:</strong> <span className="korean-text">{textbookPlan.unit.scope.pronunciationNote}</span></div>
+              <div><strong className="text-sky-300">Từ vựng:</strong> <span lang="ko" className="korean-text">{textbookPlan.unit.scope.vocabFocus}</span></div>
+              <div><strong className="text-amber-300">Phát âm:</strong> <span lang="ko" className="korean-text">{textbookPlan.unit.scope.pronunciationNote}</span></div>
               <div><strong className="text-purple-300">Văn hóa (문화):</strong> {textbookPlan.unit.scope.cultureVi}</div>
             </div>
           </div>
@@ -213,26 +237,48 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
 
       </details>
       {/* Horizontal Skill Tabs */}
-      <div className="flex overflow-x-auto gap-2 pb-1">
-        {tabs.map((t) => {
-          const Icon = t.icon;
-          const active = activeTab === t.id;
-          return (
-            <button
-              key={t.id}
-              onClick={() => selectTab(t.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap border transition ${
-                active
-                  ? "bg-indigo-600 text-white border-indigo-500 shadow-lg shadow-indigo-600/20"
-                  : "bg-slate-900/70 text-slate-300 border-slate-800 hover:border-slate-600"
-              }`}
-            >
-              <Icon className="w-4 h-4" />
-              {t.label}
-              {t.done && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />}
-            </button>
-          );
-        })}
+      <div className="flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
+          <div ref={tabStripRef} role="group" aria-label="Phần học trong ngày" className="flex overflow-x-auto gap-2 pb-1">
+            {tabs.map((t) => {
+              const Icon = t.icon;
+              const active = activeTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  aria-pressed={active}
+                  onClick={() => selectTab(t.id)}
+                  className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap border transition ${
+                    active
+                      ? "bg-indigo-600 text-white border-indigo-300 border-b-4 shadow-lg shadow-indigo-600/20"
+                      : "bg-slate-900/70 text-slate-300 border-slate-800 hover:border-slate-600"
+                  }`}
+                >
+                  <Icon className="w-4 h-4" aria-hidden="true" />
+                  {t.label}
+                  {t.done && (
+                    <>
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
+                      <span className="sr-only">, đã xong</span>
+                    </>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          {moreTabsRight && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-slate-950 via-slate-950/80 to-transparent"
+            />
+          )}
+        </div>
+        <span
+          className="shrink-0 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-300 whitespace-nowrap"
+          title={`Đã xong ${doneTabs} trong ${tabs.length} phần`}
+        >
+          {doneTabs}/{tabs.length} phần
+        </span>
       </div>
 
       {activeTab === "grammar" && <><GrammarSkills key={dayNumber} lesson={lesson} /><CompareGrammar key={lesson.grammar[0].id} lesson={lesson} /></>}
@@ -283,6 +329,7 @@ export default function DayStudyContent({ lesson, matches }: { lesson: DailyLess
             sentences={lesson.reading.sentences}
             vocab={lesson.vocab}
             phase={lesson.phase}
+            reviewOfDay={lesson.reading.reviewOfDay}
             questions={lesson.reading.questions}
             lastScore={prog?.readingResult}
             onComplete={(score) => markDayStep(dayNumber, "readingDone", score)}

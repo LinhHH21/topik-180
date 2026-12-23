@@ -6,7 +6,10 @@ import { BrowserMetrics } from "@/components/BrowserMetrics";
 import { PwaRegistrar } from "@/components/PwaRegistrar";
 
 export const metadata: Metadata = {
-  title: "TOPIK 180 — Lộ trình 6 tháng chinh phục TOPIK 2–3",
+  title: {
+    default: "TOPIK 180 — Lộ trình 6 tháng chinh phục TOPIK 2–3",
+    template: "%s · TOPIK 180",
+  },
   description:
     "Ứng dụng web cá nhân luyện 4 kỹ năng tiếng Hàn, SRS Flashcard, AI chấm Viết TOPIK II câu 51–54 và kiểm tra mỗi ngày trong 180 ngày.",
   manifest: "/manifest.json",
@@ -30,7 +33,6 @@ export const viewport: Viewport = {
   themeColor: "#4f46e5",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
   viewportFit: "cover",
 };
 

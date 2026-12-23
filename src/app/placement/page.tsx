@@ -102,7 +102,7 @@ export default function Placement() {
       {i < items.length ? (
         <>
           <p className="text-sky-300">{i < 9 ? "Câu " + (i + 1) + " / 9 · Đọc và ngữ pháp" : "Xác nhận " + (i - 8) + "/2 · " + confirmation?.skill}</p>
-          <h2 className="text-lg korean-text">{items[i][0]}</h2>
+          <h2 lang="ko" className="text-lg korean-text">{items[i][0]}</h2>
           {items[i][1].map((label, j) => (
             <button key={label} className="practice-choice" onClick={() => setAnswers([...answers, j])}>
               {label}

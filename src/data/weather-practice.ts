@@ -2,6 +2,51 @@ import type { LessonScenario } from "./lesson-scenarios";
 
 // Return visits to the weather unit. The listening task has a different clue
 // from the reading task, so reading the passage alone cannot answer both.
+// The reading passage is the first three lines plus the two extra sentences in `extras`,
+// with the second reading question and a title of its own.
+const extras = [
+  {
+    titleKo: "비 오는 봄 아침",
+    lines: [
+      "버스 안은 사람들이 많고 우산에서 물이 떨어졌어요.|Trên xe buýt rất đông người và nước nhỏ giọt từ những chiếc ô.",
+      "그래도 비 오는 봄 아침은 조용하고 기분이 좋아요.|Dù vậy, buổi sáng xuân mưa thật yên tĩnh và khiến tôi thấy dễ chịu.",
+    ],
+    question: "Người kể cảm thấy thế nào về buổi sáng mưa xuân?|Yên tĩnh và dễ chịu|Rất bực bội|Rất sợ hãi|Rất buồn ngủ",
+  },
+  {
+    titleKo: "더운 여름 한 주",
+    lines: [
+      "낮에는 에어컨이 있는 카페나 도서관에 가는 사람이 많아요.|Ban ngày nhiều người đến quán cà phê hoặc thư viện có máy lạnh.",
+      "저는 시원한 수박을 먹으면서 더위를 이겨요.|Tôi vượt qua cái nóng bằng cách ăn dưa hấu mát lạnh.",
+    ],
+    question: "Người kể làm gì để chống nóng?|Ăn dưa hấu mát lạnh|Đi tắm biển mỗi ngày|Mặc áo khoác dày|Ở trong phòng tối",
+  },
+  {
+    titleKo: "일교차가 큰 가을",
+    lines: [
+      "집을 나올 때는 가방에 가디건도 하나 넣어요.|Khi ra khỏi nhà tôi còn bỏ thêm một chiếc áo cardigan vào túi.",
+      "낮에 더우면 벗고 저녁에 추우면 다시 입어요.|Nếu ban ngày nóng thì cởi ra, buổi tối lạnh thì mặc lại.",
+    ],
+    question: "Người kể làm gì khi buổi tối trời lạnh?|Mặc lại áo cardigan|Bật máy sưởi|Về nhà ngay|Đội mũ len",
+  },
+  {
+    titleKo: "첫눈이 온 아침",
+    lines: [
+      "길에는 눈사람을 만드는 아이들이 많았어요.|Trên đường có nhiều đứa trẻ đang làm người tuyết.",
+      "저도 잠깐 구경하다가 조금 늦을 뻔했어요.|Tôi cũng ngắm một lát nên suýt nữa thì bị muộn.",
+    ],
+    question: "Vì sao người kể suýt bị muộn?|Vì dừng lại ngắm trẻ em chơi tuyết|Vì lỡ chuyến tàu|Vì quên mang ô|Vì thức dậy muộn",
+  },
+  {
+    titleKo: "태풍이 지나간 섬",
+    lines: [
+      "섬에는 아직 바람이 세게 불어서 우산을 쓸 수 없었어요.|Trên đảo gió vẫn còn mạnh nên không thể che ô.",
+      "호텔 직원이 따뜻한 차를 주셔서 몸이 따뜻해졌어요.|Nhân viên khách sạn mời trà nóng nên người tôi ấm lên.",
+    ],
+    question: "Nhân viên khách sạn đã đưa gì cho người kể?|Trà nóng|Một chiếc ô|Áo mưa|Bản đồ",
+  },
+];
+
 const visits = [
   [
     "오늘 아침에 봄비가 내려요.|Sáng nay có mưa xuân.",
@@ -62,11 +107,12 @@ const visits = [
 
 export function weatherPractice(base: LessonScenario, round: number): LessonScenario {
   const data = visits[round - 1];
+  const extra = extras[round - 1];
   const pair = (line: string) => {
     const [ko, vi] = line.split("|");
     return { ko, vi };
   };
-  const readingSentences = data.slice(0, 3).map(pair);
+  const readingSentences = [...data.slice(0, 3), ...extra.lines].map(pair);
   const dialogue = data
     .slice(4, 8)
     .map(pair)
@@ -80,14 +126,20 @@ export function weatherPractice(base: LessonScenario, round: number): LessonScen
     const [prompt, ...options] = line.split("|");
     return { prompt, options, answer: options[0], explanationVi };
   };
+  // Both questions are answered by one sentence: the third for the first, the fifth for the second.
+  const cite = (i: number) => `Câu ${i + 1}: "${readingSentences[i].ko}" = ${readingSentences[i].vi}`;
   const audioText = dialogue.map((l) => l.ko).join(" ");
   const detail = quiz(data[8], dialogue.map((l) => l.vi).join(" "));
   const themes = ["봄비", "더위", "가을", "첫눈", "태풍"];
   return {
     ...base,
     summaryVi: readingSentences[0].vi,
+    readingTitleKo: extra.titleKo,
     readingSentences,
-    readingQuestions: [quiz(data[3], readingSentences.map((s) => s.vi).join(" "))],
+    readingQuestions: [
+      quiz(data[3], cite(2)),
+      quiz(extra.question, cite(4)),
+    ],
     dialogue,
     listeningQuestions: [
       { ...detail, audioText },

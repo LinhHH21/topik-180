@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BarChart3, Flame, Sparkles, Target, TrendingUp } from "lucide-react";
-import { papers } from "@/data/mock-exams";
 import { historicalPoints } from "@/lib/exam-score";
 import { useStore } from "@/lib/store";
-import type { SkillType } from "@/types/curriculum";
+import type { MockExam, SkillType } from "@/types/curriculum";
 
 const SKILL_META: { key: SkillType; label: string; color: string }[] = [
   { key: "vocab", label: "Từ vựng (어휘)", color: "bg-indigo-500" },
@@ -20,7 +19,18 @@ export default function AnalyticsPage() {
   const { state, completedDaysCount, dueSrsIds, currentStreak, today, hydrated } = useStore();
 
   const lastExam = state.attempts.filter(a => a.examId).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
-  const paper = lastExam && papers.find(p => p.id === lastExam.examId);
+  const lastExamId = lastExam?.examId;
+  // The exam bank is large, so load it only when there is a result to describe.
+  const [loaded, setLoaded] = useState<{ id: string; paper?: MockExam }>();
+  useEffect(() => {
+    if (!lastExamId) return;
+    let live = true;
+    import("@/data/mock-exams").then(({ papers }) => {
+      if (live) setLoaded({ id: lastExamId, paper: papers.find(p => p.id === lastExamId) });
+    });
+    return () => { live = false; };
+  }, [lastExamId]);
+  const paper = loaded?.id === lastExamId ? loaded?.paper : undefined;
   const points = lastExam && historicalPoints(lastExam, paper);
 
   const skillStats = useMemo(() => {
@@ -291,7 +301,7 @@ export default function AnalyticsPage() {
             <Flame className="w-4 h-4 text-amber-400" /> Biểu đồ chuyên cần 90 ngày gần nhất
           </h2>
           <span className="text-xs text-slate-400">
-            Streak hiện tại: <strong className="text-amber-300">{currentStreak} ngày</strong>
+            Chuỗi ngày học hiện tại: <strong className="text-amber-300">{currentStreak} ngày</strong>
           </span>
         </div>
         <div className="grid grid-cols-[repeat(15,minmax(0,1fr))] sm:grid-cols-[repeat(30,minmax(0,1fr))] gap-1.5">

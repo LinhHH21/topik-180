@@ -12,6 +12,8 @@ const VocabFlashcardPlayer = dynamic(() => import("@/components/VocabFlashcardPl
   loading: () => <p role="status">Đang tải thẻ…</p>,
 });
 
+const CompareGrammar = dynamic(() => import("@/components/CompareGrammar").then(m => m.CompareGrammar));
+
 export default function ReviewPage() {
   const { state, hydrated, dueSrsIds } = useStore();
   const [practiceStarterDeck, setPracticeStarterDeck] = useState(false);
@@ -126,6 +128,7 @@ export default function ReviewPage() {
           </button>
         </div>
       )}
+      {hydrated && <CompareGrammar phase={day > 120 ? 3 : day > 60 ? 2 : 1} />}
     </div>
   );
 }

@@ -8,4 +8,5 @@ export const lessonModules = {
   DailyQuizSection: () => import("@/components/DailyQuizSection"),
   VocabTyping: () => import("@/components/VocabTyping"),
   Conversation: () => import("@/components/Conversation"),
+  CompareGrammar: () => import("@/components/CompareGrammar"),
 };

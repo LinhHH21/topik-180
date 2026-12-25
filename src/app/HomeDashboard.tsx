@@ -140,6 +140,9 @@ export default function HomeDashboard({ lessons }: { lessons: LessonSummary[] })
 
   return (
     <div className="space-y-6">
+      <Link href="/library" className="flex items-center justify-between gap-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-4 transition hover:bg-emerald-500/10">
+        <span className="flex items-center gap-3"><BookOpen className="size-6 shrink-0 text-emerald-400" /><span><strong className="block text-sm text-emerald-200">Phòng đọc Seoul 1A</strong><span className="mt-1 block text-xs text-slate-400">Mở giáo trình, nghe audio và ghi chú cạnh trang sách.</span></span></span><ArrowRight className="size-5 shrink-0 text-emerald-400" />
+      </Link>
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <p className="text-xl font-bold text-white break-words min-w-0">

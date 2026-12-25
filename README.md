@@ -23,11 +23,28 @@ On [Dictionary](http://localhost:3000/dictionary), typing filters the local TOPI
 
 The search opens NAVER's Korean–Vietnamese website only on request. It requires an internet connection. TOPIK 180 does not import NAVER definitions or sync a NAVER account. The local study bank and review history stay separate. The automated NAVER tests substitute a local fixture for the remote page.
 
+### Seoul reading room
+
+Open **Thư viện Seoul** at `/library`, then choose Student's Book (`/seoul/1a/read`) or Workbook (`/seoul-workbook/1a/read`). Both textbooks open automatically from the bundled files in `public/books/`; no upload or file selection is needed. These PDF assets are served to visitors with the website. PDF.js requests byte ranges to load the required pages rather than downloading the entire book first. You can still select another PDF from your device; IndexedDB retains that personal replacement without uploading it. localStorage stores the page, bookmarks and notes by PDF fingerprint. Browser storage limits or clearing site data can remove these local records. The original copies in the repository root remain ignored; the served copies in `public/books/` must be included when deploying.
+
+| Book | Supplied source | Bundled asset | PDF pages |
+| --- | --- | --- | --- |
+| Student's Book | `Seoul sơ cấp 1A.pdf` | `/books/seoul-1a.pdf` | 261 |
+| Workbook | `SNU_Korean_1A_Workbook.pdf` | `/books/seoul-1a-workbook.pdf` | 250 |
+
+The reader E2E checks verify both served files against the SHA-256 fingerprints of the supplied originals, and verify that notes, bookmarks and resume positions stay separate between books.
+
+Use the toolbar to zoom, bookmark, or hide the study panel. Enter a PDF page number and press Enter, use the arrow buttons, or share a `#page-27` link. These are PDF page numbers, which can differ from printed numbering. The side panel includes all 88 existing **Student's Book** tracks, playback speed and repeat, plus per-page notes and NAVER lookup. Workbook recordings are not included. On narrow screens the study panel sits below the page.
+
+`pnpm dev` and `pnpm build` prepare the matching local PDF.js worker, fonts, CMaps and WASM assets automatically. No CDN is needed for rendering. Run `pnpm exec playwright test e2e/reader.spec.ts` after a production build to check PDF opening, persistence, navigation, invalid files, audio selection and narrow layouts.
+
+Run `pnpm exec playwright test --config playwright.reader.config.ts` to check the reading room on Chromium, Firefox and WebKit. Personal PDF replacements are stored as bytes and metadata in IndexedDB to support WebKit environments that cannot persist `File` objects directly.
+
 ### Seoul 1A listening
 
 Open [Day 1 → Nghe](http://localhost:3000/day/1?tab=listening) or the listening tab of any day. Select a chapter and track, or use **Nghe 1** and **Nghe 2** for the two listening exercises in each numbered chapter. The app remembers the track for each day and counts each correctly answered recording once across the course. These extra questions leave the daily completion rules unchanged.
 
-The player streams the Student’s Book tracks from `public/audio/seoul-1a/02.mp3` through `89.mp3`. The questions and page references are in `src/data/seoul-1a.ts`. The supplied Student’s Book PDF has one extra page before the printed numbering. Workbook references point to related practice because the Workbook uses its own recordings. Neither PDF is served by the app. The chapter panel includes vocabulary, a grammar note and a drill. On HTTPS or localhost, select a recording and use **Tải bài và audio đang chọn** to save a lesson and that recording for offline use. Reopen the saved day URL on the same browser. AI features and online speech synthesis require a connection.
+The player streams the Student’s Book tracks from `public/audio/seoul-1a/02.mp3` through `89.mp3`. The questions and page references are in `src/data/seoul-1a.ts`. The supplied Student’s Book PDF has one extra page before the printed numbering. Workbook references point to related practice because the Workbook uses its own recordings. Both PDFs are available in the Seoul reading room. The chapter panel includes vocabulary, a grammar note and a drill. On HTTPS or localhost, select a recording and use **Tải bài và audio đang chọn** to save a lesson and that recording for offline use. Reopen the saved day URL on the same browser. AI features and online speech synthesis require a connection.
 
 ### End-to-end checks
 

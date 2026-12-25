@@ -35,6 +35,7 @@ const HangulGuidePanel = dynamic(
 const NAV_ITEMS = [
   { href: "/", label: "Hôm nay", icon: Home },
   { href: "/roadmap", label: "Lộ trình 180 ngày", icon: CalendarDays },
+  { href: "/library", label: "Thư viện Seoul", icon: BookOpen },
   { href: "/hangul", label: "Cẩm nang & Số đếm", icon: BookMarked },
   { href: "/review", label: "Ôn tập SRS", icon: RotateCcw },
   { href: "/dictionary", label: "Từ điển & Sổ từ", icon: Search },
@@ -97,6 +98,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     userEmail,
     supabaseEnabled,
   } = useStore();
+
+  if (pathname === "/seoul/1a/read" || pathname === "/seoul-workbook/1a/read") {
+    return <main id="main-content"><Suspense fallback={<p role="status">Đang mở phòng đọc…</p>}>{children}</Suspense></main>;
+  }
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col md:flex-row">

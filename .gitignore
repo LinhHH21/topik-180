@@ -24,6 +24,7 @@ data/audio_cache/
 Thumbs.db
 .vscode/
 
-# Local build cache and source textbooks (not served by the app)
+# Local build cache and original textbook copies (served copies live in public/books)
 *.tsbuildinfo
 /*.pdf
+/public/pdfjs/
